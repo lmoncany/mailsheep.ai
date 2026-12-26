@@ -24,10 +24,10 @@ export function AuthShell({
     >
       {/* biome-ignore lint/performance/noImgElement: static SVG logo, nothing for next/image to optimize */}
       <img
-        src="/logo/millionsend-wordmark.svg"
+        src="/logo/mailsheep-wordmark.svg"
         className="ms-wordmark"
         alt={t("appName")}
-        height={22}
+        height={34}
         style={{ marginBottom: 28 }}
       />
       {/* Border-box so the 100% cap holds the padding too; 438 = a 380px content box. */}

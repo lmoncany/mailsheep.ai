@@ -258,10 +258,10 @@ export function AuthForm({
       <div className={styles.column}>
         {/* biome-ignore lint/performance/noImgElement: static SVG logo, nothing for next/image to optimize */}
         <img
-          src="/logo/millionsend-wordmark.svg"
+          src="/logo/mailsheep-wordmark.svg"
           className="ms-wordmark"
           alt={tCommon("appName")}
-          height={22}
+          height={34}
         />
         <h1 className={`ms-display ${styles.headline}`}>{t("title")}</h1>
         <p className={styles.subline}>

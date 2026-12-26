@@ -2,7 +2,7 @@ import type { AccountMailEntry, AccountMailKind, MailPhraseKey } from "../accoun
 
 export const en = {
   welcome: {
-    subject: "Welcome to MillionSend",
+    subject: "Welcome to Mailsheep",
     body: [
       "Hi {name}, your account is ready.",
       "First add a sending domain and publish its DNS records. Sends go out once it verifies, and a newly registered domain starts with a daily limit that grows over its first weeks.",
@@ -12,7 +12,7 @@ export const en = {
     muted: ["Docs: {docsUrl}"],
   },
   password_changed: {
-    subject: "Your MillionSend password was changed",
+    subject: "Your Mailsheep password was changed",
     body: [
       "The password for {email} was just changed and every other session was signed out.",
       "If this was you, nothing to do. If it wasn't, reset it now — that signs out whoever did it — and review your API keys and connected apps.",
@@ -20,9 +20,9 @@ export const en = {
     button: "Reset password",
   },
   "mcp.connected": {
-    subject: "An app is connected to your MillionSend account",
+    subject: "An app is connected to your Mailsheep account",
     body: [
-      "You allowed {app} to act on {team} through the MillionSend MCP server with these permissions: {scopes}.",
+      "You allowed {app} to act on {team} through the Mailsheep MCP server with these permissions: {scopes}.",
       "It can do there what you can do, in your name, {until}.",
     ],
     button: "Review connected apps",
@@ -46,7 +46,7 @@ export const en = {
       sending_access: "sending access",
       apiKeyActor: "an API key",
       mcpActor: "an MCP client",
-      systemActor: "MillionSend",
+      systemActor: "Mailsheep",
     },
   },
   "webhook.secret_rotated": {

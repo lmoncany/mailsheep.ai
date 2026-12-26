@@ -1,15 +1,14 @@
 <p align="center">
-  <img src="apps/web/public/logo/millionsend-banner.svg" alt="MillionSend" width="560">
+  <img src="apps/web/public/logo/mailsheep-banner.svg" alt="Mailsheep" width="560">
 </p>
 
-<p align="center"><b>The open-source email platform. Send one. Send a million.</b></p>
+Mailsheep is a self-hosted newsletter and inbox platform on your own Amazon SES.
 
-Self-host on your own AWS SES, or use the hosted cloud. Resend-compatible API — migrating
-means changing two environment variables, not rewriting your integration.
-
-<p align="center">
-  <img src=".github/screenshots/emails.png" alt="The MillionSend dashboard: the Emails page, with each send's delivery status" width="900">
-</p>
+It is a modified version of [MillionSend](https://github.com/MillionSend/millionsend),
+based on release 0.33.0, with its own name and logo. Changed from 26 December 2026.
+Mailsheep is not affiliated with or endorsed by the MillionSend project. The code stays
+under the [GNU AGPL v3](LICENSE), like the original. The documentation below is the
+original project's.
 
 ## Features
 

@@ -579,12 +579,12 @@ function buildServer(
   const server = new McpServer(
     {
       name: "millionsend",
-      title: "MillionSend",
+      title: "Mailsheep",
       version: "1.0.0",
       websiteUrl: "https://millionsend.com",
       icons: [
         {
-          src: `${appBaseUrl}/logo/millionsend-avatar-512.png`,
+          src: `${appBaseUrl}/logo/mailsheep-avatar-512.png`,
           mimeType: "image/png",
           sizes: ["512x512"],
         },

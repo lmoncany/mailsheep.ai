@@ -174,7 +174,7 @@
     "mismatchFound": "DNS answers with:\n{found}",
     "proxiedHint": "This name answers with addresses instead of the CNAME:\n{found}\nOn Cloudflare that is the orange cloud (proxied). Switch the record to DNS only.",
     "dnsOnly": "DNS only",
-    "dnsOnlyHint": "On Cloudflare, keep the proxy off for this record (grey cloud, \"DNS only\"). A proxied CNAME answers with Cloudflare's addresses instead of this target, and TLS for this host is served by MillionSend.",
+    "dnsOnlyHint": "On Cloudflare, keep the proxy off for this record (grey cloud, \"DNS only\"). A proxied CNAME answers with Cloudflare's addresses instead of this target, and TLS for this host is served by Mailsheep.",
     "inheritedDmarc": "No record at this name. Receivers fall back to <code>{from}</code> (<code>p={policy}</code>), which already covers this subdomain.",
     "foundAwaitingProvider": "Record found in DNS; awaiting the provider's confirmation (usually minutes, up to 72 hours).",
     "goToProvider": "Go to {provider}",
@@ -244,9 +244,9 @@
       "subdomainsOffConfirm": "Addresses on subdomains of {domain} stop sending and receiving. {domain} itself keeps working.",
       "subdomainsOffCta": "Turn off subdomains",
       "adminOnly": "Only owners and admins can change receiving.",
-      "elsewhereOff": "Mail for {domain} goes to {host}. Receiving it here means pointing its MX record at MillionSend, which moves all of that mail here and away from the mailboxes that get it today. To keep them, receive on a subdomain such as {sub}, added and verified as its own domain.",
+      "elsewhereOff": "Mail for {domain} goes to {host}. Receiving it here means pointing its MX record at Mailsheep, which moves all of that mail here and away from the mailboxes that get it today. To keep them, receive on a subdomain such as {sub}, added and verified as its own domain.",
       "elsewhereSubdomains": "Mail for {domain} itself goes to {host}, so inboxes at {domain} get nothing here. Its subdomains receive through the * record. Leave {domain}'s own MX record as it is, unless you want to move all of that mail here.",
-      "elsewhereOn": "Mail for {domain} still goes to {host}, where its MX record points, so inboxes here get nothing yet. Pointing it at MillionSend would move all of {domain}'s mail here. To keep that mail where it is, receive on a subdomain such as {sub}."
+      "elsewhereOn": "Mail for {domain} still goes to {host}, where its MX record points, so inboxes here get nothing yet. Pointing it at Mailsheep would move all of {domain}'s mail here. To keep that mail where it is, receive on a subdomain such as {sub}."
     },
     "bannerVerifiedLimited": "Ready to send, up to {cap} emails a day for now.",
     "limit": {

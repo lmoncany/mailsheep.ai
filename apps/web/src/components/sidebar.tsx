@@ -22,12 +22,13 @@ export const NAV_ITEMS: ReadonlyArray<{
   /** Only on an instance that takes mail (receivingEnabled()). */
   receiving?: true;
 }> = [
+  { key: "overview", href: "/overview", icon: "metrics", receiving: true },
   { key: "emails", href: "/emails", icon: "emails" },
   { key: "inboxes", href: "/inboxes", icon: "inboxes", receiving: true },
   { key: "broadcasts", href: "/broadcasts", icon: "broadcasts" },
   { key: "templates", href: "/templates", icon: "templates" },
   { key: "audience", href: "/audience", icon: "audience" },
-  { key: "grow", href: "/grow", icon: "metrics" },
+  { key: "grow", href: "/grow", icon: "audience" },
   { key: "metrics", href: "/metrics", icon: "metrics" },
   { key: "domains", href: "/domains", icon: "domains" },
   { key: "logs", href: "/logs", icon: "logs" },

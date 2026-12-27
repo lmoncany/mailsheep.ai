@@ -14,6 +14,7 @@ import { inboxesRouter } from "./inboxes";
 import { logsRouter } from "./logs";
 import { metricsRouter } from "./metrics";
 import { onboardingRouter } from "./onboarding";
+import { overviewRouter } from "./overview";
 import { receivingRouter } from "./receiving";
 import { segmentsRouter } from "./segments";
 import { settingsRouter } from "./settings";
@@ -36,6 +37,7 @@ export const appRouter = router({
   domains: domainsRouter,
   apiKeys: apiKeysRouter,
   growth: growthRouter,
+  overview: overviewRouter,
   inboxes: inboxesRouter,
   logs: logsRouter,
   metrics: metricsRouter,

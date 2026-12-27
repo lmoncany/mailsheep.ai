@@ -1,6 +1,9 @@
 import { escapeHtml } from "@millionsend/core";
 import { findSite, listIssues, publicText } from "@/server/growth/site";
 
+// Read from the database on every request: never prerendered at build.
+export const dynamic = "force-dynamic";
+
 export async function GET(_request: Request, ctx: { params: Promise<{ slug: string }> }) {
   const site = await findSite((await ctx.params).slug);
   if (!site) return new Response(null, { status: 404 });

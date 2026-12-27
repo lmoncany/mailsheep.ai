@@ -2,6 +2,9 @@ import { escapeHtml, formCopy } from "@millionsend/core";
 import { notFound, page } from "@/server/growth/public";
 import { findSite, listIssues, publicText } from "@/server/growth/site";
 
+// Read from the database on every request: never prerendered at build.
+export const dynamic = "force-dynamic";
+
 /** A team's public newsletter website: what it is, how to subscribe, and every issue it published. */
 export async function GET(_request: Request, ctx: { params: Promise<{ slug: string }> }) {
   const site = await findSite((await ctx.params).slug);

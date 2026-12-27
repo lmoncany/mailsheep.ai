@@ -2,6 +2,9 @@ import { escapeHtml } from "@millionsend/core";
 import { notFound, UUID } from "@/server/growth/public";
 import { findIssue, findSite, publicIssueHtml } from "@/server/growth/site";
 
+// Read from the database on every request: never prerendered at build.
+export const dynamic = "force-dynamic";
+
 /** One published issue, shown as the email it was. */
 export async function GET(
   _request: Request,

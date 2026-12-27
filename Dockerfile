@@ -20,7 +20,11 @@ ARG SENTRY_ORG
 ARG SENTRY_PROJECT
 RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN \
   pnpm --filter @millionsend/web build
-RUN pnpm --filter @millionsend/docs build
+# The docs site runs only as its own service (PROCESS=docs). A deployment
+# that doesn't serve it can skip its build (843 static pages, several
+# minutes): --build-arg BUILD_DOCS=false.
+ARG BUILD_DOCS=true
+RUN if [ "$BUILD_DOCS" = "true" ]; then pnpm --filter @millionsend/docs build; fi
 # The webpack cache is build-only (hundreds of MB), and the runtime never
 # needs dev tooling (drizzle-kit, vitest, biome, typescript): a fresh
 # prod-only install from the same store leaves none of it behind. (`pnpm

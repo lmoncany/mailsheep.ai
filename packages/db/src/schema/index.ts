@@ -15,6 +15,7 @@ export * from "./domain-warmups.js";
 export * from "./domains.js";
 export * from "./email-insights.js";
 export * from "./emails.js";
+export * from "./growth.js";
 export * from "./idempotency.js";
 export * from "./inboxes.js";
 export * from "./instance-probes.js";

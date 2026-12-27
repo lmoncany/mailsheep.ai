@@ -1161,6 +1161,7 @@ export {
 
 export { createSemaphore, releasingStream } from "./concurrency.js";
 export * from "./custom-headers.js";
+export * from "./growth.js";
 export { secretsEqual, sha256Hex } from "./hash.js";
 export { attachmentDisposition } from "./http-headers.js";
 export * from "./inboxes/activity.js";

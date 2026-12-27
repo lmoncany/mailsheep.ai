@@ -37,6 +37,8 @@ export const contacts = pgTable(
     lastEngagedAt: timestamp("last_engaged_at", { withTimezone: true }),
     // First "mailbox full" answer; a second one a day or more later suppresses the address.
     mailboxFullAt: timestamp("mailbox_full_at", { withTimezone: true }),
+    // When list cleanup asked "still want this?"; cleared by any sign of life.
+    cleanupAskedAt: timestamp("cleanup_asked_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

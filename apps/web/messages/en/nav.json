@@ -10,5 +10,6 @@
   "webhooks": "Webhooks",
   "templates": "Templates",
   "settings": "Settings",
-  "unread": "{label}, {shown} unread"
+  "unread": "{label}, {shown} unread",
+  "grow": "Grow"
 }

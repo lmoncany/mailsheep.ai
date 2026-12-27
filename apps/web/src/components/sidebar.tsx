@@ -27,6 +27,7 @@ export const NAV_ITEMS: ReadonlyArray<{
   { key: "broadcasts", href: "/broadcasts", icon: "broadcasts" },
   { key: "templates", href: "/templates", icon: "templates" },
   { key: "audience", href: "/audience", icon: "audience" },
+  { key: "grow", href: "/grow", icon: "metrics" },
   { key: "metrics", href: "/metrics", icon: "metrics" },
   { key: "domains", href: "/domains", icon: "domains" },
   { key: "logs", href: "/logs", icon: "logs" },

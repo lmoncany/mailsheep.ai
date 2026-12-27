@@ -4,5 +4,5 @@ import type { MetadataRoute } from "next";
 // result. Pages inherit noindex from the root layout, which login and signup
 // override.
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", allow: ["/login", "/signup"], disallow: "/" } };
+  return { rules: { userAgent: "*", allow: ["/login", "/signup", "/n/"], disallow: "/" } };
 }

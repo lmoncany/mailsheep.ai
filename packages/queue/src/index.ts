@@ -212,6 +212,11 @@ export const CRON_JOBS = {
   // plan's UTC day rolls over, its billing period renews or gains overage,
   // or SES's rolling 24-hour window frees up.
   "quota.drain": "*/15 * * * *",
+  // Every minute: automation runs whose next step is due.
+  "automations.run": "* * * * *",
+  // Daily: ask quiet subscribers whether they still want the newsletter, and
+  // unsubscribe the ones who did not answer the last ask.
+  "list.cleanup": "20 7 * * *",
   // Every 15 min: re-enqueue accepted emails whose send job was lost.
   "sends.reconcile": "*/15 * * * *",
   // Hourly retention sweeps keep purge batches small.

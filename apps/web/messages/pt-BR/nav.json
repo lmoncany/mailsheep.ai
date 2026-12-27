@@ -10,5 +10,6 @@
   "webhooks": "Webhooks",
   "templates": "Modelos",
   "settings": "Configurações",
-  "unread": "{label}, {shown} {count, plural, one {não lida} other {não lidas}}"
+  "unread": "{label}, {shown} {count, plural, one {não lida} other {não lidas}}",
+  "grow": "Crescer"
 }

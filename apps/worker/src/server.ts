@@ -72,6 +72,8 @@ import {
   refreshDisposableDomains,
   refreshIpGeoDatabases,
   regionBulkCounts,
+  runDueAutomations,
+  runListCleanup,
   scanWithClamd,
   sesEventsHealth,
 } from "@millionsend/core";
@@ -436,6 +438,23 @@ const backfillSharedSubdomains = async (): Promise<void> => {
 // Crons and dead-letter workers first: they poll slowly and must never wait
 // behind the send lanes' registration on a backlog.
 await queue.scheduleCrons({
+  "automations.run": async () => {
+    const result = await runDueAutomations(inboxSendDeps);
+    if (result.processed > 0) {
+      console.log(
+        `automations.run: processed=${result.processed} sent=${result.sent} finished=${result.finished} stopped=${result.stopped}`,
+      );
+    }
+  },
+  "list.cleanup": async () => {
+    if (!env.APP_BASE_URL) return;
+    const result = await runListCleanup({
+      ...inboxSendDeps,
+      appBaseUrl: env.APP_BASE_URL,
+      keepSecretKey: unsubscribeSecretKey,
+    });
+    console.log(`list.cleanup: asked=${result.asked} removed=${result.removed}`);
+  },
   "quota.drain": async () => {
     const result = await drainQuotaParked(db, {
       isCloud: env.IS_CLOUD,

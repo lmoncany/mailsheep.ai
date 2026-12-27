@@ -27,7 +27,7 @@ import { Table } from "@/components/table";
 import { Tooltip } from "@/components/tooltip";
 import { Truncated } from "@/components/truncated";
 import { CONTACT_STATUSES } from "@/lib/contact-status";
-import { type CsvContactRow, parseCsvContacts } from "@/lib/csv";
+import { type CsvCleanReport, type CsvContactRow, cleanCsvContacts } from "@/lib/csv";
 import { MIGRATE_DOCS_URL } from "@/lib/docs-links";
 import { formatDayUtc } from "@/lib/format";
 import { shortcutBlocked } from "@/lib/keyboard";
@@ -222,6 +222,7 @@ export function AudienceContactsView({ migrateToUrl }: { migrateToUrl: string | 
 
   const [importOpen, setImportOpen] = useState(false);
   const [importRows, setImportRows] = useState<CsvContactRow[] | null>(null);
+  const [importReport, setImportReport] = useState<CsvCleanReport | null>(null);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<{ created: number; skipped: number } | null>(
     null,
@@ -953,9 +954,14 @@ export function AudienceContactsView({ migrateToUrl }: { migrateToUrl: string | 
                   const file = event.target.files?.[0];
                   if (!file) {
                     setImportRows(null);
+                    setImportReport(null);
                     return;
                   }
-                  void file.text().then((text) => setImportRows(parseCsvContacts(text)));
+                  void file.text().then((text) => {
+                    const cleaned = cleanCsvContacts(text);
+                    setImportRows(cleaned.rows);
+                    setImportReport(cleaned.report);
+                  });
                 }}
               />
             </div>
@@ -970,6 +976,19 @@ export function AudienceContactsView({ migrateToUrl }: { migrateToUrl: string | 
                 {importRows.length === 0
                   ? t("contacts.importNone")
                   : t("contacts.importPreview", { count: importRows.length })}
+                {importReport && importReport.read > importRows.length
+                  ? ` ${t("contacts.importCleaned", {
+                      left: importReport.read - importRows.length,
+                      optedOut: importReport.optedOut,
+                      duplicates: importReport.duplicates,
+                      invalid: importReport.invalid,
+                      role: importReport.roleAddresses,
+                      disposable: importReport.disposable,
+                    })}`
+                  : ""}
+                {importReport && importReport.typosFixed > 0
+                  ? ` ${t("contacts.importTypos", { count: importReport.typosFixed })}`
+                  : ""}
               </p>
             ) : null}
             {importError ? (

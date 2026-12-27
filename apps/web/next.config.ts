@@ -74,6 +74,27 @@ const config: NextConfig = {
     // with a 303 to the team's own redirect URL when one is set, on any
     // http(s) origin. Browsers hold that redirect to the form's form-action.
     const unsubscribeConfirmPolicy = [...directives, "form-action 'self' https: http:"].join("; ");
+    // Signup forms are embedded on other sites and may send the subscriber on
+    // to the team's own landing page. They carry no script.
+    const formPolicy = [
+      "default-src 'none'",
+      "style-src 'unsafe-inline'",
+      "img-src 'self' data: https:",
+      "base-uri 'none'",
+      "frame-ancestors *",
+      "form-action 'self' https: http:",
+    ].join("; ");
+    // The public newsletter website shows the team's own email HTML: no
+    // script may run there, whatever that HTML holds.
+    const sitePolicy = [
+      "default-src 'none'",
+      "style-src 'unsafe-inline' https:",
+      "img-src 'self' data: https:",
+      "font-src https: data:",
+      "base-uri 'none'",
+      "frame-ancestors 'none'",
+      "form-action 'self'",
+    ].join("; ");
     return [
       {
         source: "/:path*",
@@ -101,6 +122,19 @@ const config: NextConfig = {
         // header for a path, Next sends the last one.
         source: "/unsubscribe/confirm/:path*",
         headers: [{ key: "Content-Security-Policy", value: unsubscribeConfirmPolicy }],
+      },
+      {
+        source: "/f/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: formPolicy },
+          // Framing is governed by frame-ancestors above; this value is the
+          // one that does not forbid it.
+          { key: "X-Frame-Options", value: "ALLOWALL" },
+        ],
+      },
+      {
+        source: "/n/:path*",
+        headers: [{ key: "Content-Security-Policy", value: sitePolicy }],
       },
     ];
   },

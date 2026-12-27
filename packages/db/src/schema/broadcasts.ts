@@ -56,6 +56,8 @@ export const broadcasts = pgTable(
     status: broadcastStatusEnum("status").notNull().default("draft"),
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
     sentAt: timestamp("sent_at", { withTimezone: true }),
+    // When the issue was published on the team's newsletter website; null while it is not.
+    publishedAt: timestamp("published_at", { withTimezone: true }),
     // Emails the fan-out wrote, recorded when the walk completes so lists
     // never count the emails table; also the walk-done marker, since a paced
     // broadcast stays "sending" until its parked rows have gone. Null for

@@ -1,0 +1,523 @@
+import { FORM_LANGUAGES, slugify, verifySenderDomain } from "@millionsend/core";
+import type { Db } from "@millionsend/db";
+import { schema } from "@millionsend/db";
+import { TRPCError } from "@trpc/server";
+import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { z } from "zod";
+import { appBaseUrl } from "@/lib/api-base-url";
+import { adminProcedure, router, teamProcedure } from "../trpc";
+
+type Ctx = { db: Db; teamId: string };
+
+/** Uploaded images: the types a mail client shows, and a size that keeps a row small. */
+export const MEDIA_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"] as const;
+export const MEDIA_MAX_BYTES = 2 * 1024 * 1024;
+const MEDIA_MAX_FILES = 200;
+
+async function assertSender(ctx: Ctx, from: string): Promise<void> {
+  const sender = await verifySenderDomain(ctx.db, ctx.teamId, from);
+  if (!sender.ok) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message:
+        sender.reason === "invalid_sender"
+          ? "The From address is not a valid email address."
+          : "The From address must be on a domain that is verified in this team.",
+    });
+  }
+}
+
+async function assertOwned(
+  ctx: Ctx,
+  table:
+    | typeof schema.topics
+    | typeof schema.signupForms
+    | typeof schema.templates
+    | typeof schema.automations,
+  id: string,
+): Promise<void> {
+  const [row] = await ctx.db
+    .select({ id: table.id })
+    .from(table)
+    .where(and(eq(table.id, id), eq(table.teamId, ctx.teamId)))
+    .limit(1);
+  if (!row) throw new TRPCError({ code: "NOT_FOUND" });
+}
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((v) => v || null);
+
+const redirectUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .optional()
+  .transform((v) => v || null)
+  .refine((v) => v === null || /^https?:\/\/[^\s]+$/i.test(v), {
+    message: "The redirect must be an http(s) URL.",
+  });
+
+const formInput = z.object({
+  name: z.string().trim().min(1).max(120),
+  from: z.string().trim().min(3).max(320),
+  topicId: z.uuid().nullish(),
+  doubleOptIn: z.boolean().default(true),
+  collectName: z.boolean().default(false),
+  language: z.enum(FORM_LANGUAGES).default("en"),
+  heading: optionalText(200),
+  description: optionalText(600),
+  buttonLabel: optionalText(60),
+  successMessage: optionalText(300),
+  redirectUrl,
+});
+
+const formsRouter = router({
+  list: teamProcedure.query(async ({ ctx }) => {
+    const f = schema.signupForms;
+    const p = schema.signupPending;
+    const rows = await ctx.db
+      .select({
+        id: f.id,
+        name: f.name,
+        from: f.from,
+        topicId: f.topicId,
+        topicName: schema.topics.name,
+        doubleOptIn: f.doubleOptIn,
+        collectName: f.collectName,
+        language: f.language,
+        heading: f.heading,
+        description: f.description,
+        buttonLabel: f.buttonLabel,
+        successMessage: f.successMessage,
+        redirectUrl: f.redirectUrl,
+        createdAt: f.createdAt,
+        signups: sql<number>`(select count(*)::int from ${p} where ${p.formId} = ${f.id})`,
+        confirmed: sql<number>`(select count(*)::int from ${p} where ${p.formId} = ${f.id} and ${p.confirmedAt} is not null)`,
+      })
+      .from(f)
+      .leftJoin(schema.topics, eq(schema.topics.id, f.topicId))
+      .where(eq(f.teamId, ctx.teamId))
+      .orderBy(desc(f.createdAt));
+    return { baseUrl: appBaseUrl().replace(/\/$/, ""), forms: rows };
+  }),
+
+  /** A form with no topic chosen gets its own, named after it: signups need one to be mailed. */
+  create: adminProcedure.input(formInput).mutation(async ({ ctx, input }) => {
+    await assertSender(ctx, input.from);
+    let topicId = input.topicId ?? null;
+    if (topicId) await assertOwned(ctx, schema.topics, topicId);
+    else {
+      const [topic] = await ctx.db
+        .insert(schema.topics)
+        .values({
+          teamId: ctx.teamId,
+          name: input.name,
+          defaultSubscribed: false,
+          visibility: "public",
+        })
+        .returning({ id: schema.topics.id });
+      topicId = topic?.id ?? null;
+    }
+    const [row] = await ctx.db
+      .insert(schema.signupForms)
+      .values({ ...input, topicId, teamId: ctx.teamId })
+      .returning({ id: schema.signupForms.id });
+    if (!row) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+    return row;
+  }),
+
+  update: adminProcedure
+    .input(formInput.extend({ id: z.uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const { id, ...values } = input;
+      await assertOwned(ctx, schema.signupForms, id);
+      await assertSender(ctx, values.from);
+      if (values.topicId) await assertOwned(ctx, schema.topics, values.topicId);
+      const f = schema.signupForms;
+      await ctx.db
+        .update(f)
+        .set({ ...values, topicId: values.topicId ?? null, updatedAt: new Date() })
+        .where(and(eq(f.id, id), eq(f.teamId, ctx.teamId)));
+      return { id };
+    }),
+
+  delete: adminProcedure.input(z.object({ id: z.uuid() })).mutation(async ({ ctx, input }) => {
+    const f = schema.signupForms;
+    await ctx.db.delete(f).where(and(eq(f.id, input.id), eq(f.teamId, ctx.teamId)));
+    return { id: input.id };
+  }),
+});
+
+const stepInput = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("email"),
+    templateId: z.uuid(),
+    subject: optionalText(300),
+  }),
+  z.object({
+    kind: z.literal("wait"),
+    // Up to a year between two emails.
+    waitMinutes: z
+      .number()
+      .int()
+      .min(1)
+      .max(60 * 24 * 365),
+  }),
+]);
+
+const automationInput = z.object({
+  name: z.string().trim().min(1).max(120),
+  from: z.string().trim().min(3).max(320),
+  topicId: z.uuid(),
+  /** null: every form of the team starts it. */
+  formId: z.uuid().nullable(),
+  steps: z.array(stepInput).min(1).max(30),
+});
+
+async function checkAutomation(ctx: Ctx, input: z.infer<typeof automationInput>): Promise<void> {
+  await assertSender(ctx, input.from);
+  await assertOwned(ctx, schema.topics, input.topicId);
+  if (input.formId) await assertOwned(ctx, schema.signupForms, input.formId);
+  const templateIds = [
+    ...new Set(input.steps.flatMap((s) => (s.kind === "email" ? [s.templateId] : []))),
+  ];
+  if (templateIds.length === 0) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "An automation needs at least one email.",
+    });
+  }
+  const t = schema.templates;
+  const found = await ctx.db
+    .select({ id: t.id })
+    .from(t)
+    .where(and(eq(t.teamId, ctx.teamId), inArray(t.id, templateIds)));
+  if (found.length !== templateIds.length) throw new TRPCError({ code: "NOT_FOUND" });
+}
+
+async function writeSteps(
+  db: Db,
+  automationId: string,
+  steps: z.infer<typeof automationInput>["steps"],
+): Promise<void> {
+  const st = schema.automationSteps;
+  await db.delete(st).where(eq(st.automationId, automationId));
+  await db.insert(st).values(
+    steps.map((step, position) =>
+      step.kind === "email"
+        ? {
+            automationId,
+            position,
+            kind: "email" as const,
+            templateId: step.templateId,
+            subject: step.subject,
+          }
+        : { automationId, position, kind: "wait" as const, waitMinutes: step.waitMinutes },
+    ),
+  );
+}
+
+const automationsRouter = router({
+  list: teamProcedure.query(async ({ ctx }) => {
+    const a = schema.automations;
+    const r = schema.automationRuns;
+    const st = schema.automationSteps;
+    const rows = await ctx.db
+      .select({
+        id: a.id,
+        name: a.name,
+        status: a.status,
+        from: a.from,
+        topicId: a.topicId,
+        formId: a.formId,
+        formName: schema.signupForms.name,
+        createdAt: a.createdAt,
+        active: sql<number>`(select count(*)::int from ${r} where ${r.automationId} = ${a.id} and ${r.status} = 'active')`,
+        done: sql<number>`(select count(*)::int from ${r} where ${r.automationId} = ${a.id} and ${r.status} = 'done')`,
+        stopped: sql<number>`(select count(*)::int from ${r} where ${r.automationId} = ${a.id} and ${r.status} = 'stopped')`,
+        emailsSent: sql<number>`(select coalesce(sum(${r.emailsSent}), 0)::int from ${r} where ${r.automationId} = ${a.id})`,
+      })
+      .from(a)
+      .leftJoin(schema.signupForms, eq(schema.signupForms.id, a.formId))
+      .where(eq(a.teamId, ctx.teamId))
+      .orderBy(desc(a.createdAt));
+    const ids = rows.map((row) => row.id);
+    const steps = ids.length
+      ? await ctx.db
+          .select({
+            automationId: st.automationId,
+            position: st.position,
+            kind: st.kind,
+            templateId: st.templateId,
+            templateName: schema.templates.name,
+            subject: st.subject,
+            waitMinutes: st.waitMinutes,
+          })
+          .from(st)
+          .leftJoin(schema.templates, eq(schema.templates.id, st.templateId))
+          .where(inArray(st.automationId, ids))
+          .orderBy(asc(st.position))
+      : [];
+    return rows.map((row) => ({
+      ...row,
+      steps: steps.filter((step) => step.automationId === row.id),
+    }));
+  }),
+
+  /** Templates to pick an email step from: the newest 100. */
+  templates: teamProcedure.query(async ({ ctx }) => {
+    const t = schema.templates;
+    return ctx.db
+      .select({ id: t.id, name: t.name, subject: t.subject })
+      .from(t)
+      .where(eq(t.teamId, ctx.teamId))
+      .orderBy(desc(t.updatedAt))
+      .limit(100);
+  }),
+
+  create: adminProcedure.input(automationInput).mutation(async ({ ctx, input }) => {
+    await checkAutomation(ctx, input);
+    const [row] = await ctx.db
+      .insert(schema.automations)
+      .values({
+        teamId: ctx.teamId,
+        name: input.name,
+        from: input.from,
+        topicId: input.topicId,
+        formId: input.formId,
+      })
+      .returning({ id: schema.automations.id });
+    if (!row) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+    await writeSteps(ctx.db, row.id, input.steps);
+    return row;
+  }),
+
+  /**
+   * Steps are replaced whole. Runs in flight keep their position, so editing
+   * a live series can make a contact skip or repeat a step: the dashboard
+   * says so.
+   */
+  update: adminProcedure
+    .input(automationInput.extend({ id: z.uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await assertOwned(ctx, schema.automations, input.id);
+      await checkAutomation(ctx, input);
+      const a = schema.automations;
+      await ctx.db
+        .update(a)
+        .set({
+          name: input.name,
+          from: input.from,
+          topicId: input.topicId,
+          formId: input.formId,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(a.id, input.id), eq(a.teamId, ctx.teamId)));
+      await writeSteps(ctx.db, input.id, input.steps);
+      return { id: input.id };
+    }),
+
+  setStatus: adminProcedure
+    .input(z.object({ id: z.uuid(), status: z.enum(["active", "paused"]) }))
+    .mutation(async ({ ctx, input }) => {
+      const a = schema.automations;
+      const [row] = await ctx.db
+        .update(a)
+        .set({ status: input.status, updatedAt: new Date() })
+        .where(and(eq(a.id, input.id), eq(a.teamId, ctx.teamId)))
+        .returning({ id: a.id });
+      if (!row) throw new TRPCError({ code: "NOT_FOUND" });
+      // Runs held while it was paused go on at once.
+      if (input.status === "active") {
+        const r = schema.automationRuns;
+        await ctx.db
+          .update(r)
+          .set({ nextRunAt: new Date() })
+          .where(and(eq(r.automationId, input.id), eq(r.status, "active"), isNotNull(r.lastError)));
+      }
+      return row;
+    }),
+
+  delete: adminProcedure.input(z.object({ id: z.uuid() })).mutation(async ({ ctx, input }) => {
+    const a = schema.automations;
+    await ctx.db.delete(a).where(and(eq(a.id, input.id), eq(a.teamId, ctx.teamId)));
+    return { id: input.id };
+  }),
+});
+
+const RESERVED_SLUGS = new Set(["rss", "sitemap", "new", "admin", "api", "www"]);
+
+const siteRouter = router({
+  get: teamProcedure.query(async ({ ctx }) => {
+    const s = schema.newsletterSites;
+    const b = schema.broadcasts;
+    const [site] = await ctx.db.select().from(s).where(eq(s.teamId, ctx.teamId)).limit(1);
+    const issues = await ctx.db
+      .select({
+        id: b.id,
+        subject: b.subject,
+        sentAt: b.sentAt,
+        publishedAt: b.publishedAt,
+      })
+      .from(b)
+      .where(and(eq(b.teamId, ctx.teamId), eq(b.status, "sent")))
+      .orderBy(desc(b.sentAt))
+      .limit(100);
+    const [team] = await ctx.db
+      .select({ name: schema.teams.name, slug: schema.teams.slug })
+      .from(schema.teams)
+      .where(eq(schema.teams.id, ctx.teamId));
+    return {
+      baseUrl: appBaseUrl().replace(/\/$/, ""),
+      site: site ?? null,
+      issues,
+      suggested: { slug: team?.slug ?? "", title: team?.name ?? "" },
+    };
+  }),
+
+  save: adminProcedure
+    .input(
+      z.object({
+        slug: z.string().trim().min(2).max(60),
+        title: z.string().trim().min(1).max(120),
+        description: optionalText(400),
+        enabled: z.boolean(),
+        formId: z.uuid().nullable(),
+        cleanupAfterDays: z.number().int().min(30).max(730).nullable(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const slug = slugify(input.slug);
+      if (slug.length < 2 || RESERVED_SLUGS.has(slug)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Choose another address." });
+      }
+      if (input.formId) await assertOwned(ctx, schema.signupForms, input.formId);
+      if (input.cleanupAfterDays !== null && !input.formId) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "List cleanup sends its email from a signup form's sender: choose a form.",
+        });
+      }
+      const s = schema.newsletterSites;
+      const [taken] = await ctx.db
+        .select({ teamId: s.teamId })
+        .from(s)
+        .where(sql`lower(${s.slug}) = ${slug}`)
+        .limit(1);
+      if (taken && taken.teamId !== ctx.teamId) {
+        throw new TRPCError({ code: "CONFLICT", message: "That address is already taken." });
+      }
+      const values = { ...input, slug, updatedAt: new Date() };
+      await ctx.db
+        .insert(s)
+        .values({ ...values, teamId: ctx.teamId })
+        .onConflictDoUpdate({ target: s.teamId, set: values });
+      return { slug };
+    }),
+
+  /** Puts a sent broadcast on the public website, or takes it off. */
+  publish: adminProcedure
+    .input(z.object({ broadcastId: z.uuid(), published: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const b = schema.broadcasts;
+      const [row] = await ctx.db
+        .update(b)
+        .set({ publishedAt: input.published ? new Date() : null })
+        .where(and(eq(b.id, input.broadcastId), eq(b.teamId, ctx.teamId), eq(b.status, "sent")))
+        .returning({ id: b.id });
+      if (!row) throw new TRPCError({ code: "NOT_FOUND" });
+      return row;
+    }),
+});
+
+const mediaRouter = router({
+  list: teamProcedure.query(async ({ ctx }) => {
+    const m = schema.mediaFiles;
+    const files = await ctx.db
+      .select({
+        id: m.id,
+        filename: m.filename,
+        contentType: m.contentType,
+        size: m.size,
+        createdAt: m.createdAt,
+      })
+      .from(m)
+      .where(eq(m.teamId, ctx.teamId))
+      .orderBy(desc(m.createdAt))
+      .limit(MEDIA_MAX_FILES);
+    return { baseUrl: appBaseUrl().replace(/\/$/, ""), files };
+  }),
+
+  upload: teamProcedure
+    .input(
+      z.object({
+        filename: z.string().trim().min(1).max(200),
+        contentType: z.enum(MEDIA_TYPES),
+        // base64 of at most MEDIA_MAX_BYTES.
+        data: z
+          .string()
+          .min(4)
+          .max(Math.ceil(MEDIA_MAX_BYTES / 3) * 4 + 4)
+          .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const bytes = Buffer.from(input.data, "base64");
+      if (bytes.length === 0 || bytes.length > MEDIA_MAX_BYTES) {
+        throw new TRPCError({ code: "PAYLOAD_TOO_LARGE", message: "Images can be up to 2 MB." });
+      }
+      if (!looksLike(bytes, input.contentType)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "That file is not a valid image." });
+      }
+      const m = schema.mediaFiles;
+      const [count] = await ctx.db
+        .select({ n: sql<number>`count(*)::int` })
+        .from(m)
+        .where(eq(m.teamId, ctx.teamId));
+      if ((count?.n ?? 0) >= MEDIA_MAX_FILES) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `A team can hold ${MEDIA_MAX_FILES} images. Delete some first.`,
+        });
+      }
+      const [row] = await ctx.db
+        .insert(m)
+        .values({
+          teamId: ctx.teamId,
+          filename: input.filename,
+          contentType: input.contentType,
+          size: bytes.length,
+          data: bytes.toString("base64"),
+        })
+        .returning({ id: m.id });
+      if (!row) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      return row;
+    }),
+
+  delete: teamProcedure.input(z.object({ id: z.uuid() })).mutation(async ({ ctx, input }) => {
+    const m = schema.mediaFiles;
+    await ctx.db.delete(m).where(and(eq(m.id, input.id), eq(m.teamId, ctx.teamId)));
+    return { id: input.id };
+  }),
+});
+
+/** The file's first bytes must be the image type it claims: the public route serves it under that type. */
+function looksLike(bytes: Buffer, type: (typeof MEDIA_TYPES)[number]): boolean {
+  const starts = (...sig: number[]) => sig.every((byte, i) => bytes[i] === byte);
+  if (type === "image/png") return starts(0x89, 0x50, 0x4e, 0x47);
+  if (type === "image/jpeg") return starts(0xff, 0xd8, 0xff);
+  if (type === "image/gif") return starts(0x47, 0x49, 0x46, 0x38);
+  return starts(0x52, 0x49, 0x46, 0x46) && bytes.subarray(8, 12).toString("latin1") === "WEBP";
+}
+
+export const growthRouter = router({
+  forms: formsRouter,
+  automations: automationsRouter,
+  site: siteRouter,
+  media: mediaRouter,
+});

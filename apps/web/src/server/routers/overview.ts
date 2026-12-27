@@ -51,25 +51,24 @@ export const overviewRouter = router({
       eq(th.folder, "inbox"),
     );
 
-    const inboxes = await ctx.db
+    const inboxRows = await ctx.db
       .select({
         id: i.id,
         teamId: i.teamId,
         address: i.emailAddress,
         name: i.name,
         kind: i.kind,
-        unread: sql<number>`(
-          select count(*)::int from ${rei}
-          inner join ${th} on ${th.id} = ${rei.threadId}
-          where ${rei.inboxId} = ${i.id} and ${rei.readAt} is null
-            and ${rei.deliveredAt} is not null and ${th.folder} = 'inbox'
-        )`,
-        lastReceivedAt: sql<string | null>`(
-          select max(${rei.createdAt}) from ${rei} where ${rei.inboxId} = ${i.id}
-        )`,
       })
       .from(i)
       .where(inArray(i.teamId, teamIds));
+    const unreadByInbox = await ctx.db
+      .select({ inboxId: rei.inboxId, n: sql<number>`count(*)::int` })
+      .from(rei)
+      .innerJoin(th, eq(th.id, rei.threadId))
+      .where(isUnread)
+      .groupBy(rei.inboxId);
+    const unreadOf = new Map(unreadByInbox.map((row) => [row.inboxId, row.n]));
+    const inboxes = inboxRows.map((inbox) => ({ ...inbox, unread: unreadOf.get(inbox.id) ?? 0 }));
 
     const rows = await ctx.db
       .select({

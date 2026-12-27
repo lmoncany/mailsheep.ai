@@ -3,6 +3,15 @@ import type { Db } from "@millionsend/db";
 import { schema } from "@millionsend/db";
 import { and, asc, eq, gte, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 import { type AcceptEmailDeps, acceptEmail, verifySenderDomain } from "./accept-email.js";
+import {
+  type FlowAction,
+  type FlowNode,
+  type FlowTest,
+  findNode,
+  flowFromSteps,
+  nodeAfter,
+  parseFlow,
+} from "./automation-flow.js";
 import { applyMergeFields, type MergeContact } from "./broadcast-content.js";
 import { recordContactActivity } from "./contact-activities.js";
 import { escapeHtml } from "./html.js";
@@ -588,6 +597,8 @@ export async function runDueAutomations(
       teamId: r.teamId,
       contactId: r.contactId,
       position: r.position,
+      nodeId: r.nodeId,
+      lastEmailId: r.lastEmailId,
     })
     .from(r)
     .where(and(eq(r.status, "active"), lte(r.nextRunAt, now)))
@@ -619,9 +630,103 @@ export async function runDueAutomations(
   return tally;
 }
 
+/** The flow an automation runs: its saved tree, or the steps of one saved before the builder. */
+export async function loadFlow(
+  db: Db,
+  automation: { id: string; flow: unknown },
+): Promise<FlowNode[]> {
+  if (automation.flow != null) return parseFlow(automation.flow);
+  const st = schema.automationSteps;
+  const steps = await db
+    .select({
+      position: st.position,
+      kind: st.kind,
+      templateId: st.templateId,
+      subject: st.subject,
+      waitMinutes: st.waitMinutes,
+    })
+    .from(st)
+    .where(eq(st.automationId, automation.id))
+    .orderBy(asc(st.position));
+  return flowFromSteps(steps);
+}
+
+interface RunRow {
+  id: string;
+  automationId: string;
+  teamId: string;
+  contactId: string;
+  position: number;
+  nodeId: string | null;
+  lastEmailId: string | null;
+}
+
+async function testPasses(
+  db: Db,
+  run: RunRow,
+  test: FlowTest,
+  contact: { properties: Record<string, string> },
+): Promise<boolean> {
+  if (test.type === "opened_last_email" || test.type === "clicked_last_email") {
+    if (!run.lastEmailId) return false;
+    const e = schema.emails;
+    const [email] = await db
+      .select({ status: e.latestStatus })
+      .from(e)
+      .where(and(eq(e.id, run.lastEmailId), eq(e.teamId, run.teamId)));
+    if (!email) return false;
+    // A click proves the email was opened, tracking pixel or not.
+    return test.type === "clicked_last_email"
+      ? email.status === "clicked"
+      : email.status === "opened" || email.status === "clicked";
+  }
+  if (test.type === "subscribed_to_topic") {
+    const s = schema.contactTopicSubscriptions;
+    const [sub] = await db
+      .select({ subscribed: s.subscribed })
+      .from(s)
+      .where(and(eq(s.contactId, run.contactId), eq(s.topicId, test.topicId)));
+    return sub?.subscribed === true;
+  }
+  const actual = (contact.properties[test.key] ?? "").trim().toLowerCase();
+  const wanted = test.value.trim().toLowerCase();
+  return wanted === "" ? actual !== "" : actual === wanted;
+}
+
+async function applyAction(db: Db, run: RunRow, action: FlowAction, now: Date): Promise<void> {
+  if (action.type === "set_property") {
+    const c = schema.contacts;
+    const key = action.key.trim().slice(0, 64);
+    if (!key) return;
+    await db
+      .update(c)
+      .set({
+        properties: sql`${c.properties} || ${JSON.stringify({ [key]: action.value.slice(0, 500) })}::jsonb`,
+        updatedAt: now,
+      })
+      .where(and(eq(c.id, run.contactId), eq(c.teamId, run.teamId)));
+    return;
+  }
+  // The topic must still be the team's own: a flow outlives the topics it names.
+  const [topic] = await db
+    .select({ id: schema.topics.id })
+    .from(schema.topics)
+    .where(and(eq(schema.topics.id, action.topicId), eq(schema.topics.teamId, run.teamId)));
+  if (!topic) return;
+  const s = schema.contactTopicSubscriptions;
+  const subscribed = action.type === "subscribe_topic";
+  await db
+    .insert(s)
+    .values({ contactId: run.contactId, topicId: topic.id, subscribed })
+    .onConflictDoUpdate({ target: [s.contactId, s.topicId], set: { subscribed, updatedAt: now } });
+}
+
+/** Steps without a wait or an email a run may take in one go, so a flow of only those can't spin. */
+const MAX_INSTANT_STEPS = 20;
+
 async function advanceRun(
   deps: AcceptEmailDeps,
-  run: { id: string; automationId: string; teamId: string; contactId: string; position: number },
+  run: RunRow,
   now: Date,
 ): Promise<"sent" | "waiting" | "finished" | "stopped" | "held"> {
   const r = schema.automationRuns;
@@ -630,11 +735,24 @@ async function advanceRun(
     await deps.db.update(r).set({ status, lastError, updatedAt: now }).where(eq(r.id, run.id));
     return status === "done" ? ("finished" as const) : ("stopped" as const);
   };
+  const hold = async (reason: string | null) => {
+    await deps.db
+      .update(r)
+      .set({
+        nextRunAt: new Date(now.getTime() + RETRY_AFTER_MS),
+        lastError: reason,
+        updatedAt: now,
+      })
+      .where(eq(r.id, run.id));
+    return "held" as const;
+  };
   const [automation] = await deps.db
     .select({
+      id: a.id,
       status: a.status,
       topicId: a.topicId,
       from: a.from,
+      flow: a.flow,
       language: schema.signupForms.language,
     })
     .from(a)
@@ -642,105 +760,113 @@ async function advanceRun(
     .where(eq(a.id, run.automationId));
   if (!automation) return settle("stopped", "automation_deleted");
   // A paused automation keeps its runs where they are; they go on when it is live again.
-  if (automation.status !== "active") {
-    await deps.db
-      .update(r)
-      .set({ nextRunAt: new Date(now.getTime() + RETRY_AFTER_MS), updatedAt: now })
-      .where(eq(r.id, run.id));
-    return "held";
-  }
+  if (automation.status !== "active") return hold("paused");
   if (!automation.topicId) return settle("stopped", "no_topic");
 
-  const st = schema.automationSteps;
-  const steps = await deps.db
-    .select({
-      kind: st.kind,
-      templateId: st.templateId,
-      subject: st.subject,
-      waitMinutes: st.waitMinutes,
-    })
-    .from(st)
-    .where(eq(st.automationId, run.automationId))
-    .orderBy(asc(st.position));
-  const step = steps[run.position];
-  if (!step) return settle("done", null);
-  const isLast = run.position + 1 >= steps.length;
-
-  if (step.kind === "wait") {
-    const minutes = Math.max(0, step.waitMinutes ?? 0);
-    await deps.db
-      .update(r)
-      .set({
-        position: run.position + 1,
-        nextRunAt: new Date(now.getTime() + minutes * 60_000),
-        updatedAt: now,
-      })
-      .where(eq(r.id, run.id));
-    return "waiting";
-  }
+  const flow = await loadFlow(deps.db, automation);
+  // A run started before the builder knows its place by position.
+  let node: FlowNode | null =
+    run.nodeId === null ? (flow[run.position] ?? null) : findNode(flow, run.nodeId);
+  if (run.nodeId !== null && !node) return settle("stopped", "step_removed");
 
   const c = schema.contacts;
-  const [contact] = await deps.db
-    .select({
-      email: c.email,
-      firstName: c.firstName,
-      lastName: c.lastName,
-      properties: c.properties,
-      unsubscribed: c.unsubscribed,
-    })
-    .from(c)
-    .where(eq(c.id, run.contactId));
-  if (!contact || contact.unsubscribed) return settle("stopped", "unsubscribed");
-  if (!step.templateId) return settle("stopped", "no_template");
-  const tpl = schema.templates;
-  const [template] = await deps.db
-    .select({ subject: tpl.subject, html: tpl.html, text: tpl.text })
-    .from(tpl)
-    .where(and(eq(tpl.id, step.templateId), eq(tpl.teamId, run.teamId)));
-  if (!template) return settle("stopped", "no_template");
+  const loadContact = async () => {
+    const [row] = await deps.db
+      .select({
+        email: c.email,
+        firstName: c.firstName,
+        lastName: c.lastName,
+        properties: c.properties,
+        unsubscribed: c.unsubscribed,
+      })
+      .from(c)
+      .where(eq(c.id, run.contactId));
+    return row ?? null;
+  };
 
-  const copy = formCopy(automation.language ?? "en", "");
-  const subject = applyMergeFields(step.subject || template.subject || "", contact, {
-    html: false,
-  });
-  const sent = await sendTeamEmail(deps, run.teamId, {
-    from: automation.from,
-    to: contact.email,
-    subject: subject || "(no subject)",
-    html: mergeKeepingUnsubscribe(withUnsubscribeFooter(template.html, copy.unsubscribe), contact, {
-      html: true,
-    }),
-    text: template.text
-      ? mergeKeepingUnsubscribe(template.text, contact, { html: false })
-      : undefined,
-    topicId: automation.topicId,
-  });
-  if (!sent.ok) {
-    // Opted out of the topic, bounced or complained: the series ends for them.
-    if (sent.reason === "all_suppressed") return settle("stopped", "suppressed");
-    // Anything else (an unverified sender, a held team) may be fixed: try again later.
+  for (let taken = 0; taken < MAX_INSTANT_STEPS; taken += 1) {
+    if (!node) return settle("done", null);
+    const contact = await loadContact();
+    if (!contact || contact.unsubscribed) return settle("stopped", "unsubscribed");
+
+    if (node.kind === "wait") {
+      const next = nodeAfter(flow, node.id);
+      if (!next) return settle("done", null);
+      await deps.db
+        .update(r)
+        .set({
+          nodeId: next.id,
+          nextRunAt: new Date(now.getTime() + Math.max(0, node.minutes) * 60_000),
+          updatedAt: now,
+        })
+        .where(eq(r.id, run.id));
+      return "waiting";
+    }
+
+    if (node.kind === "condition") {
+      const branch = (await testPasses(deps.db, run, node.test, contact)) ? node.yes : node.no;
+      node = branch[0] ?? null;
+      continue;
+    }
+
+    if (node.kind === "action") {
+      await applyAction(deps.db, run, node.action, now);
+      node = nodeAfter(flow, node.id);
+      continue;
+    }
+
+    const tpl = schema.templates;
+    const [template] = await deps.db
+      .select({ subject: tpl.subject, html: tpl.html, text: tpl.text })
+      .from(tpl)
+      .where(and(eq(tpl.id, node.templateId), eq(tpl.teamId, run.teamId)));
+    if (!template) return settle("stopped", "no_template");
+    const copy = formCopy(automation.language ?? "en", "");
+    const subject = applyMergeFields(node.subject || template.subject || "", contact, {
+      html: false,
+    });
+    const sent = await sendTeamEmail(deps, run.teamId, {
+      from: automation.from,
+      to: contact.email,
+      subject: subject || "(no subject)",
+      html: mergeKeepingUnsubscribe(
+        withUnsubscribeFooter(template.html, copy.unsubscribe),
+        contact,
+        { html: true },
+      ),
+      text: template.text
+        ? mergeKeepingUnsubscribe(template.text, contact, { html: false })
+        : undefined,
+      topicId: automation.topicId,
+    });
+    if (!sent.ok) {
+      // Opted out of the topic, bounced or complained: the series ends for them.
+      if (sent.reason === "all_suppressed") return settle("stopped", "suppressed");
+      // Anything else (an unverified sender, a held team) may be fixed: try again later,
+      // from this same email.
+      await deps.db.update(r).set({ nodeId: node.id }).where(eq(r.id, run.id));
+      return hold(sent.reason);
+    }
+    const next = nodeAfter(flow, node.id);
     await deps.db
       .update(r)
       .set({
-        nextRunAt: new Date(now.getTime() + RETRY_AFTER_MS),
-        lastError: sent.reason,
+        nodeId: next?.id ?? node.id,
+        position: run.position + 1,
+        lastEmailId: sent.id,
+        emailsSent: sql`${r.emailsSent} + 1`,
+        nextRunAt: now,
+        lastError: null,
         updatedAt: now,
+        ...(next ? {} : { status: "done" as const }),
       })
       .where(eq(r.id, run.id));
-    return "held";
+    return "sent";
   }
-  await deps.db
-    .update(r)
-    .set({
-      position: run.position + 1,
-      emailsSent: sql`${r.emailsSent} + 1`,
-      nextRunAt: now,
-      lastError: null,
-      updatedAt: now,
-      ...(isLast ? { status: "done" as const } : {}),
-    })
-    .where(eq(r.id, run.id));
-  return "sent";
+  // Only conditions and actions so far: carry on from here at the next tick.
+  if (!node) return settle("done", null);
+  await deps.db.update(r).set({ nodeId: node.id, updatedAt: now }).where(eq(r.id, run.id));
+  return "waiting";
 }
 
 /** A link that keeps a contact on the list: their id, signed. */

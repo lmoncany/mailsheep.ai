@@ -11,6 +11,37 @@ export interface PublicSite {
   formId: string | null;
   language: string;
   url: string;
+  /** Analytics ids the team set: ga, plausible, datafast. */
+  analytics: Record<string, string>;
+}
+
+/**
+ * The script tags of the analytics tools a site turned on. Ids were checked
+ * when saved and are checked again here: they go into markup.
+ */
+export function analyticsHead(site: PublicSite): string {
+  const { ga, plausible, datafast } = site.analytics;
+  let host = "";
+  try {
+    host = new URL(site.url).host;
+  } catch {}
+  const tags: string[] = [];
+  if (plausible && /^[a-z0-9.-]{3,100}$/i.test(plausible)) {
+    tags.push(
+      `<script defer data-domain="${plausible}" src="https://plausible.io/js/script.js"></script>`,
+    );
+  }
+  if (datafast && /^[A-Za-z0-9_-]{4,64}$/.test(datafast)) {
+    tags.push(
+      `<script defer data-website-id="${datafast}" data-domain="${host}" src="https://datafa.st/js/script.js"></script>`,
+    );
+  }
+  if (ga && /^G-[A-Z0-9]{4,20}$/.test(ga)) {
+    tags.push(
+      `<script async src="https://www.googletagmanager.com/gtag/js?id=${ga}"></script><script src="/n/${site.slug}/a.js"></script>`,
+    );
+  }
+  return tags.join("");
 }
 
 /** An enabled newsletter website by its address, or null. */
@@ -26,6 +57,7 @@ export async function findSite(slug: string): Promise<PublicSite | null> {
       description: s.description,
       formId: s.formId,
       language: f.language,
+      analytics: s.analytics,
     })
     .from(s)
     .leftJoin(f, eq(f.id, s.formId))
@@ -87,7 +119,7 @@ export const publicText = (value: string) => applyMergeFields(value, NOBODY, { h
 export function publicIssueHtml(
   html: string,
   site: PublicSite,
-  issue: { subject: string; previewText: string | null },
+  issue: { id: string; subject: string; previewText: string | null },
 ): string {
   const body = applyMergeFields(
     html.replace(/\{\{\{\s*(?:RESEND_)?UNSUBSCRIBE_URL\s*\}\}\}/g, site.url),
@@ -100,7 +132,7 @@ export function publicIssueHtml(
       ? `<a href="/f/${site.formId}" style="color:#ffffff;font-weight:600">Subscribe</a>`
       : ""
   }</div>`;
-  const head = `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)} · ${escapeHtml(site.title)}</title><meta property="og:title" content="${escapeHtml(subject)}"><meta property="og:type" content="article"><meta property="og:site_name" content="${escapeHtml(site.title)}">${
+  const head = `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)} · ${escapeHtml(site.title)}</title><meta property="og:title" content="${escapeHtml(subject)}"><meta property="og:type" content="article"><meta property="og:site_name" content="${escapeHtml(site.title)}"><meta property="og:image" content="${escapeHtml(site.url)}/${issue.id}/og.png"><meta name="twitter:card" content="summary_large_image">${analyticsHead(site)}${
     issue.previewText
       ? `<meta name="description" content="${escapeHtml(publicText(issue.previewText))}"><meta property="og:description" content="${escapeHtml(publicText(issue.previewText))}">`
       : ""

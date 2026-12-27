@@ -14,6 +14,9 @@ interface Draft {
   formId: string;
   cleanup: boolean;
   cleanupAfterDays: number;
+  ga: string;
+  plausible: string;
+  datafast: string;
 }
 
 export function WebsiteTab() {
@@ -39,6 +42,9 @@ export function WebsiteTab() {
     formId: data.site?.formId ?? "",
     cleanup: data.site?.cleanupAfterDays != null,
     cleanupAfterDays: data.site?.cleanupAfterDays ?? 90,
+    ga: data.site?.analytics.ga ?? "",
+    plausible: data.site?.analytics.plausible ?? "",
+    datafast: data.site?.analytics.datafast ?? "",
     ...edits,
   };
   const set = (patch: Partial<Draft>) => setEdits((e) => ({ ...e, ...patch }));
@@ -61,6 +67,11 @@ export function WebsiteTab() {
               enabled: draft.enabled,
               formId: draft.formId || null,
               cleanupAfterDays: draft.cleanup ? draft.cleanupAfterDays : null,
+              analytics: {
+                ...(draft.ga.trim() ? { ga: draft.ga.trim() } : {}),
+                ...(draft.plausible.trim() ? { plausible: draft.plausible.trim() } : {}),
+                ...(draft.datafast.trim() ? { datafast: draft.datafast.trim() } : {}),
+              },
             });
           }}
         >
@@ -109,6 +120,38 @@ export function WebsiteTab() {
             checked={draft.enabled}
             onChange={(enabled) => set({ enabled })}
           />
+
+          <div style={{ marginTop: 24, fontWeight: 600, fontSize: 14 }}>Analytics</div>
+          <p style={muted}>
+            Optional. Each id you fill in adds that tool's script to the website's pages. A share
+            image is generated for the website and for every issue.
+          </p>
+          <Field label="Google Analytics measurement id">
+            <input
+              className="ms-input"
+              style={{ width: "100%" }}
+              placeholder="G-XXXXXXXXXX"
+              value={draft.ga}
+              onChange={(e) => set({ ga: e.target.value })}
+            />
+          </Field>
+          <Field label="Plausible domain">
+            <input
+              className="ms-input"
+              style={{ width: "100%" }}
+              placeholder="news.lomon.tech"
+              value={draft.plausible}
+              onChange={(e) => set({ plausible: e.target.value })}
+            />
+          </Field>
+          <Field label="DataFast website id">
+            <input
+              className="ms-input"
+              style={{ width: "100%" }}
+              value={draft.datafast}
+              onChange={(e) => set({ datafast: e.target.value })}
+            />
+          </Field>
 
           <div style={{ marginTop: 24, fontWeight: 600, fontSize: 14 }}>List cleanup</div>
           <p style={muted}>

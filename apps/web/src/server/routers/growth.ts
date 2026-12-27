@@ -1,4 +1,13 @@
-import { FORM_LANGUAGES, slugify, verifySenderDomain } from "@millionsend/core";
+import {
+  FLOW_MAX_NODES,
+  type FlowNode,
+  FORM_LANGUAGES,
+  flowNodes,
+  flowProblem,
+  loadFlow,
+  slugify,
+  verifySenderDomain,
+} from "@millionsend/core";
 import type { Db } from "@millionsend/db";
 import { schema } from "@millionsend/db";
 import { TRPCError } from "@trpc/server";
@@ -153,22 +162,54 @@ const formsRouter = router({
   }),
 });
 
-const stepInput = z.discriminatedUnion("kind", [
+const flowId = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
+const flowTest = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("opened_last_email") }),
+  z.object({ type: z.literal("clicked_last_email") }),
+  z.object({ type: z.literal("subscribed_to_topic"), topicId: z.uuid() }),
   z.object({
-    kind: z.literal("email"),
-    templateId: z.uuid(),
-    subject: optionalText(300),
-  }),
-  z.object({
-    kind: z.literal("wait"),
-    // Up to a year between two emails.
-    waitMinutes: z
-      .number()
-      .int()
-      .min(1)
-      .max(60 * 24 * 365),
+    type: z.literal("property_is"),
+    key: z.string().trim().min(1).max(64),
+    value: z.string().trim().max(500),
   }),
 ]);
+const flowAction = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("subscribe_topic"), topicId: z.uuid() }),
+  z.object({ type: z.literal("unsubscribe_topic"), topicId: z.uuid() }),
+  z.object({
+    type: z.literal("set_property"),
+    key: z.string().trim().min(1).max(64),
+    value: z.string().trim().max(500),
+  }),
+]);
+const flowNode: z.ZodType<FlowNode> = z.lazy(() =>
+  z.discriminatedUnion("kind", [
+    z.object({
+      id: flowId,
+      kind: z.literal("email"),
+      templateId: z.uuid(),
+      subject: z.string().trim().max(300).nullish(),
+    }),
+    // Up to a year between two steps.
+    z.object({
+      id: flowId,
+      kind: z.literal("wait"),
+      minutes: z
+        .number()
+        .int()
+        .min(1)
+        .max(60 * 24 * 365),
+    }),
+    z.object({ id: flowId, kind: z.literal("action"), action: flowAction }),
+    z.object({
+      id: flowId,
+      kind: z.literal("condition"),
+      test: flowTest,
+      yes: z.array(flowNode).max(FLOW_MAX_NODES),
+      no: z.array(flowNode).max(FLOW_MAX_NODES),
+    }),
+  ]),
+) as z.ZodType<FlowNode>;
 
 const automationInput = z.object({
   name: z.string().trim().min(1).max(120),
@@ -176,57 +217,48 @@ const automationInput = z.object({
   topicId: z.uuid(),
   /** null: every form of the team starts it. */
   formId: z.uuid().nullable(),
-  steps: z.array(stepInput).min(1).max(30),
+  flow: z.array(flowNode).min(1).max(FLOW_MAX_NODES),
 });
 
 async function checkAutomation(ctx: Ctx, input: z.infer<typeof automationInput>): Promise<void> {
+  const problem = flowProblem(input.flow);
+  if (problem) throw new TRPCError({ code: "BAD_REQUEST", message: problem });
   await assertSender(ctx, input.from);
   await assertOwned(ctx, schema.topics, input.topicId);
   if (input.formId) await assertOwned(ctx, schema.signupForms, input.formId);
+  const nodes = flowNodes(input.flow);
   const templateIds = [
-    ...new Set(input.steps.flatMap((s) => (s.kind === "email" ? [s.templateId] : []))),
+    ...new Set(nodes.flatMap((n) => (n.kind === "email" ? [n.templateId] : []))),
   ];
-  if (templateIds.length === 0) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: "An automation needs at least one email.",
-    });
-  }
   const t = schema.templates;
   const found = await ctx.db
     .select({ id: t.id })
     .from(t)
     .where(and(eq(t.teamId, ctx.teamId), inArray(t.id, templateIds)));
   if (found.length !== templateIds.length) throw new TRPCError({ code: "NOT_FOUND" });
-}
-
-async function writeSteps(
-  db: Db,
-  automationId: string,
-  steps: z.infer<typeof automationInput>["steps"],
-): Promise<void> {
-  const st = schema.automationSteps;
-  await db.delete(st).where(eq(st.automationId, automationId));
-  await db.insert(st).values(
-    steps.map((step, position) =>
-      step.kind === "email"
-        ? {
-            automationId,
-            position,
-            kind: "email" as const,
-            templateId: step.templateId,
-            subject: step.subject,
-          }
-        : { automationId, position, kind: "wait" as const, waitMinutes: step.waitMinutes },
+  const topicIds = [
+    ...new Set(
+      nodes.flatMap((n) => {
+        if (n.kind === "condition" && n.test.type === "subscribed_to_topic")
+          return [n.test.topicId];
+        if (n.kind === "action" && n.action.type !== "set_property") return [n.action.topicId];
+        return [];
+      }),
     ),
-  );
+  ];
+  if (topicIds.length > 0) {
+    const topics = await ctx.db
+      .select({ id: schema.topics.id })
+      .from(schema.topics)
+      .where(and(eq(schema.topics.teamId, ctx.teamId), inArray(schema.topics.id, topicIds)));
+    if (topics.length !== topicIds.length) throw new TRPCError({ code: "NOT_FOUND" });
+  }
 }
 
 const automationsRouter = router({
   list: teamProcedure.query(async ({ ctx }) => {
     const a = schema.automations;
     const r = schema.automationRuns;
-    const st = schema.automationSteps;
     const rows = await ctx.db
       .select({
         id: a.id,
@@ -235,6 +267,7 @@ const automationsRouter = router({
         from: a.from,
         topicId: a.topicId,
         formId: a.formId,
+        flow: a.flow,
         formName: schema.signupForms.name,
         createdAt: a.createdAt,
         active: sql<number>`(select count(*)::int from ${r} where ${r.automationId} = ${a.id} and ${r.status} = 'active')`,
@@ -246,27 +279,12 @@ const automationsRouter = router({
       .leftJoin(schema.signupForms, eq(schema.signupForms.id, a.formId))
       .where(eq(a.teamId, ctx.teamId))
       .orderBy(desc(a.createdAt));
-    const ids = rows.map((row) => row.id);
-    const steps = ids.length
-      ? await ctx.db
-          .select({
-            automationId: st.automationId,
-            position: st.position,
-            kind: st.kind,
-            templateId: st.templateId,
-            templateName: schema.templates.name,
-            subject: st.subject,
-            waitMinutes: st.waitMinutes,
-          })
-          .from(st)
-          .leftJoin(schema.templates, eq(schema.templates.id, st.templateId))
-          .where(inArray(st.automationId, ids))
-          .orderBy(asc(st.position))
-      : [];
-    return rows.map((row) => ({
-      ...row,
-      steps: steps.filter((step) => step.automationId === row.id),
-    }));
+    return Promise.all(
+      rows.map(async (row) => {
+        const flow = await loadFlow(ctx.db, row);
+        return { ...row, flow, steps: flowNodes(flow).length };
+      }),
+    );
   }),
 
   /** Templates to pick an email step from: the newest 100. */
@@ -284,42 +302,29 @@ const automationsRouter = router({
     await checkAutomation(ctx, input);
     const [row] = await ctx.db
       .insert(schema.automations)
-      .values({
-        teamId: ctx.teamId,
-        name: input.name,
-        from: input.from,
-        topicId: input.topicId,
-        formId: input.formId,
-      })
+      .values({ ...input, teamId: ctx.teamId })
       .returning({ id: schema.automations.id });
     if (!row) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-    await writeSteps(ctx.db, row.id, input.steps);
     return row;
   }),
 
   /**
-   * Steps are replaced whole. Runs in flight keep their position, so editing
-   * a live series can make a contact skip or repeat a step: the dashboard
+   * The flow is replaced whole. A run in flight continues from its step when
+   * that step is still there, and stops when it was removed: the builder
    * says so.
    */
   update: adminProcedure
     .input(automationInput.extend({ id: z.uuid() }))
     .mutation(async ({ ctx, input }) => {
-      await assertOwned(ctx, schema.automations, input.id);
-      await checkAutomation(ctx, input);
+      const { id, ...values } = input;
+      await assertOwned(ctx, schema.automations, id);
+      await checkAutomation(ctx, values);
       const a = schema.automations;
       await ctx.db
         .update(a)
-        .set({
-          name: input.name,
-          from: input.from,
-          topicId: input.topicId,
-          formId: input.formId,
-          updatedAt: new Date(),
-        })
-        .where(and(eq(a.id, input.id), eq(a.teamId, ctx.teamId)));
-      await writeSteps(ctx.db, input.id, input.steps);
-      return { id: input.id };
+        .set({ ...values, updatedAt: new Date() })
+        .where(and(eq(a.id, id), eq(a.teamId, ctx.teamId)));
+      return { id };
     }),
 
   setStatus: adminProcedure
@@ -389,6 +394,28 @@ const siteRouter = router({
         enabled: z.boolean(),
         formId: z.uuid().nullable(),
         cleanupAfterDays: z.number().int().min(30).max(730).nullable(),
+        analytics: z
+          .object({
+            // Google Analytics 4 measurement id.
+            ga: z
+              .string()
+              .trim()
+              .regex(/^G-[A-Z0-9]{4,20}$/)
+              .optional(),
+            // Plausible: the site's domain as registered there.
+            plausible: z
+              .string()
+              .trim()
+              .regex(/^[a-z0-9.-]{3,100}$/i)
+              .optional(),
+            // DataFast website id.
+            datafast: z
+              .string()
+              .trim()
+              .regex(/^[A-Za-z0-9_-]{4,64}$/)
+              .optional(),
+          })
+          .default({}),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -412,7 +439,10 @@ const siteRouter = router({
       if (taken && taken.teamId !== ctx.teamId) {
         throw new TRPCError({ code: "CONFLICT", message: "That address is already taken." });
       }
-      const values = { ...input, slug, updatedAt: new Date() };
+      const analytics = Object.fromEntries(
+        Object.entries(input.analytics).filter((entry): entry is [string, string] => !!entry[1]),
+      );
+      const values = { ...input, analytics, slug, updatedAt: new Date() };
       await ctx.db
         .insert(s)
         .values({ ...values, teamId: ctx.teamId })

@@ -86,8 +86,12 @@ const config: NextConfig = {
     ].join("; ");
     // The public newsletter website shows the team's own email HTML: no
     // script may run there, whatever that HTML holds.
+    // The only scripts are the analytics tools a team can turn on, and the
+    // page's own /n/<site>/a.js that configures one of them: no inline script.
     const sitePolicy = [
       "default-src 'none'",
+      "script-src 'self' https://www.googletagmanager.com https://plausible.io https://datafa.st",
+      "connect-src https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://plausible.io https://datafa.st",
       "style-src 'unsafe-inline' https:",
       "img-src 'self' data: https:",
       "font-src https: data:",

@@ -1159,6 +1159,7 @@ export {
 // either touch different lines. Blank lines around this comment end Biome's
 // run of exports, which would otherwise merge the two.
 
+export * from "./automation-flow.js";
 export { createSemaphore, releasingStream } from "./concurrency.js";
 export * from "./custom-headers.js";
 export * from "./growth.js";

@@ -638,6 +638,12 @@ export function BroadcastComposer({ initial }: { initial?: ComposerInitial }) {
         }
       />
 
+      {complete ? null : (
+        <p role="status" style={{ fontSize: 13, color: "var(--ms-muted)", margin: "0 0 16px" }}>
+          {t("composer.incompleteHint")}
+        </p>
+      )}
+
       {step === 1 ? (
         <div className="ms-stepper" style={{ display: "flex", gap: 44, alignItems: "flex-start" }}>
           <MobileStepBar steps={[t("composer.steps.one"), t("composer.steps.two")]} active={1} />

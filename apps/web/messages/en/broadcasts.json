@@ -56,6 +56,7 @@
     "textToggleShow": "Plain-text fallback",
     "textToggleHide": "Hide plain-text fallback",
     "textLabel": "Plain text",
+    "incompleteHint": "To send, test or save, fill in the sender address (the part before the @) and a subject.",
     "saveDraft": "Save draft",
     "send": "Send",
     "saveError": "Couldn't save the draft.",

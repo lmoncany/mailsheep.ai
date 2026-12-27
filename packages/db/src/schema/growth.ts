@@ -3,6 +3,7 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -85,6 +86,9 @@ export const automations = pgTable(
     // Its emails go out under this topic, with its unsubscribe link.
     topicId: uuid("topic_id").references(() => topics.id, { onDelete: "set null" }),
     from: text("from").notNull(),
+    // The steps as a tree (see FlowNode in core). null on automations saved
+    // before the canvas builder: their automation_steps rows are read instead.
+    flow: jsonb("flow").$type<unknown[]>(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -125,6 +129,10 @@ export const automationRuns = pgTable(
       .references(() => contacts.id, { onDelete: "cascade" }),
     // Index of the next step to run.
     position: integer("position").notNull().default(0),
+    // Id of the next flow node to run; null: the first one.
+    nodeId: text("node_id"),
+    // The last email this run sent, for "opened it?" conditions.
+    lastEmailId: uuid("last_email_id"),
     nextRunAt: timestamp("next_run_at", { withTimezone: true }).notNull().defaultNow(),
     // active | done | stopped
     status: text("status").$type<"active" | "done" | "stopped">().notNull().default("active"),
@@ -154,6 +162,8 @@ export const newsletterSites = pgTable(
     // List cleanup: contacts who ignored this many days of mail get one
     // "still want this?" email, then stop getting issues. null: off.
     cleanupAfterDays: integer("cleanup_after_days"),
+    // Analytics ids for the public website: { ga?, plausible?, datafast? }.
+    analytics: jsonb("analytics").$type<Record<string, string>>().notNull().default({}),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

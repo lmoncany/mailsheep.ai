@@ -4,6 +4,7 @@ import { schema } from "@millionsend/db";
 import { createTeam, createTestDb } from "@millionsend/test-utils";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { type FlowNode, flowProblem } from "../src/automation-flow.js";
 import { decryptEmailBody } from "../src/crypto/envelope.js";
 import { EnvKeyring } from "../src/crypto/keyring.js";
 import {
@@ -267,7 +268,7 @@ describe("automations", () => {
     });
     expect((await lastEmail()).row.subject).toBe("Custom subject");
     const [run] = await db.select().from(schema.automationRuns);
-    expect(run).toMatchObject({ status: "done", emailsSent: 2, position: 3 });
+    expect(run).toMatchObject({ status: "done", emailsSent: 2 });
     expect(await runDueAutomations(deps, { now: new Date("2027-01-30T09:00:00Z") })).toMatchObject({
       processed: 0,
     });
@@ -306,6 +307,110 @@ describe("automations", () => {
       status: "active",
       position: 0,
     });
+  });
+
+  it("follows a flow: condition branches, actions and waits", async () => {
+    await db.delete(schema.automationRuns);
+    const [tplA] = await db
+      .insert(schema.templates)
+      .values({ teamId, name: "A", subject: "First", html: "<p>first</p>" })
+      .returning({ id: schema.templates.id });
+    const [tplB] = await db
+      .insert(schema.templates)
+      .values({ teamId, name: "B", subject: "Nudge", html: "<p>nudge</p>" })
+      .returning({ id: schema.templates.id });
+    const [extra] = await db
+      .insert(schema.topics)
+      .values({ teamId, name: "Tips", defaultSubscribed: false })
+      .returning({ id: schema.topics.id });
+    const flow: FlowNode[] = [
+      { id: "e1", kind: "email", templateId: tplA?.id ?? "" },
+      { id: "w1", kind: "wait", minutes: 60 },
+      {
+        id: "c1",
+        kind: "condition",
+        test: { type: "opened_last_email" },
+        yes: [
+          {
+            id: "a1",
+            kind: "action",
+            action: { type: "set_property", key: "engaged", value: "yes" },
+          },
+          {
+            id: "a2",
+            kind: "action",
+            action: { type: "subscribe_topic", topicId: extra?.id ?? "" },
+          },
+        ],
+        no: [{ id: "e2", kind: "email", templateId: tplB?.id ?? "" }],
+      },
+    ];
+    expect(flowProblem(flow)).toBeNull();
+    const [automation] = await db
+      .insert(schema.automations)
+      .values({
+        teamId,
+        name: "Flow",
+        status: "active",
+        topicId,
+        from: "Weekly <hello@news.example.com>",
+        flow,
+      })
+      .returning({ id: schema.automations.id });
+    const contacts = await db
+      .select()
+      .from(schema.contacts)
+      .where(eq(schema.contacts.teamId, teamId));
+    await db.update(schema.contacts).set({ unsubscribed: false });
+    const [opener, sleeper] = contacts;
+    await db.insert(schema.automationRuns).values([
+      { automationId: automation?.id ?? "", teamId, contactId: opener?.id ?? "" },
+      { automationId: automation?.id ?? "", teamId, contactId: sleeper?.id ?? "" },
+    ]);
+    const mine = () =>
+      db
+        .select()
+        .from(schema.automationRuns)
+        .where(eq(schema.automationRuns.automationId, automation?.id ?? ""));
+
+    const t0 = new Date("2027-02-01T09:00:00Z");
+    expect(await runDueAutomations(deps, { now: t0 })).toMatchObject({ sent: 2 });
+    expect(await runDueAutomations(deps, { now: t0 })).toMatchObject({ sent: 0, processed: 2 });
+    for (const run of await mine()) expect(run).toMatchObject({ nodeId: "c1", emailsSent: 1 });
+
+    const openerRun = (await mine()).find((run) => run.contactId === opener?.id);
+    await db
+      .update(schema.emails)
+      .set({ latestStatus: "opened" })
+      .where(eq(schema.emails.id, openerRun?.lastEmailId ?? ""));
+
+    const before = (await lastEmail()).count;
+    const t1 = new Date("2027-02-01T10:00:01Z");
+    expect(await runDueAutomations(deps, { now: t1 })).toMatchObject({ sent: 1, finished: 1 });
+    expect((await lastEmail()).count).toBe(before + 1);
+    expect((await lastEmail()).row).toMatchObject({ to: [sleeper?.email], subject: "Nudge" });
+    const [engaged] = await db
+      .select()
+      .from(schema.contacts)
+      .where(eq(schema.contacts.id, opener?.id ?? ""));
+    expect(engaged?.properties).toMatchObject({ engaged: "yes" });
+    const subs = await db
+      .select()
+      .from(schema.contactTopicSubscriptions)
+      .where(eq(schema.contactTopicSubscriptions.topicId, extra?.id ?? ""));
+    expect(subs).toMatchObject([{ contactId: opener?.id, subscribed: true }]);
+    for (const run of await mine()) expect(run.status).toBe("done");
+  });
+
+  it("stops a run whose step was removed, and refuses flows without an email", async () => {
+    await db
+      .update(schema.automationRuns)
+      .set({ status: "active", nodeId: "gone", nextRunAt: new Date(0) });
+    expect(await runDueAutomations(deps)).toMatchObject({ sent: 0 });
+    const runs = await db.select().from(schema.automationRuns);
+    expect(runs.some((run) => run.lastError === "step_removed")).toBe(true);
+    expect(flowProblem([{ id: "w", kind: "wait", minutes: 5 }])).toMatch(/email/);
+    expect(flowProblem([])).toMatch(/step/);
   });
 
   it("adds an unsubscribe footer only when the template has none", () => {

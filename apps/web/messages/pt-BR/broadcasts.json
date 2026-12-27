@@ -56,6 +56,7 @@
     "textToggleShow": "Alternativa em texto simples",
     "textToggleHide": "Ocultar alternativa em texto simples",
     "textLabel": "Texto simples",
+    "incompleteHint": "Para enviar, testar ou salvar, preencha o endereço do remetente (a parte antes do @) e um assunto.",
     "saveDraft": "Salvar rascunho",
     "send": "Enviar",
     "saveError": "Não foi possível salvar o rascunho.",

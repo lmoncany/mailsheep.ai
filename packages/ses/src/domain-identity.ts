@@ -15,8 +15,8 @@ import type { TenantCommand } from "./tenants.js";
 export const SES_REGIONS = ["us-east-1", "eu-west-1", "sa-east-1", "ap-northeast-1"] as const;
 export type SesRegion = (typeof SES_REGIONS)[number];
 
-/** Single branded BYODKIM selector: every domain publishes `millionsend._domainkey`. */
-export const DKIM_SELECTOR = "millionsend";
+/** Single branded BYODKIM selector: every domain publishes `mailsheep._domainkey`. */
+export const DKIM_SELECTOR = "mailsheep";
 
 type IdentityCommand =
   | CreateEmailIdentityCommand

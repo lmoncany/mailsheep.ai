@@ -189,7 +189,7 @@ describe("POST /domains", () => {
       name: "updates.example.com",
       region: "sa-east-1",
       status: "pending",
-      dkimSelector: "millionsend",
+      dkimSelector: "mailsheep",
     });
 
     expect(body).toMatchObject({
@@ -204,7 +204,7 @@ describe("POST /domains", () => {
     });
     expect(body.records).toContainEqual({
       record: "DKIM",
-      name: "millionsend._domainkey.updates.example.com",
+      name: "mailsheep._domainkey.updates.example.com",
       type: "TXT",
       ttl: "Auto",
       status: "not_started",
@@ -595,7 +595,7 @@ function dnsFor(domain: string, dkimPublicKey: string, txt: Record<string, strin
   return fakeDns({
     resolveTxt: async (name: string) => {
       if (name in txt) return [txt[name] ?? []];
-      if (name === `millionsend._domainkey.${domain}`)
+      if (name === `mailsheep._domainkey.${domain}`)
         return [[`v=DKIM1; k=rsa; p=${dkimPublicKey}`]];
       if (name === `send.${domain}`) return [["v=spf1 include:amazonses.com ~all"]];
       return [];
@@ -705,7 +705,7 @@ describe("GET /domains/{id}", () => {
     const app = makeApp({
       client: fakeSes({ dkimStatus: "SUCCESS", verifiedForSending: true }).client,
       dns: dnsFor("wrong.example.com", await dkimKeyOf(id), {
-        "millionsend._domainkey.wrong.example.com": ["v=DKIM1; k=rsa; p=STALEKEY"],
+        "mailsheep._domainkey.wrong.example.com": ["v=DKIM1; k=rsa; p=STALEKEY"],
       }),
     });
     const { records } = await getRecords(app, id);
@@ -743,7 +743,7 @@ describe("POST /domains/{id}/verify", () => {
       client: fakeSes({ dkimStatus: "SUCCESS", verifiedForSending: true }).client,
       dns: fakeDns({
         resolveTxt: async (name: string) => {
-          if (name === "millionsend._domainkey.verify.example.com") {
+          if (name === "mailsheep._domainkey.verify.example.com") {
             return [[`v=DKIM1; k=rsa; p=${dkimPublicKey}`]];
           }
           if (name === "send.verify.example.com") return [["v=spf1 include:amazonses.com ~all"]];

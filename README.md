@@ -35,6 +35,13 @@ original project's.
 
 The hosted monitor uses [TypeSafe](https://typesafe.ai)'s Jev, a System One model built for typed decisions in software. A new team's mail in its first window and its broadcasts, and any team's mail to a destination it has never used, are scored before SES takes them and wait for the verdict, about half a second; everything else is sampled after it is sent, and sending never waits on it. Self-hosters leave it off unless they set `ABUSE_JUDGE=typesafe`.
 
+## Use it from an AI agent
+
+Mailsheep has a built-in MCP server, so Hermes, Claude, Cursor and other agents can read and
+answer email, set up inboxes and prepare campaigns. The skill in
+[`skills/mailsheep`](skills/mailsheep/SKILL.md) teaches them how to do it safely, and
+[the connection guide](skills/mailsheep/references/connect.md) covers each client.
+
 ## Run it locally
 
 One command, in an empty directory — no clone needed:

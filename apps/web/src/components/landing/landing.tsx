@@ -12,27 +12,27 @@ const REPO = "https://github.com/lmoncany/mailsheep.ai";
 
 const FEATURES = [
   {
-    title: "Real inboxes",
+    title: "📬 Real inboxes",
     text: "hello@, support@ and sales@ on your own domain. Read and answer from one place, for every project, with a single overview of what needs you.",
   },
   {
-    title: "Newsletters",
+    title: "📰 Newsletters",
     text: "Signup forms with confirmed opt-in, an editor, scheduling, a public page for every issue with RSS, and cleanup of readers who stopped opening.",
   },
   {
-    title: "Automations",
+    title: "⚡ Automations",
     text: "Welcome series on a canvas: emails, waits, conditions (opened the last one?) and actions (add to a topic, set a property).",
   },
   {
-    title: "Product email",
+    title: "🔌 Product email",
     text: "A Resend-compatible API and webhooks. If your app already talks to Resend, change the base URL and the key.",
   },
   {
-    title: "Built for AI agents",
+    title: "🤖 Built for AI agents",
     text: "A built-in MCP server: your assistant can read mail, draft replies and prepare campaigns, with the permissions you give it.",
   },
   {
-    title: "Open source",
+    title: "🔓 Open source",
     text: "The same code runs on your own server with your own Amazon SES account, for the price of the emails.",
   },
 ];
@@ -196,7 +196,7 @@ export function Landing({
         </header>
 
         <section className="lp-hero">
-          <span className="lp-pill">Open source · AGPL-3.0</span>
+          <span className="lp-pill">🐑 Open source · AGPL-3.0</span>
           <h1>Inboxes, newsletters and product email in one place</h1>
           <p>
             Mailsheep gives every project you run real inboxes, a newsletter and an API for the
@@ -220,47 +220,60 @@ export function Landing({
         <div className="lp-wrap lp-why">
           <h2>Why I built Mailsheep</h2>
           <p>
-            Hi, I'm Loïc. I build small software products on my own, and every one of them needs the
-            same three things: <strong>addresses people can write to</strong>,{" "}
-            <strong>a way to send product email</strong>, and <strong>a newsletter</strong>.
+            👋 Hi, I'm Loïc. I build small software products on my own.{" "}
+            <strong>I built Mailsheep because of Marc Lou.</strong>
           </p>
           <p>
-            That used to mean a different service for each job and for each project: one for product
-            email, one for newsletters, and mail forwarded into a personal Gmail. A bill and a login
-            for every one of them.
+            💸 Marc built <a href="https://github.com/marclou/mailcheap">MailCheap</a> because his
+            newsletter tool had become too expensive. He made his own, opened the code, and showed
+            that one person can now replace a tool they are tired of paying for.
           </p>
           <p>
-            The newsletter tools I looked at had no inboxes. The email APIs had no newsletter. So I
-            took an open-source base I liked and built the rest, with three rules:
+            🤔 I wanted the same thing for my products, with two differences: I did not want to
+            maintain his tech stack, and I needed <strong>real inboxes</strong> (hello@, support@,
+            sales@) for every startup I run, next to the newsletter.
+          </p>
+          <p>
+            🛠️ So I did what he did. I took{" "}
+            <a href="https://github.com/MillionSend/millionsend">MillionSend</a>, an open-source
+            email platform built on the stack I like, and added the newsletter side it was missing:
+            signup forms, automations, a public newsletter site, list cleanup.
+          </p>
+          <p>
+            🐑 The result replaces a newsletter platform, an email API and a shared inbox, and your
+            app can talk to it through an API that is compatible with Resend.
           </p>
           <ol>
             <li>
               <strong>One tool for all of it.</strong> Inboxes, newsletter and product email, for
-              every project, with one overview of what needs me.
+              every project.
             </li>
             <li>
-              <strong>Open source.</strong> Read the code on <a href={REPO}>GitHub</a>, or run it on
-              your own server.
+              <strong>Open source.</strong> The code is on <a href={REPO}>GitHub</a>. Take it, tweak
+              it, nail it.
             </li>
             <li>
               <strong>Built for AI agents.</strong> Anything you can do in the dashboard, your
-              assistant can do too, within the permissions you give it.
+              assistant can do too.
             </li>
           </ol>
-          <p>I run all my own projects on it. Now you can too.</p>
+          <p>
+            🤯 One founder is tired of a bill and ships a product. Another wants a different stack
+            and ships his own a few days later. That is the world we live in now.
+          </p>
           <p className="lp-sign">Loïc</p>
         </div>
       </section>
 
       <section className="lp-sec">
         <div className="lp-wrap">
-          <h2>One tool where you had four</h2>
+          <h2>🧰 One tool where you had four</h2>
           <p className="lp-lead">
             Most small teams end up with a stack like the one on the left, once per project.
           </p>
           <div className="lp-swap">
             <div className="lp-old">
-              <h3>Before</h3>
+              <h3>😩 Before</h3>
               <ul>
                 <li>A newsletter platform, priced by how many contacts you store</li>
                 <li>An email API for the emails your app sends</li>
@@ -270,7 +283,7 @@ export function Landing({
               </ul>
             </div>
             <div className="lp-old lp-new">
-              <h3>With Mailsheep</h3>
+              <h3>🐑 With Mailsheep</h3>
               <ul>
                 <li>Newsletter, forms and automations, priced by emails sent</li>
                 <li>A Resend-compatible API on the same domain and the same contacts</li>
@@ -291,7 +304,7 @@ export function Landing({
           </p>
           <div className="lp-row">
             <div>
-              <h3>Grow a list people asked to be on</h3>
+              <h3>🌱 Grow a list people asked to be on</h3>
               <p>
                 Put a signup form on your site, or use the hosted page. Each person confirms by
                 email before joining, so the list stays clean and your mail keeps landing in the
@@ -302,7 +315,7 @@ export function Landing({
           </div>
           <div className="lp-row lp-row-flip">
             <div>
-              <h3>Welcome series on a canvas</h3>
+              <h3>⚡ Welcome series on a canvas</h3>
               <p>
                 Lay out emails, waits and conditions as a tree. Send a nudge to people who did not
                 open, tag the ones who did. The series stops by itself for anyone who unsubscribes.
@@ -312,7 +325,7 @@ export function Landing({
           </div>
           <div className="lp-row">
             <div>
-              <h3>Hand the routine to your AI assistant</h3>
+              <h3>🤖 Hand the routine to your AI assistant</h3>
               <p>
                 Connect Claude, ChatGPT or your own agent through the built-in MCP server. It can
                 read the inboxes, draft replies and prepare campaigns. You decide what it may send.
@@ -334,7 +347,7 @@ export function Landing({
       <section className="lp-sec lp-tint lp-agents">
         <div className="lp-wrap">
           <p>
-            Everything you can do here, your AI agent can do too.{" "}
+            🤖 Everything you can do here, your AI agent can do too.{" "}
             <a href={`${REPO}#readme`}>See how</a>
           </p>
           <div className="lp-chips">
@@ -347,7 +360,7 @@ export function Landing({
 
       <section className="lp-sec">
         <div className="lp-wrap">
-          <h2>Sending in an afternoon</h2>
+          <h2>🚀 Sending in an afternoon</h2>
           <p className="lp-lead">No sales call, no onboarding project.</p>
           <div className="lv-steps" style={{ marginTop: 0 }}>
             <div className="lv-step">
@@ -381,7 +394,7 @@ export function Landing({
       <section className="lp-sec">
         <div className="lp-wrap lp-two">
           <div>
-            <h2>Already using Resend? Point it here</h2>
+            <h2>🔌 Already using Resend? Point it here</h2>
             <p style={{ color: "var(--lp-muted)" }}>
               The email API accepts the same requests as Resend's and answers in the same shape, so
               moving an app over is a new address and a new key. Bounces and complaints are recorded
@@ -400,7 +413,7 @@ export function Landing({
 
       <section className="lp-sec" id="migration">
         <div className="lp-wrap">
-          <h2>We move you in</h2>
+          <h2>📦 We move you in</h2>
           <p className="lp-lead">
             Switching tools is the part everyone dreads, so we do it with you: your contacts, your
             forms, your welcome series and your sending domain, moved and checked before you send a
@@ -443,7 +456,7 @@ export function Landing({
 
       <section className="lp-sec" id="pricing">
         <div className="lp-wrap">
-          <h2>Priced by emails sent</h2>
+          <h2>💸 Priced by emails sent</h2>
           <p className="lp-lead">
             Most newsletter tools charge for every subscriber you store. Storing a contact costs
             almost nothing; sending is what costs. So that is what the price follows.
@@ -454,7 +467,7 @@ export function Landing({
 
       <section className="lp-sec lp-faq">
         <div className="lp-wrap">
-          <h2>Questions</h2>
+          <h2>💬 Questions</h2>
           {FAQ.filter((item) => reviewed || item.q !== REVIEW_QUESTION).map((item) => (
             <details key={item.q}>
               <summary>{item.q}</summary>
@@ -485,8 +498,8 @@ export function Landing({
       <div className="lp-wrap">
         <footer className="lp-foot">
           <span>
-            Mailsheep is open source (AGPL-3.0), a fork of MillionSend. Not affiliated with the
-            MillionSend project.
+            Mailsheep is open source (AGPL-3.0), a fork of MillionSend. Not affiliated with
+            MillionSend, MailCheap or Marc Lou.
           </span>
           <span>
             <a href={REPO}>Source code</a> · <a href="/login">Log in</a>

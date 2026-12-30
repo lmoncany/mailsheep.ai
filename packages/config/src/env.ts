@@ -358,6 +358,9 @@ export const env = createEnv({
     // Shows the public landing page (features and pricing) at / to visitors
     // who are not signed in. Off when unset: / goes straight to the dashboard.
     LANDING_PAGE: boolFromString,
+    // Where the landing page's "Ask for a migration" button leads: a mailto:
+    // link or a form's address. Unset: the sign-up screen.
+    MIGRATION_CONTACT_URL: z.string().optional(),
     MONITOR_HOLD_SCORE: z.coerce.number().int().min(0).max(100).optional(),
     MONITOR_HOLD_REPEAT_COUNT: z.coerce.number().int().min(0).optional(),
     MONITOR_HOLD_REPEAT_SCORE: z.coerce.number().int().min(0).max(100).optional(),

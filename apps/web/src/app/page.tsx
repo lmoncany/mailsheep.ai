@@ -14,6 +14,7 @@ export default async function RootPage() {
       signupOpen={signupOpen()}
       apiUrl={(env.PUBLIC_API_URL ?? env.APP_BASE_URL ?? "").replace(/\/$/, "")}
       reviewed={Boolean(env.REVIEW_NEW_TEAMS)}
+      migrationHref={env.MIGRATION_CONTACT_URL ?? "/signup"}
     />
   );
 }

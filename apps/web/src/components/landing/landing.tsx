@@ -1,4 +1,12 @@
 import { Pricing } from "./pricing";
+import {
+  AgentVisual,
+  FlowVisual,
+  MigrationVisual,
+  OverviewVisual,
+  SignupVisual,
+  VISUALS_CSS,
+} from "./visuals";
 
 const REPO = "https://github.com/lmoncany/mailsheep.ai";
 
@@ -71,6 +79,11 @@ const CSS = `
 .lp-hero p{color:var(--lp-muted);font-size:clamp(17px,2.2vw,20px);max-width:60ch;margin:0 auto 30px}
 .lp-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .lp-hero p.lp-instead{margin:34px auto 0;font-size:14px}
+.lp-shot{max-width:760px;margin:44px auto 0}
+.lp-row{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center;margin-top:44px}
+.lp-row h3{font-size:22px;letter-spacing:-0.01em;margin:0 0 10px}
+.lp-row p{color:var(--lp-muted);margin:0;max-width:46ch}
+@media (min-width:700px){.lp-row-flip>div:first-child{order:2}}
 .lp-sec{padding:56px 0;border-top:1px solid var(--lp-line)}
 .lp-sec h2{font-size:clamp(26px,4vw,36px);letter-spacing:-0.02em;line-height:1.15;margin:0 0 10px}
 .lp-sec>.lp-wrap>p.lp-lead{color:var(--lp-muted);max-width:62ch;margin:0 0 30px}
@@ -111,19 +124,22 @@ export function Landing({
   signupOpen,
   apiUrl,
   reviewed,
+  migrationHref,
 }: {
   signupOpen: boolean;
   /** This instance's public API address, shown in the example. */
   apiUrl: string;
   /** Whether new accounts wait for an operator's approval before sending. */
   reviewed: boolean;
+  /** Where "Ask for a migration" leads: a mailto: link or a page. */
+  migrationHref: string;
 }) {
   const startHref = signupOpen ? "/signup" : REPO;
   const startLabel = signupOpen ? "Start sending" : "Get the code";
   return (
     <div className="lp">
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant stylesheet written above, no input */}
-      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: CSS + VISUALS_CSS }} />
       <div className="lp-wrap">
         <header className="lp-head">
           {/* biome-ignore lint/performance/noImgElement: static SVG logo, nothing for next/image to optimize */}
@@ -131,6 +147,9 @@ export function Landing({
           <nav className="lp-nav">
             <a className="lp-hide" href="#features">
               Features
+            </a>
+            <a className="lp-hide" href="#migration">
+              Migration
             </a>
             <a className="lp-hide" href="#pricing">
               Pricing
@@ -163,6 +182,9 @@ export function Landing({
             One tool where you used to need a newsletter platform, an email API and a shared
             mailbox.
           </p>
+          <div className="lp-shot">
+            <OverviewVisual />
+          </div>
         </section>
       </div>
 
@@ -172,7 +194,38 @@ export function Landing({
           <p className="lp-lead">
             Built by one founder for his own products, then opened to everyone.
           </p>
-          <div className="lp-grid">
+          <div className="lp-row">
+            <div>
+              <h3>Grow a list people asked to be on</h3>
+              <p>
+                Put a signup form on your site, or use the hosted page. Each person confirms by
+                email before joining, so the list stays clean and your mail keeps landing in the
+                inbox.
+              </p>
+            </div>
+            <SignupVisual />
+          </div>
+          <div className="lp-row lp-row-flip">
+            <div>
+              <h3>Welcome series on a canvas</h3>
+              <p>
+                Lay out emails, waits and conditions as a tree. Send a nudge to people who did not
+                open, tag the ones who did. The series stops by itself for anyone who unsubscribes.
+              </p>
+            </div>
+            <FlowVisual />
+          </div>
+          <div className="lp-row">
+            <div>
+              <h3>Hand the routine to your AI assistant</h3>
+              <p>
+                Connect Claude, ChatGPT or your own agent through the built-in MCP server. It can
+                read the inboxes, draft replies and prepare campaigns. You decide what it may send.
+              </p>
+            </div>
+            <AgentVisual />
+          </div>
+          <div className="lp-grid" style={{ marginTop: 44 }}>
             {FEATURES.map((feature) => (
               <div className="lp-card" key={feature.title}>
                 <h3>{feature.title}</h3>
@@ -200,6 +253,49 @@ export function Landing({
               ' \\\n  -H "Authorization: Bearer $MAILSHEEP_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{\n    "from": "Acme <hello@acme.com>",\n    "to": "ada@example.com",\n    "subject": "Welcome",\n    "html": "<p>Glad you are here.</p>"\n  }\''
             }
           </pre>
+        </div>
+      </section>
+
+      <section className="lp-sec" id="migration">
+        <div className="lp-wrap">
+          <h2>We move you in</h2>
+          <p className="lp-lead">
+            Switching tools is the part everyone dreads, so we do it with you: your contacts, your
+            forms, your welcome series and your sending domain, moved and checked before you send a
+            single email from here.
+          </p>
+          <MigrationVisual />
+          <div className="lv-steps">
+            <div className="lv-step">
+              <i>1</i>
+              <h3>Tell us what you use</h3>
+              <p>
+                Export your list from your current tool, or give us read access. We check what can
+                come over as it is.
+              </p>
+            </div>
+            <div className="lv-step">
+              <i>2</i>
+              <h3>We rebuild it here</h3>
+              <p>
+                Contacts with their fields, unsubscribes and bounces kept out, forms and automations
+                recreated, DNS records prepared for you to add.
+              </p>
+            </div>
+            <div className="lv-step">
+              <i>3</i>
+              <h3>You check, then switch</h3>
+              <p>
+                You get a test send and a short report of what moved. Your old tool stays live until
+                you say go.
+              </p>
+            </div>
+          </div>
+          <p className="lp-note">
+            <a className="lp-btn lp-btn-ghost" href={migrationHref}>
+              Ask for a migration
+            </a>
+          </p>
         </div>
       </section>
 

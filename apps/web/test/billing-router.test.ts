@@ -306,10 +306,10 @@ describe("billing router", () => {
     const teamId = await createTeam(db);
     const owner = callerFor(teamId, "owner");
     await expect(owner.billing.status()).rejects.toMatchObject({ code: "NOT_FOUND" });
-    await expect(owner.billing.checkout({ rung: "pro_100k" })).rejects.toMatchObject({
+    await expect(owner.billing.checkout({ rung: "pro_75k" })).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
-    await expect(owner.billing.changePlan({ rung: "pro_100k" })).rejects.toMatchObject({
+    await expect(owner.billing.changePlan({ rung: "pro_75k" })).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
     await expect(owner.billing.setOverage({ enabled: true })).rejects.toMatchObject({
@@ -412,10 +412,10 @@ describe("billing router", () => {
   it("checkout, plan changes, overage and the portal are owner/admin only", async () => {
     const teamId = await createTeam(db);
     const member = callerFor(teamId, "member");
-    await expect(member.billing.checkout({ rung: "pro_100k" })).rejects.toMatchObject({
+    await expect(member.billing.checkout({ rung: "pro_75k" })).rejects.toMatchObject({
       code: "FORBIDDEN",
     });
-    await expect(member.billing.changePlan({ rung: "pro_100k" })).rejects.toMatchObject({
+    await expect(member.billing.changePlan({ rung: "pro_75k" })).rejects.toMatchObject({
       code: "FORBIDDEN",
     });
     await expect(member.billing.setOverage({ enabled: true })).rejects.toMatchObject({
@@ -427,7 +427,7 @@ describe("billing router", () => {
   it("checkout creates the customer once, stores it, and sells the rung's price with its metered item", async () => {
     const teamId = await createTeam(db, "acme");
     const admin = callerFor(teamId, "admin");
-    expect(await admin.billing.checkout({ rung: "scale_1m" })).toEqual({
+    expect(await admin.billing.checkout({ rung: "scale_2m" })).toEqual({
       url: "https://checkout.stripe.com/c/cs_1",
     });
     expect(calls.customers).toEqual([
@@ -454,11 +454,11 @@ describe("billing router", () => {
       planStatus: "none",
     });
     expect(await auditRows()).toEqual([
-      { action: "billing.checkout_started", data: { rung: "scale_1m" } },
+      { action: "billing.checkout_started", data: { rung: "scale_2m" } },
     ]);
 
     // Abandoned checkouts (no subscription yet) may be retried freely.
-    await admin.billing.checkout({ rung: "pro_100k" });
+    await admin.billing.checkout({ rung: "pro_75k" });
     expect(calls.customers).toHaveLength(1);
     expect(calls.checkouts[1]).toMatchObject({
       customer: "cus_new",
@@ -466,7 +466,7 @@ describe("billing router", () => {
     });
 
     // A daily rung has nothing to meter.
-    await admin.billing.checkout({ rung: "starter" });
+    await admin.billing.checkout({ rung: "starter_20k" });
     expect(calls.checkouts[2]?.line_items).toEqual([{ price: "price_starter", quantity: 1 }]);
   });
 
@@ -480,7 +480,7 @@ describe("billing router", () => {
       { teamId, userId: "owner-2", role: "owner", createdAt: new Date(2) },
       { teamId, userId: "owner-1", role: "owner", createdAt: new Date(1) },
     ]);
-    await callerFor(teamId, "admin").billing.checkout({ rung: "pro_100k" });
+    await callerFor(teamId, "admin").billing.checkout({ rung: "pro_75k" });
     expect(calls.customers).toEqual([
       { name: "acme", email: "owner@example.com", metadata: { team_id: teamId } },
     ]);
@@ -500,7 +500,7 @@ describe("billing router", () => {
         .set({ stripeCustomerId: "cus_first" })
         .where(eq(schema.teams.id, teamId));
     };
-    await callerFor(teamId, "owner").billing.checkout({ rung: "pro_100k" });
+    await callerFor(teamId, "owner").billing.checkout({ rung: "pro_75k" });
     expect(calls.checkouts[0]).toMatchObject({ customer: "cus_first" });
     expect((await teamRow(teamId))?.stripeCustomerId).toBe("cus_first");
   });
@@ -531,7 +531,7 @@ describe("billing router", () => {
   });
 
   it("changePlan moves up once the prorated charge is paid, re-pricing the metered item, and drains on a raise", async () => {
-    const teamId = await subscribedTeam("pro_100k");
+    const teamId = await subscribedTeam("pro_75k");
     const owner = callerFor(teamId, "owner");
     expect(await owner.billing.changePlan({ rung: "scale_500k" })).toEqual({ applied: "now" });
     expect(calls.updates).toEqual([
@@ -559,7 +559,7 @@ describe("billing router", () => {
   });
 
   it("changePlan hands back the invoice page when the charge waits on the bank, moving nothing", async () => {
-    const teamId = await subscribedTeam("pro_100k");
+    const teamId = await subscribedTeam("pro_75k");
     declineUpdates = true;
     const owner = callerFor(teamId, "owner");
     expect(await owner.billing.changePlan({ rung: "scale_500k" })).toEqual({
@@ -579,7 +579,7 @@ describe("billing router", () => {
   });
 
   it("changePlan refuses a move up with CONFLICT while Stripe is still counting a large overage step", async () => {
-    const teamId = await subscribedTeam("pro_100k", { overage: true });
+    const teamId = await subscribedTeam("pro_75k", { overage: true });
     await db
       .insert(schema.usagePeriods)
       .values({ teamId, periodStart: PERIOD_START, accepted: 400_000 });
@@ -591,7 +591,7 @@ describe("billing router", () => {
   });
 
   it("changePlan adds the metered item a subscription from before the ladder lacks", async () => {
-    const teamId = await subscribedTeam("pro_100k", { metered: false });
+    const teamId = await subscribedTeam("pro_75k", { metered: false });
     await callerFor(teamId, "owner").billing.changePlan({ rung: "pro_200k" });
     expect(calls.updates[0]?.items).toEqual([
       { id: "si_base", price: "price_pro_200k" },
@@ -606,7 +606,7 @@ describe("billing router", () => {
   it("changePlan schedules a move down for the period end and leaves the row alone until then; the current rung drops it", async () => {
     const teamId = await subscribedTeam("scale_500k");
     const owner = callerFor(teamId, "owner");
-    expect(await owner.billing.changePlan({ rung: "pro_100k" })).toEqual({
+    expect(await owner.billing.changePlan({ rung: "pro_75k" })).toEqual({
       applied: "period_end",
       at: PERIOD_END,
     });
@@ -636,18 +636,18 @@ describe("billing router", () => {
     expect(await teamRow(teamId)).toMatchObject({
       plan: "scale",
       planQuota: 500_000,
-      pendingRung: "pro_100k",
+      pendingRung: "pro_75k",
     });
-    expect((await owner.billing.status()).pendingRung).toBe("pro_100k");
+    expect((await owner.billing.status()).pendingRung).toBe("pro_75k");
     expect(h.runCronNow).not.toHaveBeenCalled();
 
     // Another move down rewrites the same schedule; a daily rung's phase carries no metered item.
-    await owner.billing.changePlan({ rung: "starter" });
+    await owner.billing.changePlan({ rung: "starter_20k" });
     expect(calls.scheduleCreates).toHaveLength(1);
     expect(calls.scheduleUpdates[1]?.phases?.[1]?.items).toEqual([
       { price: "price_starter", quantity: 1 },
     ]);
-    expect((await teamRow(teamId))?.pendingRung).toBe("starter");
+    expect((await teamRow(teamId))?.pendingRung).toBe("starter_20k");
 
     // Keeping the current rung releases the schedule.
     expect(await owner.billing.changePlan({ rung: "scale_500k" })).toEqual({
@@ -660,15 +660,15 @@ describe("billing router", () => {
       pendingRung: null,
     });
     expect(await auditRows()).toEqual([
-      { action: "billing.plan_changed", data: { rung: "pro_100k", applied: "period_end" } },
-      { action: "billing.plan_changed", data: { rung: "starter", applied: "period_end" } },
+      { action: "billing.plan_changed", data: { rung: "pro_75k", applied: "period_end" } },
+      { action: "billing.plan_changed", data: { rung: "starter_20k", applied: "period_end" } },
       { action: "billing.plan_changed", data: { rung: "scale_500k", applied: "unscheduled" } },
     ]);
   });
 
   it("changePlan tells the owners about a move once per period, keyed like the webhook's own report", async () => {
     vi.stubEnv("NOTIFICATIONS_EMAIL_FROM", "MillionSend <notices@mail.example.com>");
-    const teamId = await subscribedTeam("pro_100k");
+    const teamId = await subscribedTeam("pro_75k");
     await db.insert(schema.user).values({ id: "ada", name: "Ada", email: "ada@example.com" });
     await db.insert(schema.teamMembers).values({ teamId, userId: "ada", role: "owner" });
     const owner = callerFor(teamId, "owner");
@@ -685,7 +685,7 @@ describe("billing router", () => {
     // A scheduled move down is not a move yet; the move up that drops it is news of its own.
     await owner.billing.changePlan({ rung: "pro_200k" });
     expect(h.sent).toHaveLength(1);
-    await owner.billing.changePlan({ rung: "scale_1m" });
+    await owner.billing.changePlan({ rung: "scale_2m" });
     expect(calls.scheduleReleases).toEqual(["sub_sched_1"]);
     expect(h.sent.map((m) => m.subject)).toEqual([
       "Your team moved from Pro 100K to Scale 500K",
@@ -697,13 +697,13 @@ describe("billing router", () => {
   it("changePlan needs a live subscription", async () => {
     const teamId = await createTeam(db);
     await expect(
-      callerFor(teamId, "owner").billing.changePlan({ rung: "pro_100k" }),
+      callerFor(teamId, "owner").billing.changePlan({ rung: "pro_75k" }),
     ).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
     expect(calls.updates).toEqual([]);
   });
 
   it("setOverage is a switch on the row; off first reports what the meter has not seen", async () => {
-    const teamId = await subscribedTeam("pro_100k");
+    const teamId = await subscribedTeam("pro_75k");
     const owner = callerFor(teamId, "owner");
     await owner.billing.setOverage({ enabled: true });
     expect(calls.itemCreates).toEqual([]);
@@ -749,7 +749,7 @@ describe("billing router", () => {
   });
 
   it("setOverage on adds the metered item to a subscription from before the ladder", async () => {
-    const teamId = await subscribedTeam("pro_100k", { metered: false });
+    const teamId = await subscribedTeam("pro_75k", { metered: false });
     await callerFor(teamId, "owner").billing.setOverage({ enabled: true });
     expect(calls.itemCreates).toEqual([{ subscription: "sub_1", price: "price_pro_100k_overage" }]);
     expect(await teamRow(teamId)).toMatchObject({
@@ -759,7 +759,7 @@ describe("billing router", () => {
   });
 
   it("setOverage is refused on a daily plan and without a live subscription", async () => {
-    const daily = await subscribedTeam("starter");
+    const daily = await subscribedTeam("starter_20k");
     await expect(
       callerFor(daily, "owner").billing.setOverage({ enabled: true }),
     ).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
@@ -811,7 +811,7 @@ describe("a suspended or flagged team", () => {
       await hold(teamId, by);
       const owner = callerFor(teamId, "owner");
       expect((await owner.billing.status()).upgradesHeld).toBe(true);
-      await expect(owner.billing.checkout({ rung: "pro_100k" })).rejects.toMatchObject(held);
+      await expect(owner.billing.checkout({ rung: "pro_75k" })).rejects.toMatchObject(held);
     }
     expect(calls.customers).toEqual([]);
     expect(calls.checkouts).toEqual([]);
@@ -850,17 +850,17 @@ describe("a suspended or flagged team", () => {
   it("can buy while the monitor's flag is open", async () => {
     const teamId = await createTeam(db, "monitor-flagged");
     await db.insert(schema.teamFlags).values({ teamId, reason: "monitor" });
-    expect(await callerFor(teamId, "owner").billing.checkout({ rung: "starter" })).toEqual({
+    expect(await callerFor(teamId, "owner").billing.checkout({ rung: "starter_20k" })).toEqual({
       url: "https://checkout.stripe.com/c/cs_1",
     });
   });
 
   it("cannot move up or turn overage on", async () => {
-    const teamId = await subscribedTeam("pro_100k");
+    const teamId = await subscribedTeam("pro_75k");
     await hold(teamId, "manual");
     const owner = callerFor(teamId, "owner");
     await expect(owner.billing.changePlan({ rung: "pro_200k" })).rejects.toMatchObject(held);
-    await expect(owner.billing.changePlan({ rung: "scale_2_5m" })).rejects.toMatchObject(held);
+    await expect(owner.billing.changePlan({ rung: "scale_5m" })).rejects.toMatchObject(held);
     await expect(owner.billing.setOverage({ enabled: true })).rejects.toMatchObject(held);
     expect(calls.updates).toEqual([]);
     expect(calls.itemCreates).toEqual([]);
@@ -874,7 +874,7 @@ describe("a suspended or flagged team", () => {
   });
 
   it("is judged against Stripe, not a row a dropped webhook left on the old higher rung", async () => {
-    const teamId = await subscribedTeam("pro_100k");
+    const teamId = await subscribedTeam("pro_75k");
     await db
       .update(schema.teams)
       .set({ plan: "scale", planQuota: 500_000 })
@@ -892,7 +892,7 @@ describe("a suspended or flagged team", () => {
     await hold(teamId, "suspension");
     const owner = callerFor(teamId, "owner");
     expect((await owner.billing.status()).upgradesHeld).toBe(true);
-    expect(await owner.billing.changePlan({ rung: "pro_100k" })).toEqual({
+    expect(await owner.billing.changePlan({ rung: "pro_75k" })).toEqual({
       applied: "period_end",
       at: PERIOD_END,
     });
@@ -929,8 +929,8 @@ describe("the system team", () => {
   it("refuses checkout, plan changes, the overage switch and the portal", async () => {
     const owner = callerFor(await systemTeam(), "owner");
     const forbidden = { code: "FORBIDDEN" };
-    await expect(owner.billing.checkout({ rung: "pro_100k" })).rejects.toMatchObject(forbidden);
-    await expect(owner.billing.changePlan({ rung: "pro_100k" })).rejects.toMatchObject(forbidden);
+    await expect(owner.billing.checkout({ rung: "pro_75k" })).rejects.toMatchObject(forbidden);
+    await expect(owner.billing.changePlan({ rung: "pro_75k" })).rejects.toMatchObject(forbidden);
     await expect(owner.billing.setOverage({ enabled: true })).rejects.toMatchObject(forbidden);
     await expect(owner.billing.portal()).rejects.toMatchObject(forbidden);
     expect(calls.customers).toEqual([]);

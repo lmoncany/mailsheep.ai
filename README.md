@@ -10,6 +10,46 @@ Mailsheep is not affiliated with or endorsed by the MillionSend project. The cod
 under the [GNU AGPL v3](LICENSE), like the original. The documentation below is the
 original project's.
 
+## Why this fork exists
+
+I'm Loïc. I run several small products on my own (EST8, ListingVid and a few
+others), and each one needs the same three things: addresses people can write to
+(`hello@`, `support@`, `sales@`) and that I can answer from, a way to send
+product emails, and a newsletter.
+
+That used to mean a different service for each job and for each project: one for
+transactional email, one for newsletters, mail forwarding into a personal Gmail,
+and a bill and a login for every one of them. I wanted one tool, on my own
+server, that does all of it for every project.
+
+I looked at [MailCheap](https://github.com/marclou/mailcheap) first. Marc Lou
+built it because beehiiv was too expensive, and it is a good newsletter tool. Two
+things stopped me: it has no inboxes, and it runs on a stack (JavaScript,
+MongoDB, a hosted queue) that I did not want to maintain. Then I found
+MillionSend: TypeScript, Postgres, Amazon SES, real inboxes, a Resend-compatible
+API, and nothing to rent besides SES. That was the base I wanted, so I forked it
+and added the newsletter features it was missing:
+
+- **Signup forms** with confirmed opt-in: a hosted page, an embed and a JSON call.
+- **Automations** on a canvas: emails, waits, conditions and actions.
+- **A public newsletter website** per team, with RSS, a sitemap and share images.
+- **List cleanup** for subscribers who stopped opening, and **import cleaning**
+  for exports from Mailchimp, beehiiv, Substack, Kit, Brevo, MailerLite and Ghost.
+- **Image uploads** for emails.
+- **An overview page** across all teams: unread counts per inbox, and mail from
+  people before automated mail.
+- **A skill and connection guide for AI agents**, so an assistant can read mail,
+  draft replies and prepare campaigns through the built-in MCP server.
+- **A [Coolify guide](deploy/coolify/README.md)**, because that is where I run it.
+
+For me it replaces Resend, Brevo, Mailchimp, MailCheap and beehiiv. An app that
+already talks to Resend only needs a new base URL and key.
+
+It is open source because the project it is built on is, and because this is the
+tool I wanted to find. Take it, tweak it, make it yours. If you only need what
+MillionSend already does, use [MillionSend](https://github.com/MillionSend/millionsend):
+this fork follows my needs, not a roadmap.
+
 **Running it on Coolify?** Follow [deploy/coolify/README.md](deploy/coolify/README.md):
 one compose file, DNS, Amazon SES, inboxes, updates.
 

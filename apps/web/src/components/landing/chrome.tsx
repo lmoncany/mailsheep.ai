@@ -5,6 +5,7 @@
  */
 export const REPO = "https://github.com/lmoncany/mailsheep.ai";
 export const AUTHOR_URL = "https://lomonventures.com";
+export const AUTHOR_PHOTO = "/loic-moncany.jpg";
 export const NEWSLETTER_PATH = "/n/aicaramba";
 export const CONTACT_EMAIL = "hello@lomonventures.com";
 
@@ -20,7 +21,7 @@ export const CHROME_CSS = `
 .lc-by{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--lp-line);background:var(--lp-card);border-radius:999px;padding:6px 14px 6px 6px;text-decoration:none;color:var(--lp-muted);box-shadow:0 1px 2px rgba(24,24,27,.06);transition:transform .15s ease,box-shadow .15s ease}
 .lc-by:hover{transform:translateY(-1px);box-shadow:0 6px 16px -8px rgba(24,24,27,.3)}
 .lc-by b{color:var(--lp-fg);font-weight:600}
-.lc-by i{font-style:normal;width:28px;height:28px;border-radius:50%;background:#bfe0c9;color:#21201c;display:grid;place-items:center;font-size:11px;font-weight:700}
+.lc-foot .lc-by img.lc-face{width:28px;height:28px;border-radius:50%;object-fit:cover;margin:0;display:block}
 .lc-legal{margin-top:44px;padding-top:20px;border-top:1px solid var(--lp-line);color:var(--lp-muted);font-size:13px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
 @media (max-width:760px){.lc-foot-grid{grid-template-columns:1fr 1fr}.lc-foot-grid>div:first-child{grid-column:1/-1}}
 `;
@@ -75,7 +76,8 @@ export function SiteFooter() {
             <img src="/logo/mailsheep-wordmark-light.svg" alt="Mailsheep" />
             <p>Inboxes, newsletters and product email in one place. Open source.</p>
             <a className="lc-by" href={AUTHOR_URL} target="_blank" rel="noopener">
-              <i>LM</i>
+              {/* biome-ignore lint/performance/noImgElement: a 28px portrait, nothing for next/image to optimize */}
+              <img className="lc-face" src={AUTHOR_PHOTO} alt="" width={28} height={28} />
               <span>
                 By <b>Loïc Moncany</b> ↗
               </span>

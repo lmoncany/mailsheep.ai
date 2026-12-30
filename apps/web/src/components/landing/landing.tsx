@@ -1,4 +1,12 @@
-import { AUTHOR_URL, CHROME_CSS, NEWSLETTER_PATH, REPO, SiteFooter, SiteHeader } from "./chrome";
+import {
+  AUTHOR_PHOTO,
+  AUTHOR_URL,
+  CHROME_CSS,
+  NEWSLETTER_PATH,
+  REPO,
+  SiteFooter,
+  SiteHeader,
+} from "./chrome";
 import { Pricing } from "./pricing";
 import {
   AgentVisual,
@@ -115,6 +123,7 @@ export const LANDING_CSS = `
 .lp-end p{color:var(--lp-muted);margin:0 auto 26px;max-width:52ch}
 .lp-tint{background:var(--lp-soft)}
 .lp-chip{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:.45em;background:var(--lp-card);border:1px solid var(--lp-line);box-shadow:0 1px 2px rgba(24,24,27,.06);font-size:.85em;vertical-align:-.25em;margin-right:.15em}
+.lp-face{width:1.7em;height:1.7em;border-radius:50%;object-fit:cover;vertical-align:-.45em;box-shadow:0 0 0 1px var(--lp-line),0 1px 2px rgba(24,24,27,.12)}
 .lp-btn-light{background:#fff;color:#18181b !important}
 .lb{display:grid;gap:14px;grid-template-columns:repeat(6,1fr);margin-top:30px}
 .lb-cell{grid-column:span 6;background:var(--lp-card);border:1px solid var(--lp-line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(24,24,27,.04);transition:transform .2s ease,box-shadow .2s ease;overflow:hidden}
@@ -191,8 +200,10 @@ export function Landing({
         <div className="lp-wrap lp-why">
           <h2>Why I built Mailsheep</h2>
           <p>
-            Hi, I'm <span className="lp-chip">👋</span> <a href={AUTHOR_URL}>Loïc</a>, and I build
-            small software products on my own.{" "}
+            Hi, I'm{" "}
+            {/* biome-ignore lint/performance/noImgElement: a small inline portrait, nothing for next/image to optimize */}
+            <img className="lp-face" src={AUTHOR_PHOTO} alt="" width={34} height={34} />{" "}
+            <a href={AUTHOR_URL}>Loïc</a>, and I build small software products on my own.{" "}
             <strong>I built Mailsheep because of Marc Lou.</strong>
           </p>
           <p>

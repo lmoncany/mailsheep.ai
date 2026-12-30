@@ -363,8 +363,9 @@ export const env = createEnv({
     MIGRATION_CONTACT_URL: z.string().optional(),
     // Who reads access requests. With sign-up closed, the landing page's plan
     // buttons then open a short form, and each request is emailed here from
-    // the account sender (AUTH_EMAIL_FROM). Unset: no form, and the buttons
-    // lead to the repository.
+    // the account sender, or from no-reply@ on this address's own domain when
+    // there is none (that domain must then be verified in SES). Unset: no
+    // form, and the buttons lead to the repository.
     ACCESS_REQUEST_EMAIL: z.string().optional(),
     MONITOR_HOLD_SCORE: z.coerce.number().int().min(0).max(100).optional(),
     MONITOR_HOLD_REPEAT_COUNT: z.coerce.number().int().min(0).optional(),

@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const sent: SystemMailMessage[] = [];
 let fail = false;
+let reachable = true;
 vi.mock("@/server/system-mail", () => ({
+  awsCredentialsConfigured: () => reachable,
   defaultSystemMailDeps: {
     send: async (message: SystemMailMessage) => {
       if (fail) throw new Error("ses down");
@@ -35,11 +37,10 @@ beforeEach(async () => {
   vi.stubEnv("LANDING_PAGE", "true");
   vi.stubEnv("ALLOW_SIGNUP", "false");
   vi.stubEnv("AUTH_EMAIL_FROM", "Mailsheep <no-reply@mail.example.com>");
-  vi.stubEnv("AWS_ACCESS_KEY_ID", "test");
-  vi.stubEnv("AWS_SECRET_ACCESS_KEY", "test");
   vi.stubEnv("ACCESS_REQUEST_EMAIL", "hello@operator.example");
   sent.length = 0;
   fail = false;
+  reachable = true;
   // Fresh limiter windows for each test.
   vi.resetModules();
   ({ POST } = await import("@/app/api/access-request/route"));
@@ -104,6 +105,18 @@ describe("access requests", () => {
     fail = true;
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await post({ ...good, plan })).status).toBe(503);
+  });
+
+  it("sends from the reader's own domain when there is no account sender", async () => {
+    vi.stubEnv("AUTH_EMAIL_FROM", "");
+    vi.stubEnv("NOTIFICATIONS_EMAIL_FROM", "");
+    expect((await post({ ...good, plan })).status).toBe(202);
+    expect(sent[0]?.from).toBe("Mailsheep <no-reply@operator.example>");
+  });
+
+  it("is off when no mail can be sent at all", async () => {
+    reachable = false;
+    expect((await post({ ...good, plan })).status).toBe(404);
   });
 
   it("is off once sign-up opens, or with nobody to read the requests", async () => {

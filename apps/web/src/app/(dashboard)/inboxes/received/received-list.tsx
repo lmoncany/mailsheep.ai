@@ -1,10 +1,11 @@
 "use client";
 
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useDeferredValue, useMemo, useState } from "react";
+import { confirmDialog } from "@/components/confirm-dialog";
 import { EnvelopeGlyph } from "@/components/email-status-icon";
 import { EmptyState } from "@/components/empty-state";
 import {
@@ -15,6 +16,7 @@ import {
   ShieldAlertIcon,
   ShieldHalfIcon,
   SpamIcon,
+  TrashIcon,
 } from "@/components/icons/mail-icons";
 import { LEAD_GLYPH, LeadCell, SkeletonLead } from "@/components/lead-cell";
 import { RelativeTime } from "@/components/relative-time";
@@ -22,6 +24,7 @@ import { Select } from "@/components/select";
 import { Skeleton } from "@/components/skeleton";
 import { StatusTile, TONE_COLOR } from "@/components/status-tile";
 import { Table } from "@/components/table";
+import { toast } from "@/components/toast";
 import { Tooltip } from "@/components/tooltip";
 import { Truncated } from "@/components/truncated";
 import { type AuthCheck, authResultTone } from "@/lib/auth-result";
@@ -35,6 +38,8 @@ import {
 } from "@/lib/received-state";
 import { useTRPC } from "@/lib/trpc";
 import { oneOf, useUrlState } from "@/lib/url-state";
+import { useRefreshInboxUnread } from "@/lib/use-inbox-unread";
+import { useTeamRole } from "@/lib/use-team-role";
 import { ListFooter, SearchBox, StateCard } from "../../emails/list-parts";
 
 const GLYPH = { success: "✓", danger: "✗", warn: "!", neutral: "–", info: "–" } as const;
@@ -113,15 +118,34 @@ const STATE_VIEW: Record<
   clean: { glyph: <EnvelopeGlyph />, tip: "received.verdict.clean", badge: null },
 };
 
-function ReceivedHead() {
+/** What a list that lets rows be picked hands the table. */
+export interface RowSelection {
+  selected: ReadonlySet<string>;
+  toggle: (id: string) => void;
+  toggleAll: () => void;
+  all: boolean;
+  remove: (id: string) => void;
+}
+
+function ReceivedHead({ selection }: { selection?: RowSelection | undefined }) {
   const t = useTranslations("inboxes");
   return (
     <thead>
       <tr>
+        {selection ? (
+          <th style={{ width: 36 }}>
+            <input
+              type="checkbox"
+              aria-label={t("received.selectAll")}
+              checked={selection.all}
+              onChange={selection.toggleAll}
+            />
+          </th>
+        ) : null}
         <th style={{ width: "24%" }}>{t("received.col.from")}</th>
         <th style={{ width: "24%" }}>{t("col.inbox")}</th>
         <th>{t("received.col.subject")}</th>
-        <th className="right" style={{ width: 96 }}>
+        <th className="right" style={{ width: selection ? 132 : 96 }}>
           {t("received.col.received")}
         </th>
       </tr>
@@ -170,14 +194,20 @@ export interface ReceivedRow extends ReceivedVerdicts {
 }
 
 /** Received mail rows: who wrote, which address got it, what it is about and how it was judged. */
-export function ReceivedEmailsTable({ rows }: { rows: ReceivedRow[] }) {
+export function ReceivedEmailsTable({
+  rows,
+  selection,
+}: {
+  rows: ReceivedRow[];
+  selection?: RowSelection | undefined;
+}) {
   const t = useTranslations("inboxes");
   const router = useRouter();
   const locale = useLocale();
   const nf = new Intl.NumberFormat(locale);
   return (
     <Table>
-      <ReceivedHead />
+      <ReceivedHead selection={selection} />
       <tbody>
         {rows.map((row) => {
           const href = `/inboxes/received/${row.id}`;
@@ -187,6 +217,17 @@ export function ReceivedEmailsTable({ rows }: { rows: ReceivedRow[] }) {
           const attachments = t("detail.attachmentCount", { count: row.attachmentCount });
           return (
             <tr key={row.id} className="hoverable" onClick={() => router.push(href)}>
+              {selection ? (
+                // biome-ignore lint/a11y/useKeyWithClickEvents: only stops the row's own click; the checkbox inside takes the keys
+                <td onClick={(event) => event.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    aria-label={t("received.selectOne")}
+                    checked={selection.selected.has(row.id)}
+                    onChange={() => selection.toggle(row.id)}
+                  />
+                </td>
+              ) : null}
               <LeadCell
                 tile={
                   <StatusTile color={TONE_COLOR[tone]} label={t(view.tip)}>
@@ -243,7 +284,24 @@ export function ReceivedEmailsTable({ rows }: { rows: ReceivedRow[] }) {
                 </span>
               </td>
               <td className="right" style={{ whiteSpace: "nowrap" }}>
-                <RelativeTime date={row.createdAt} />
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+                  <RelativeTime date={row.createdAt} />
+                  {selection ? (
+                    <Tooltip inline text={t("received.deleteOne")}>
+                      <button
+                        type="button"
+                        className="ms-btn ms-btn-ghost ms-btn-sm"
+                        aria-label={t("received.deleteOne")}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          selection.remove(row.id);
+                        }}
+                      >
+                        <TrashIcon />
+                      </button>
+                    </Tooltip>
+                  ) : null}
+                </span>
               </td>
             </tr>
           );
@@ -285,6 +343,49 @@ export function ReceivedEmailsList() {
   const total = query.data?.pages[0]?.total ?? 0;
   const nf = new Intl.NumberFormat(locale);
   const filtered = deferredSearch !== "" || inboxFilter !== null || verdict !== "all";
+  const role = useTeamRole();
+  const canDelete = role === "owner" || role === "admin";
+  const queryClient = useQueryClient();
+  const refreshUnread = useRefreshInboxUnread();
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const shown = new Set(items.map((item) => item.id));
+  const selected = new Set([...picked].filter((id) => shown.has(id)));
+  const removeMany = useMutation(
+    trpc.receiving.deleteMany.mutationOptions({
+      onSuccess: (result) => {
+        setPicked(new Set());
+        refreshUnread();
+        toast(t("received.deletedMany", { count: result.deleted }));
+        return queryClient.invalidateQueries(trpc.receiving.list.pathFilter());
+      },
+      onError: () => toast(t("detail.deleteError"), "danger"),
+    }),
+  );
+  const askDelete = async (ids: string[]) => {
+    if (ids.length === 0) return;
+    const ok = await confirmDialog({
+      title: t("received.deleteSelected"),
+      message: t("received.deleteManyConfirm", { count: ids.length }),
+      confirmLabel: t("received.deleteSelected"),
+      danger: true,
+    });
+    if (ok) removeMany.mutate({ ids });
+  };
+  const selection: RowSelection | undefined = canDelete
+    ? {
+        selected,
+        all: items.length > 0 && selected.size === items.length,
+        toggle: (id) =>
+          setPicked((before) => {
+            const next = new Set(before);
+            if (!next.delete(id)) next.add(id);
+            return next;
+          }),
+        toggleAll: () =>
+          setPicked(selected.size === items.length ? new Set() : new Set(items.map((i) => i.id))),
+        remove: (id) => void askDelete([id]),
+      }
+    : undefined;
 
   const filters = (
     <div
@@ -361,7 +462,32 @@ export function ReceivedEmailsList() {
   } else {
     body = (
       <>
-        <ReceivedEmailsTable rows={items} />
+        {selection && selected.size > 0 ? (
+          <div
+            role="toolbar"
+            style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}
+          >
+            <span style={{ color: "var(--ms-muted)", fontSize: 13 }}>
+              {t("received.selected", { count: selected.size })}
+            </span>
+            <button
+              type="button"
+              className="ms-btn ms-btn-secondary ms-btn-sm"
+              disabled={removeMany.isPending}
+              onClick={() => void askDelete([...selected].slice(0, 100))}
+            >
+              <TrashIcon /> {t("received.deleteSelected")}
+            </button>
+            <button
+              type="button"
+              className="ms-btn ms-btn-ghost ms-btn-sm"
+              onClick={() => setPicked(new Set())}
+            >
+              {t("received.clearSelection")}
+            </button>
+          </div>
+        ) : null}
+        <ReceivedEmailsTable rows={items} selection={selection} />
         <ListFooter
           left={t("received.pageOf", {
             pages: query.data?.pages.length ?? 1,

@@ -542,6 +542,23 @@ describe("received mail as Inboxes reads it", () => {
     });
   });
 
+  it("erases several emails at once, once each, and counts only the ones that were there", async () => {
+    core.deleteReceivedEmail.mockReset();
+    await expect(
+      caller(acme, undefined, "member").receiving.deleteMany({ ids: [withCode] }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(core.deleteReceivedEmail).not.toHaveBeenCalled();
+    const gone = "00000000-0000-4000-8000-000000000001";
+    core.deleteReceivedEmail.mockImplementation(
+      async (_db: unknown, args: { id: string }) => args.id !== gone,
+    );
+    const result = await caller(acme, undefined, "admin").receiving.deleteMany({
+      ids: [withCode, withCode, gone],
+    });
+    expect(result).toEqual({ deleted: 1 });
+    expect(core.deleteReceivedEmail).toHaveBeenCalledTimes(2);
+  });
+
   it("releases a virus-held catch-all row, which belongs to no inbox", async () => {
     const releasedAt = new Date();
     core.releaseQuarantined.mockResolvedValue({

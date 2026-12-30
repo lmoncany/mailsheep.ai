@@ -442,7 +442,15 @@
       "d15": "Last 15 days",
       "d30": "Last 30 days",
       "all": "All time"
-    }
+    },
+    "selectAll": "Select all",
+    "selectOne": "Select this email",
+    "selected": "{count, plural, one {# selected} other {# selected}}",
+    "deleteSelected": "Delete",
+    "deleteManyConfirm": "{count, plural, one {Delete this email?} other {Delete these # emails?}} It can't be undone.",
+    "deletedMany": "{count, plural, one {# email deleted} other {# emails deleted}}",
+    "clearSelection": "Clear",
+    "deleteOne": "Delete"
   },
   "detail": {
     "breadcrumb": "Received email",

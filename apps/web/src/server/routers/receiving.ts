@@ -394,6 +394,20 @@ export const receivingRouter = router({
       return { id: input.id };
     }),
 
+  /** Delete several received emails at once; ids that are already gone are skipped. */
+  deleteMany: adminProcedure
+    .use(receivingOnly)
+    .input(z.object({ ids: z.array(z.uuid()).min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      let deleted = 0;
+      for (const id of new Set(input.ids)) {
+        if (await deleteReceivedEmail(ctx.db, { teamId: ctx.teamId, id, actor: userActor(ctx) })) {
+          deleted++;
+        }
+      }
+      return { deleted };
+    }),
+
   reply: receivingProcedure
     .input(
       z.object({

@@ -442,7 +442,15 @@
       "d15": "Últimos 15 dias",
       "d30": "Últimos 30 dias",
       "all": "Todo o período"
-    }
+    },
+    "selectAll": "Selecionar tudo",
+    "selectOne": "Selecionar este email",
+    "selected": "{count, plural, one {# selecionado} other {# selecionados}}",
+    "deleteSelected": "Excluir",
+    "deleteManyConfirm": "{count, plural, one {Excluir este email?} other {Excluir estes # emails?}} Não é possível desfazer.",
+    "deletedMany": "{count, plural, one {# email excluído} other {# emails excluídos}}",
+    "clearSelection": "Limpar",
+    "deleteOne": "Excluir"
   },
   "detail": {
     "breadcrumb": "E-mail recebido",

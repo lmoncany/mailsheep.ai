@@ -4,7 +4,7 @@ name: production-image
 # it: building there takes 25 to 55 minutes and can stall the whole machine.
 on:
   push:
-    branches: [cloud, build-image]
+    branches: [cloud]
 
 permissions:
   contents: read

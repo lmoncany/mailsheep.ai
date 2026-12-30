@@ -21,8 +21,9 @@ your app sends. It is open source, and it is built to be used by AI agents as we
 
 ## Why I built Mailsheep
 
-I'm [Loïc](https://lomonventures.com). I build small software products on my own, and
-**I built Mailsheep because of Marc Lou.**
+I'm [Loïc](https://lomonventures.com) ([Lomon Ventures](https://lomonventures.com)). I build
+small software products on my own, such as [EST8](https://est8.app) and
+[ListingVid](https://listingvid.xyz), and **I built Mailsheep because of Marc Lou.**
 
 Marc built [MailCheap](https://github.com/marclou/mailcheap) because his newsletter tool had
 become too expensive. He made his own, opened the code, and showed that one person can now

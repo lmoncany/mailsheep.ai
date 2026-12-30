@@ -118,6 +118,22 @@ describe("overview.get", () => {
   });
 });
 
+describe("the mail view across inboxes", () => {
+  it("merges the team's inboxes, names each row's inbox, and leaves other teams out", async () => {
+    vi.stubEnv("RECEIVING_MX_HOST", "mx.example.net");
+    const second = await inbox(teamA, "sales@a2.example.com");
+    await mail(teamA, second, "lead@prospect.com", false);
+    const result = await callerFor(teamA).inboxes.threads.listAll({ folder: "inbox", limit: 40 });
+    const addresses = new Set(result.items.map((item) => item.inbox_address));
+    expect(addresses).toEqual(new Set(["hello@a.example.com", "sales@a2.example.com"]));
+    expect(result.items.length).toBe(4);
+    expect(JSON.stringify(result)).not.toContain("elsewhere");
+    expect(JSON.stringify(result)).not.toContain("b.example.com");
+    const empty = await callerFor(teamA).inboxes.threads.listAll({ folder: "trash", limit: 40 });
+    expect(empty.items).toEqual([]);
+  });
+});
+
 describe("growth lists run against a real database", () => {
   it("forms, automations, site and media", async () => {
     const caller = callerFor(teamA);

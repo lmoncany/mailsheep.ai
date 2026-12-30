@@ -710,5 +710,23 @@
     "limit": "{n, plural, one {# caixa de entrada} other {# caixas de entrada}}",
     "unlimited": "Caixas de entrada ilimitadas",
     "used": "{used} de {limit} caixas de entrada"
+  },
+  "allMail": {
+    "title": "Email",
+    "hint": "Conversas de todas as suas caixas, das mais recentes às mais antigas.",
+    "empty": "Nada aqui.",
+    "loadError": "Não foi possível carregar seus emails.",
+    "archive": "Arquivar",
+    "trash": "Mover para a lixeira",
+    "toInbox": "Mover para a caixa de entrada",
+    "markRead": "Marcar como lido",
+    "markUnread": "Marcar como não lido",
+    "selectAll": "Selecionar tudo",
+    "selectOne": "Selecionar esta conversa",
+    "selected": "{count, plural, one {# selecionada} other {# selecionadas}}",
+    "moved": "{count, plural, one {# conversa movida} other {# conversas movidas}}",
+    "moveError": "Não foi possível mover.",
+    "more": "Abra uma caixa para ver conversas mais antigas.",
+    "noSender": "Remetente desconhecido"
   }
 }

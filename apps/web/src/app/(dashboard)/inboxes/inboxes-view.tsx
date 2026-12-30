@@ -24,6 +24,7 @@ import { useTRPC } from "@/lib/trpc";
 import { oneOf, useUrlState } from "@/lib/url-state";
 import { useLastDefined } from "@/lib/use-last-defined";
 import { StateCard } from "../emails/list-parts";
+import { AllMail } from "./all-mail";
 import { CreateInboxDialog } from "./create-inbox-dialog";
 import { kindWord } from "./parts";
 
@@ -153,6 +154,8 @@ export function InboxesView() {
   return (
     <>
       <PageHeader title={t("title")} badges={<BetaPill />} actions={createAction} />
+
+      {nothing ? null : <AllMail />}
 
       {atLimit && plan?.limit != null ? (
         <p style={{ margin: "0 0 14px", fontSize: 13, color: "var(--ms-warn)" }}>

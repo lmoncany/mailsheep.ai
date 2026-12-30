@@ -710,5 +710,23 @@
     "limit": "{n, plural, one {# inbox} other {# inboxes}}",
     "unlimited": "Unlimited inboxes",
     "used": "{used} of {limit} inboxes"
+  },
+  "allMail": {
+    "title": "Mail",
+    "hint": "Conversations from all your inboxes, newest first.",
+    "empty": "Nothing here.",
+    "loadError": "Couldn't load your mail.",
+    "archive": "Archive",
+    "trash": "Move to trash",
+    "toInbox": "Move to inbox",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "selectAll": "Select all",
+    "selectOne": "Select this conversation",
+    "selected": "{count, plural, one {# selected} other {# selected}}",
+    "moved": "{count, plural, one {# conversation moved} other {# conversations moved}}",
+    "moveError": "Couldn't move that.",
+    "more": "Open an inbox to see older conversations.",
+    "noSender": "Unknown sender"
   }
 }

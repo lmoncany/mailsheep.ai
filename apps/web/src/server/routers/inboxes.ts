@@ -4,6 +4,7 @@ import {
   RECEIVED_RETENTION_DAYS_DEFAULT,
   sharedInboxDomain,
 } from "@millionsend/config";
+import type { ThreadListItemWire } from "@millionsend/core";
 import {
   accountName,
   createInbox,
@@ -129,6 +130,9 @@ async function listExtras(db: Db, teamId: string, ids: string[]) {
 const SNIPPET_CHARS = 160;
 /** Seals opened at once for snippets, per process. */
 const snippetSlot = createSemaphore(4);
+
+/** A conversation in the all-inboxes mail view: its row, and the inbox it sits in. */
+type AllMailRow = ThreadListItemWire & { inbox_id: string; inbox_address: string };
 
 /**
  * What a thread row shows beyond the wire item: held mail, a screening
@@ -666,6 +670,51 @@ export const inboxesRouter = router({
         items: await threadExtras(ctx.db, ctx.teamId, page.items, { snippets: !ctx.supportView }),
       };
     }),
+
+    /**
+     * One folder across every inbox of the team, newest first: the Inboxes
+     * page's mail view. Each inbox answers through the same listing as its own
+     * page, so held and agent-only rules stay where they are.
+     */
+    listAll: receivingProcedure
+      .input(
+        z.object({
+          folder: z.enum(THREAD_FOLDERS).default("inbox"),
+          limit: z.number().int().min(1).max(100).default(40),
+        }),
+      )
+      .query(async ({ ctx, input }) => {
+        const inboxes = await listInboxes(ctx.db, { teamId: ctx.teamId, query: { limit: 100 } });
+        const lists = inboxes === "bad_cursor" ? [] : inboxes.data;
+        const pages: AllMailRow[][] = await Promise.all(
+          lists.map(async (inbox) => {
+            const result = await listThreads(ctx.db, {
+              teamId: ctx.teamId,
+              inboxId: inbox.id,
+              query: threadQuery({ folders: [input.folder], limit: input.limit }),
+              agentView: false,
+            });
+            if ("error" in result) return [];
+            return idPage(result).items.map((item) => ({
+              ...item,
+              inbox_id: inbox.id,
+              inbox_address: inbox.email_address,
+            }));
+          }),
+        );
+        const merged = pages
+          .flat()
+          .sort((a, b) =>
+            a.received_at < b.received_at ? 1 : a.received_at > b.received_at ? -1 : 0,
+          );
+        const items = merged.slice(0, input.limit);
+        return {
+          items: await threadExtras<AllMailRow>(ctx.db, ctx.teamId, items, {
+            snippets: !ctx.supportView,
+          }),
+          more: merged.length > items.length,
+        };
+      }),
 
     search: receivingProcedure
       .input(z.object({ ...threadListInput(), query: z.string().trim().min(1).max(256) }))

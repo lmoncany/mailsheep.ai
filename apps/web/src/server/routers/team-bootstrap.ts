@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { isCloudDeployment } from "@millionsend/config";
+import { env, isCloudDeployment } from "@millionsend/config";
 import {
   ALL_TEAMS_GRANT,
   auditRow,
@@ -11,6 +11,7 @@ import {
   linkTeam,
   PLAN_TEAM_LIMIT,
   slugify,
+  suspendTeam,
   TEAM_CREATE_WINDOW_DAYS,
 } from "@millionsend/core";
 import { type Db, schema } from "@millionsend/db";
@@ -195,6 +196,16 @@ export const teamBootstrapRouter = router({
       // A freshly created team becomes the active one.
       await selectTeam(ctx, created.teamId);
       await linkTeam(ctx.db, { teamId: created.teamId, trigger: "team" });
+      // The operator approves each new account before it can send: the team
+      // starts under the same review hold the content monitor uses, shown to
+      // its owner as "pending review" and lifted from the console.
+      if (cloud && env.REVIEW_NEW_TEAMS) {
+        await suspendTeam(ctx.db, {
+          teamId: created.teamId,
+          reason: "review",
+          note: "new account: waiting for approval",
+        });
+      }
       await flagImitatedBrand(ctx.db, created.teamId, name);
       await settleTeamSubdomain(ctx.db, created.teamId);
       return created;

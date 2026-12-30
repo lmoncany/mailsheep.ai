@@ -352,6 +352,12 @@ export const env = createEnv({
     MONITOR_AUTO_PAUSE: z.enum(["true", "false", "1", "0"]).optional(),
     MONITOR_FLAG_SCORE: z.coerce.number().int().min(0).max(100).optional(),
     MONITOR_AUTO_HOLD: z.enum(["true", "false", "1", "0"]).optional(),
+    // Cloud only: every new team starts held for review, so nothing it sends
+    // leaves before an operator releases it in the console. Off when unset.
+    REVIEW_NEW_TEAMS: boolFromString,
+    // Shows the public landing page (features and pricing) at / to visitors
+    // who are not signed in. Off when unset: / goes straight to the dashboard.
+    LANDING_PAGE: boolFromString,
     MONITOR_HOLD_SCORE: z.coerce.number().int().min(0).max(100).optional(),
     MONITOR_HOLD_REPEAT_COUNT: z.coerce.number().int().min(0).optional(),
     MONITOR_HOLD_REPEAT_SCORE: z.coerce.number().int().min(0).max(100).optional(),

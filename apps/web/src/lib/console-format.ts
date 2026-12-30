@@ -80,19 +80,17 @@ export function formatVolume(n: number): string {
 
 /** Monthly price in cents per plan rung key. */
 export const RUNG_PRICE_CENTS: Record<string, number> = {
-  starter: 900,
-  pro_100k: 2_000,
-  pro_200k: 3_500,
-  scale_500k: 7_500,
-  scale_1m: 14_000,
-  scale_1_5m: 20_000,
-  scale_2_5m: 33_000,
+  starter_20k: 1_900,
+  pro_75k: 3_900,
+  pro_200k: 7_900,
+  scale_500k: 14_900,
+  scale_2m: 34_900,
+  scale_5m: 79_900,
 };
 
-/** Emails per day on the daily-capped plans. */
+/** Emails per day on the daily-capped plans: only Free, which sends nothing on Cloud. */
 export const PLAN_DAY_LIMIT: Record<string, number> = {
-  free: 100,
-  starter: 1_500,
+  free: 0,
 };
 
 /** "Pro 100K" on a monthly rung, the bare (already translated) plan name otherwise. */

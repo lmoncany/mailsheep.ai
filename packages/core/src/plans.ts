@@ -66,75 +66,70 @@ export interface PlanRung {
 }
 
 /**
- * The ladder, cheapest first. Free and Starter cap per day; Pro and Scale
- * include a monthly volume and can bill overage past it. Self-host ignores
- * plans entirely. The system plan (the instance's own team) has no rung:
- * callers that can see it branch before asking for one.
+ * The ladder, cheapest first: priced by emails sent in a month, never by
+ * contacts stored. There is no free allowance on Cloud: a team without a
+ * subscription sends nothing until it picks a plan. Every paid rung includes
+ * a monthly volume and stops at it (no overage): the next campaign waits for
+ * an upgrade or the next period. Self-host ignores plans entirely. The system
+ * plan (the instance's own team) has no rung: callers that can see it branch
+ * before asking for one.
  */
 export const PLAN_RUNGS = [
   {
     key: "free",
     plan: "free",
-    included: 100,
+    included: 0,
     period: "day",
     priceCents: 0,
     overageCentsPer1k: null,
   },
   {
-    key: "starter",
+    key: "starter_20k",
     plan: "starter",
-    included: 1_500,
-    period: "day",
-    priceCents: 900,
+    included: 20_000,
+    period: "month",
+    priceCents: 1_900,
     overageCentsPer1k: null,
   },
   {
-    key: "pro_100k",
+    key: "pro_75k",
     plan: "pro",
-    included: 100_000,
+    included: 75_000,
     period: "month",
-    priceCents: 2_000,
-    overageCentsPer1k: 30,
+    priceCents: 3_900,
+    overageCentsPer1k: null,
   },
   {
     key: "pro_200k",
     plan: "pro",
     included: 200_000,
     period: "month",
-    priceCents: 3_500,
-    overageCentsPer1k: 30,
+    priceCents: 7_900,
+    overageCentsPer1k: null,
   },
   {
     key: "scale_500k",
     plan: "scale",
     included: 500_000,
     period: "month",
-    priceCents: 7_500,
-    overageCentsPer1k: 25,
+    priceCents: 14_900,
+    overageCentsPer1k: null,
   },
   {
-    key: "scale_1m",
+    key: "scale_2m",
     plan: "scale",
-    included: 1_000_000,
+    included: 2_000_000,
     period: "month",
-    priceCents: 14_000,
-    overageCentsPer1k: 20,
+    priceCents: 34_900,
+    overageCentsPer1k: null,
   },
   {
-    key: "scale_1_5m",
+    key: "scale_5m",
     plan: "scale",
-    included: 1_500_000,
+    included: 5_000_000,
     period: "month",
-    priceCents: 20_000,
-    overageCentsPer1k: 18,
-  },
-  {
-    key: "scale_2_5m",
-    plan: "scale",
-    included: 2_500_000,
-    period: "month",
-    priceCents: 33_000,
-    overageCentsPer1k: 16,
+    priceCents: 79_900,
+    overageCentsPer1k: null,
   },
 ] as const satisfies readonly PlanRung[];
 

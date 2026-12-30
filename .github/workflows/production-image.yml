@@ -18,6 +18,8 @@ jobs:
   image:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      IMAGE: ghcr.io/lmoncany/mailsheep:${{ github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -29,11 +31,32 @@ jobs:
         with:
           context: .
           platforms: linux/amd64
-          push: true
+          load: true
           build-args: |
             GIT_SHA=${{ github.sha }}
             BUILD_DOCS=false
-          tags: ghcr.io/lmoncany/mailsheep:${{ github.sha }}
+          tags: ${{ env.IMAGE }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # Boot it the way production does (read-only, no capabilities) and look at
+      # the public homepage; an image that fails here is never published.
+      - name: Boot the image
+        run: |
+          docker network create smoke
+          docker run -d --name postgres --network smoke -e POSTGRES_USER=ci -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=ci postgres:17-alpine
+          timeout 60 sh -c 'until docker exec postgres pg_isready -h 127.0.0.1 -U ci -d ci; do sleep 1; done'
+          docker run -d --name app --network smoke --read-only --cap-drop ALL --security-opt no-new-privileges:true \
+            --tmpfs /tmp --tmpfs /app/apps/web/.next/cache --tmpfs /app/apps/docs/.next/cache --tmpfs /app/apps/docs/.source \
+            -p 3000:3000 -p 3001:3001 \
+            -e PROCESS=all -e PORT=3001 -e DATABASE_URL=postgres://ci:ci@postgres:5432/ci \
+            -e MASTER_ENCRYPTION_KEY="$(openssl rand -base64 32)" -e BETTER_AUTH_SECRET="$(openssl rand -hex 32)" \
+            -e APP_BASE_URL=http://localhost:3000 -e PUBLIC_API_URL=http://localhost:3001 \
+            -e ALLOW_SIGNUP=false -e LANDING_PAGE=true -e AWS_REGION=eu-west-1 \
+            -e ACCESS_REQUEST_EMAIL=ci@example.com "$IMAGE"
+          timeout 120 sh -c 'until curl -fsS localhost:3001/health && curl -fsS -o /tmp/home.html localhost:3000/; do sleep 2; done' || { docker logs app; exit 1; }
+          curl -fsS -o /dev/null localhost:3000/loic-moncany.jpg
+          grep -q 'class="lp-face"' /tmp/home.html
+          grep -q 'class="lc-face"' /tmp/home.html
+      - name: Publish
+        run: docker push "$IMAGE"

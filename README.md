@@ -10,6 +10,9 @@ Mailsheep is not affiliated with or endorsed by the MillionSend project. The cod
 under the [GNU AGPL v3](LICENSE), like the original. The documentation below is the
 original project's.
 
+**Running it on Coolify?** Follow [deploy/coolify/README.md](deploy/coolify/README.md):
+one compose file, DNS, Amazon SES, inboxes, updates.
+
 ## Features
 
 | Feature | Status | Notes |

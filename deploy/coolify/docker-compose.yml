@@ -25,7 +25,7 @@ services:
     image: "mailsheep:main"
     pull_policy: build
     build:
-      context: "https://github.com/lmoncany/mailsheep.ai.git#main"
+      context: "https://github.com/lmoncany/mailsheep.app.git#main"
       args:
         GIT_SHA: "main"
         # The docs site is not served by this deployment; skipping its build

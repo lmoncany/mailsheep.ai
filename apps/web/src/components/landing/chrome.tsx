@@ -3,7 +3,7 @@
  * with their styles. The pages wrap themselves in `.lp` and include
  * LANDING_CSS first: these rules build on its variables.
  */
-export const REPO = "https://github.com/lmoncany/mailsheep.ai";
+export const REPO = "https://github.com/lmoncany/mailsheep.app";
 export const AUTHOR_URL = "https://lomonventures.com";
 export const AUTHOR_PHOTO = "/loic-moncany.jpg";
 export const NEWSLETTER_PATH = "/n/aicaramba";

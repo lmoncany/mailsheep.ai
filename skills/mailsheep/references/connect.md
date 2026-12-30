@@ -19,7 +19,7 @@ To sign in again, for example to add a permission: `hermes mcp login mailsheep`.
 Install the skill from the repository's default branch:
 
 ```sh
-hermes skills install lmoncany/mailsheep.ai/skills/mailsheep
+hermes skills install lmoncany/mailsheep.app/skills/mailsheep
 ```
 
 ## Claude

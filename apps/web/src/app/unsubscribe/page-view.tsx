@@ -72,7 +72,7 @@ const BRAND_MARK_URL = "/logo/mailsheep-favicon.svg";
 function PoweredBy({ template }: { template: string }) {
   return (
     <a
-      href="https://github.com/lmoncany/mailsheep.ai"
+      href="https://github.com/lmoncany/mailsheep.app"
       target="_blank"
       rel="noopener noreferrer"
       style={{

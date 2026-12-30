@@ -32,6 +32,8 @@ export interface SimpleEmail {
   subject: string;
   html: string;
   text: string;
+  /** Where an answer goes when that is not the sender. */
+  replyTo?: string | undefined;
 }
 
 /**
@@ -46,6 +48,7 @@ export async function sendSimpleEmail(client: SesSendClient, message: SimpleEmai
     new SendEmailCommand({
       FromEmailAddress: message.from,
       Destination: { ToAddresses: [message.to] },
+      ...(message.replyTo ? { ReplyToAddresses: [message.replyTo] } : {}),
       Content: {
         Simple: {
           Subject: { Data: message.subject, Charset: "UTF-8" },

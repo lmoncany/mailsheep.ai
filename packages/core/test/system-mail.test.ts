@@ -152,6 +152,19 @@ describe("sendSystemMail", () => {
     expect(usage?.accepted).toBe(1);
   });
 
+  it("carries a reply address into the stored email", async () => {
+    const d = deps();
+    await sendSystemMail(
+      d.deps,
+      message({ kind: "access_request", replyTo: "visitor@example.org" }),
+    );
+    const [row] = await db
+      .select({ replyTo: schema.emails.replyTo })
+      .from(schema.emails)
+      .where(eq(schema.emails.id, d.enqueued[0] ?? ""));
+    expect(row?.replyTo).toEqual(["visitor@example.org"]);
+  });
+
   it("falls back to raw when no team owns the sender's domain", async () => {
     const d = deps();
     const m = message({ from: "no-reply@unowned.example.com" });

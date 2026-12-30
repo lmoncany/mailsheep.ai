@@ -8,6 +8,7 @@ import {
   SiteHeader,
 } from "./chrome";
 import { Pricing } from "./pricing";
+import { REQUEST_CSS } from "./request-css";
 import {
   AgentVisual,
   FlowVisual,
@@ -148,6 +149,8 @@ export const LANDING_CSS = `
 @media (max-width:560px){.lp-nav a.lp-hide{display:none}.lp-hero{padding:44px 0 40px}}
 `;
 
+const PAGE_CSS = LANDING_CSS + VISUALS_CSS + CHROME_CSS + REQUEST_CSS;
+
 /**
  * The public landing page: what Mailsheep is, what it costs, and how to
  * start. `signupOpen` decides where the buttons lead: the sign-up screen, or
@@ -158,6 +161,7 @@ export function Landing({
   apiUrl,
   reviewed,
   migrationHref,
+  accessRequests,
 }: {
   signupOpen: boolean;
   /** This instance's public API address, shown in the example. */
@@ -166,13 +170,15 @@ export function Landing({
   reviewed: boolean;
   /** Where "Ask for a migration" leads: a mailto: link or a page. */
   migrationHref: string;
+  /** Set when the plan buttons open the access-request form instead of leading to startHref. */
+  accessRequests: { turnstileSiteKey: string | null } | null;
 }) {
   const startHref = signupOpen ? "/signup" : REPO;
   const startLabel = signupOpen ? "Start sending" : "Get the code";
   return (
     <div className="lp">
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant stylesheet written above, no input */}
-      <style dangerouslySetInnerHTML={{ __html: LANDING_CSS + VISUALS_CSS + CHROME_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: PAGE_CSS }} />
       <SiteHeader startHref={startHref} startLabel={startLabel} />
       <div className="lp-wrap">
         <section className="lp-hero">
@@ -483,7 +489,7 @@ export function Landing({
             Most newsletter tools charge for every subscriber you store. Storing a contact costs
             almost nothing; sending is what costs. So that is what the price follows.
           </p>
-          <Pricing startHref={startHref} />
+          <Pricing startHref={startHref} accessRequests={accessRequests} />
         </div>
       </section>
 

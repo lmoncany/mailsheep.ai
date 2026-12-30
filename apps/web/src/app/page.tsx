@@ -2,6 +2,7 @@ import { env, signupOpen } from "@millionsend/config";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Landing } from "@/components/landing/landing";
+import { accessRequestRecipient } from "@/server/access-request";
 import { hasSession } from "@/server/auth";
 
 // A signed-in visitor goes to the dashboard. Everyone else sees the landing
@@ -15,6 +16,9 @@ export default async function RootPage() {
       apiUrl={(env.PUBLIC_API_URL ?? env.APP_BASE_URL ?? "").replace(/\/$/, "")}
       reviewed={Boolean(env.REVIEW_NEW_TEAMS)}
       migrationHref={env.MIGRATION_CONTACT_URL ?? "/signup"}
+      accessRequests={
+        accessRequestRecipient() ? { turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? null } : null
+      }
     />
   );
 }

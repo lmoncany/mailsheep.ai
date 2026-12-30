@@ -48,6 +48,7 @@ export type SystemMailKind =
   | "webhook.auto_disabled"
   | "webhook.backlog"
   | "updates.confirm"
+  | "access_request"
   | AccountMailKind;
 
 /**
@@ -102,6 +103,8 @@ export interface SystemMailMessage {
   subject: string;
   html: string;
   text: string;
+  /** Where an answer goes when that is not the sender: a bare address. */
+  replyTo?: string | undefined;
   kind: SystemMailKind;
   /**
    * The team an owner notice is about, which the suspension mutes check. Mail
@@ -235,6 +238,7 @@ export async function sendSystemMail(
         subject: message.subject,
         html: message.html,
         text: message.text,
+        ...(message.replyTo ? { replyTo: [message.replyTo] } : {}),
         domainId: owner.domainId,
         tags: { [SYSTEM_MAIL_TAG]: message.kind },
       },

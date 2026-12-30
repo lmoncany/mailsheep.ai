@@ -1,3 +1,4 @@
+import { AUTHOR_URL, CHROME_CSS, NEWSLETTER_PATH, REPO, SiteFooter, SiteHeader } from "./chrome";
 import { Pricing } from "./pricing";
 import {
   AgentVisual,
@@ -7,35 +8,6 @@ import {
   SignupVisual,
   VISUALS_CSS,
 } from "./visuals";
-
-const REPO = "https://github.com/lmoncany/mailsheep.ai";
-
-const FEATURES = [
-  {
-    title: "📬 Real inboxes",
-    text: "hello@, support@ and sales@ on your own domain. Read and answer from one place, for every project, with a single overview of what needs you.",
-  },
-  {
-    title: "📰 Newsletters",
-    text: "Signup forms with confirmed opt-in, an editor, scheduling, a public page for every issue with RSS, and cleanup of readers who stopped opening.",
-  },
-  {
-    title: "⚡ Automations",
-    text: "Welcome series on a canvas: emails, waits, conditions (opened the last one?) and actions (add to a topic, set a property).",
-  },
-  {
-    title: "🔌 Product email",
-    text: "A Resend-compatible API and webhooks. If your app already talks to Resend, change the base URL and the key.",
-  },
-  {
-    title: "🤖 Built for AI agents",
-    text: "A built-in MCP server: your assistant can read mail, draft replies and prepare campaigns, with the permissions you give it.",
-  },
-  {
-    title: "🔓 Open source",
-    text: "The same code runs on your own server with your own Amazon SES account, for the price of the emails.",
-  },
-];
 
 const REVIEW_QUESTION = "Can I send as soon as I sign up?";
 
@@ -64,7 +36,7 @@ const FAQ = [
   },
 ];
 
-const CSS = `
+export const LANDING_CSS = `
 .lp{--lp-bg:#fafaf8;--lp-card:#ffffff;--lp-line:#e7e5e0;--lp-fg:#18181b;--lp-muted:#5b5b63;--lp-accent:#15803d;--lp-soft:#f1f0ec;--lp-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;background:var(--lp-bg);color:var(--lp-fg);min-height:100vh;font-size:16px;line-height:1.6}
 .lp a{color:inherit}
 .lp-wrap{max-width:1080px;margin:0 auto;padding:0 20px}
@@ -142,6 +114,27 @@ const CSS = `
 .lp-end h2{font-size:clamp(32px,5vw,52px) !important;max-width:18ch;margin:0 auto 14px !important}
 .lp-end p{color:var(--lp-muted);margin:0 auto 26px;max-width:52ch}
 .lp-tint{background:var(--lp-soft)}
+.lp-chip{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:.45em;background:var(--lp-card);border:1px solid var(--lp-line);box-shadow:0 1px 2px rgba(24,24,27,.06);font-size:.85em;vertical-align:-.25em;margin-right:.15em}
+.lp-btn-light{background:#fff;color:#18181b !important}
+.lb{display:grid;gap:14px;grid-template-columns:repeat(6,1fr);margin-top:30px}
+.lb-cell{grid-column:span 6;background:var(--lp-card);border:1px solid var(--lp-line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(24,24,27,.04);transition:transform .2s ease,box-shadow .2s ease;overflow:hidden}
+.lb-cell:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(24,24,27,.35)}
+.lb-cell h3{margin:0;font-size:19px;letter-spacing:-0.01em}
+.lb-cell p{margin:0;color:var(--lp-muted);font-size:15px}
+.lb-cell .lv-win{margin-top:auto;box-shadow:none}
+.lb-cell>.lv-win,.lb-cell>.lb-tags,.lb-cell>.lp-btn{margin-top:auto}
+.lb-cell>p+.lv-win,.lb-cell>p+.lb-tags,.lb-cell>p+.lp-btn{padding-top:0}
+.lb-cell>p{margin-bottom:10px}
+.lb-dark{background:#18181b;border-color:#18181b}
+.lb-dark h3{color:#fff}
+.lb-dark p{color:#c4c4cc}
+.lb-dark .lp-btn{align-self:flex-start}
+.lb-tags{display:flex;flex-wrap:wrap;gap:8px}
+.lb-tags span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--lp-soft);border:1px solid var(--lp-line);border-radius:999px;padding:5px 11px;animation:lv-float 4s ease-in-out infinite}
+.lb-tags span:nth-child(2n){animation-delay:-1.4s}.lb-tags span:nth-child(3n){animation-delay:-2.7s}
+@media (min-width:860px){.lb-2{grid-column:span 2}.lb-3{grid-column:span 3}.lb-4{grid-column:span 4}.lb-tall{grid-row:span 2}}
+@supports (animation-timeline:view()){.lb-cell,.lv-step,.lp-swap>div,.lp-plan{animation:lp-rise linear both;animation-timeline:view();animation-range:entry 0% entry 45%}}
+@keyframes lp-rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 .lp-foot{padding:36px 0 48px;border-top:1px solid var(--lp-line);color:var(--lp-muted);font-size:14px;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 @media (max-width:560px){.lp-nav a.lp-hide{display:none}.lp-hero{padding:44px 0 40px}}
 `;
@@ -170,31 +163,9 @@ export function Landing({
   return (
     <div className="lp">
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant stylesheet written above, no input */}
-      <style dangerouslySetInnerHTML={{ __html: CSS + VISUALS_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: LANDING_CSS + VISUALS_CSS + CHROME_CSS }} />
+      <SiteHeader startHref={startHref} startLabel={startLabel} />
       <div className="lp-wrap">
-        <header className="lp-head">
-          {/* biome-ignore lint/performance/noImgElement: static SVG logo, nothing for next/image to optimize */}
-          <img src="/logo/mailsheep-wordmark-light.svg" alt="Mailsheep" />
-          <nav className="lp-nav">
-            <a className="lp-hide" href="#features">
-              Features
-            </a>
-            <a className="lp-hide" href="#migration">
-              Migration
-            </a>
-            <a className="lp-hide" href="#pricing">
-              Pricing
-            </a>
-            <a className="lp-hide" href={REPO}>
-              GitHub
-            </a>
-            <a href="/login">Log in</a>
-            <a className="lp-btn lp-btn-main" href={startHref}>
-              {startLabel}
-            </a>
-          </nav>
-        </header>
-
         <section className="lp-hero">
           <span className="lp-pill">🐑 Open source · AGPL-3.0</span>
           <h1>Inboxes, newsletters and product email in one place</h1>
@@ -220,28 +191,36 @@ export function Landing({
         <div className="lp-wrap lp-why">
           <h2>Why I built Mailsheep</h2>
           <p>
-            👋 Hi, I'm Loïc. I build small software products on my own.{" "}
+            Hi, I'm <span className="lp-chip">👋</span> <a href={AUTHOR_URL}>Loïc</a>, and I build
+            small software products on my own.{" "}
             <strong>I built Mailsheep because of Marc Lou.</strong>
           </p>
           <p>
-            💸 Marc built <a href="https://github.com/marclou/mailcheap">MailCheap</a> because his
-            newsletter tool had become too expensive. He made his own, opened the code, and showed
-            that one person can now replace a tool they are tired of paying for.
+            <span className="lp-chip">💸</span> Marc built{" "}
+            <a href="https://github.com/marclou/mailcheap">MailCheap</a> because his newsletter tool
+            had become too expensive. He made his own, opened the code, and showed that one person
+            can now replace a tool they are tired of paying for.
           </p>
           <p>
-            🤔 I wanted the same thing for my products, with two differences: I did not want to
-            maintain his tech stack, and I needed <strong>real inboxes</strong> (hello@, support@,
-            sales@) for every startup I run, next to the newsletter.
+            <span className="lp-chip">🤔</span> I wanted the same thing for my products, with two
+            differences: I did not want to maintain his tech stack, and I needed{" "}
+            <strong>real inboxes</strong> (hello@, support@, sales@) for every startup I run, next
+            to the newsletter.
           </p>
           <p>
-            🛠️ So I did what he did. I took{" "}
+            <span className="lp-chip">🛠️</span> So I did what he did. I took{" "}
             <a href="https://github.com/MillionSend/millionsend">MillionSend</a>, an open-source
             email platform built on the stack I like, and added the newsletter side it was missing:
             signup forms, automations, a public newsletter site, list cleanup.
           </p>
           <p>
-            🐑 The result replaces a newsletter platform, an email API and a shared inbox, and your
-            app can talk to it through an API that is compatible with Resend.
+            <span className="lp-chip">🐑</span> The result replaces a newsletter platform, an email
+            API and a shared inbox, and your app can talk to it through an API that is compatible
+            with Resend.
+          </p>
+          <p>
+            <span className="lp-chip">📰</span> I use it for all my projects, and for my own
+            newsletter, <a href={NEWSLETTER_PATH}>AI Caramba</a>.
           </p>
           <ol>
             <li>
@@ -258,8 +237,9 @@ export function Landing({
             </li>
           </ol>
           <p>
-            🤯 One founder is tired of a bill and ships a product. Another wants a different stack
-            and ships his own a few days later. That is the world we live in now.
+            <span className="lp-chip">🤯</span> One founder is tired of a bill and ships a product.
+            Another wants a different stack and ships his own a few days later. That is the world we
+            live in now.
           </p>
           <p className="lp-sign">Loïc</p>
         </div>
@@ -302,44 +282,75 @@ export function Landing({
           <p className="lp-lead">
             Built by one founder for his own products, then opened to everyone.
           </p>
-          <div className="lp-row">
-            <div>
-              <h3>🌱 Grow a list people asked to be on</h3>
+          <div className="lb">
+            <div className="lb-cell lb-3">
+              <h3>📰 Grow a list people asked to be on</h3>
               <p>
-                Put a signup form on your site, or use the hosted page. Each person confirms by
-                email before joining, so the list stays clean and your mail keeps landing in the
-                inbox.
+                A signup form on your site or a hosted page. Each person confirms by email before
+                joining, so your mail keeps landing in the inbox.
               </p>
+              <SignupVisual />
             </div>
-            <SignupVisual />
-          </div>
-          <div className="lp-row lp-row-flip">
-            <div>
+            <div className="lb-cell lb-3 lb-tall">
               <h3>⚡ Welcome series on a canvas</h3>
               <p>
-                Lay out emails, waits and conditions as a tree. Send a nudge to people who did not
-                open, tag the ones who did. The series stops by itself for anyone who unsubscribes.
+                Emails, waits and conditions laid out as a tree. Nudge the people who did not open,
+                tag the ones who did.
               </p>
+              <FlowVisual />
             </div>
-            <FlowVisual />
-          </div>
-          <div className="lp-row">
-            <div>
+            <div className="lb-cell lb-3">
+              <h3>📬 Real inboxes for every project</h3>
+              <p>
+                hello@, support@ and sales@ on your own domain. Read and answer from one place, with
+                one overview of what needs you across all your projects.
+              </p>
+              <div className="lb-tags">
+                <span>hello@acme.com</span>
+                <span>support@acme.com</span>
+                <span>sales@side.dev</span>
+                <span>news@side.dev</span>
+              </div>
+            </div>
+            <div className="lb-cell lb-4">
               <h3>🤖 Hand the routine to your AI assistant</h3>
               <p>
-                Connect Claude, ChatGPT or your own agent through the built-in MCP server. It can
-                read the inboxes, draft replies and prepare campaigns. You decide what it may send.
+                A built-in MCP server: Claude, ChatGPT or your own agent reads the inboxes, drafts
+                replies and prepares campaigns. You decide what it may send.
+              </p>
+              <AgentVisual />
+            </div>
+            <div className="lb-cell lb-2 lb-dark">
+              <h3>🔓 Open source</h3>
+              <p>
+                The same code runs on your own server, with your own Amazon SES account. Take it,
+                tweak it, nail it.
+              </p>
+              <a className="lp-btn lp-btn-light" href={REPO}>
+                Read the code
+              </a>
+            </div>
+            <div className="lb-cell lb-2">
+              <h3>🔌 Product email</h3>
+              <p>
+                A Resend-compatible API and webhooks. If your app already talks to Resend, change
+                the address and the key.
               </p>
             </div>
-            <AgentVisual />
-          </div>
-          <div className="lp-grid" style={{ marginTop: 44 }}>
-            {FEATURES.map((feature) => (
-              <div className="lp-card" key={feature.title}>
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
-              </div>
-            ))}
+            <div className="lb-cell lb-2">
+              <h3>🌍 A public newsletter site</h3>
+              <p>
+                Every issue you publish gets a page, with RSS, a sitemap and share images. See{" "}
+                <a href={NEWSLETTER_PATH}>AI Caramba</a>.
+              </p>
+            </div>
+            <div className="lb-cell lb-2">
+              <h3>🧹 A list that stays clean</h3>
+              <p>
+                Imports are checked for typos and dead addresses, bounces are kept out, and readers
+                who stopped opening are asked whether they want to stay.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -495,17 +506,7 @@ export function Landing({
         </div>
       </section>
 
-      <div className="lp-wrap">
-        <footer className="lp-foot">
-          <span>
-            Mailsheep is open source (AGPL-3.0), a fork of MillionSend. Not affiliated with
-            MillionSend, MailCheap or Marc Lou.
-          </span>
-          <span>
-            <a href={REPO}>Source code</a> · <a href="/login">Log in</a>
-          </span>
-        </footer>
-      </div>
+      <SiteFooter />
     </div>
   );
 }

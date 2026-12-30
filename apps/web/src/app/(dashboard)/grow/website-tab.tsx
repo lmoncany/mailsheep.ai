@@ -139,7 +139,7 @@ export function WebsiteTab() {
             <input
               className="ms-input"
               style={{ width: "100%" }}
-              placeholder="news.lomon.tech"
+              placeholder="news.yourdomain.com"
               value={draft.plausible}
               onChange={(e) => set({ plausible: e.target.value })}
             />

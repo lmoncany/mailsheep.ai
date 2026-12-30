@@ -122,8 +122,8 @@ export function visibleText(html: string): string {
  * enough that Gmail for Android, which recolours images drawn at 64×64 CSS px
  * or smaller, leaves them alone.
  */
-export const EMAIL_WORDMARK_INK_URL = "https://news.lomon.tech/email/wordmark-ink.png";
-export const EMAIL_WORDMARK_BONE_URL = "https://news.lomon.tech/email/wordmark-bone.png";
+export const EMAIL_WORDMARK_INK_URL = "https://mailsheep.app/email/wordmark-ink.png";
+export const EMAIL_WORDMARK_BONE_URL = "https://mailsheep.app/email/wordmark-bone.png";
 
 /**
  * A solid white tile: the Gmail button's fill. Gmail for Android darkens
@@ -132,7 +132,7 @@ export const EMAIL_WORDMARK_BONE_URL = "https://news.lomon.tech/email/wordmark-b
  * never repaints an image, so the one white surface that survives there is
  * a picture of white.
  */
-export const EMAIL_WHITE_TILE_URL = "https://news.lomon.tech/email/white.png";
+export const EMAIL_WHITE_TILE_URL = "https://mailsheep.app/email/white.png";
 
 /**
  * Fills `{key}` placeholders. A replacer function, not a replacement string:
@@ -184,7 +184,7 @@ const STYLE = [
   "u + .body .ms-gmail{display:inline-block !important}",
 ].join("\n");
 
-const WORDMARK = `<a href="https://news.lomon.tech" style="display:block;margin:0 0 24px;line-height:0">
+const WORDMARK = `<a href="https://mailsheep.app" style="display:block;margin:0 0 24px;line-height:0">
       <img class="ms-ink" src="${EMAIL_WORDMARK_INK_URL}" width="173" height="30" alt="Mailsheep" style="display:block;height:30px;width:auto;border:0">
       <!--[if !mso]><!--><img class="ms-bone" src="${EMAIL_WORDMARK_BONE_URL}" width="173" height="30" alt="Mailsheep" style="display:none;height:30px;width:auto;border:0;mix-blend-mode:difference"><!--<![endif]-->
     </a>`;

@@ -39,6 +39,8 @@ const FEATURES = [
 
 const REVIEW_QUESTION = "Can I send as soon as I sign up?";
 
+const AGENTS = ["Claude", "ChatGPT", "Cursor", "Hermes", "Any MCP client"];
+
 const FAQ = [
   {
     q: "What counts as an email?",
@@ -63,7 +65,7 @@ const FAQ = [
 ];
 
 const CSS = `
-.lp{--lp-bg:#0b0b0c;--lp-card:#141416;--lp-line:#26262a;--lp-fg:#f4f4f5;--lp-muted:#a1a1aa;--lp-accent:#4ade80;background:var(--lp-bg);color:var(--lp-fg);min-height:100vh;font-size:16px;line-height:1.6}
+.lp{--lp-bg:#fafaf8;--lp-card:#ffffff;--lp-line:#e7e5e0;--lp-fg:#18181b;--lp-muted:#5b5b63;--lp-accent:#15803d;--lp-soft:#f1f0ec;--lp-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;background:var(--lp-bg);color:var(--lp-fg);min-height:100vh;font-size:16px;line-height:1.6}
 .lp a{color:inherit}
 .lp-wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 .lp-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
@@ -72,10 +74,12 @@ const CSS = `
 .lp-nav a{text-decoration:none;color:var(--lp-muted)}
 .lp-nav a:hover{color:var(--lp-fg)}
 .lp-btn{display:inline-block;white-space:nowrap;padding:11px 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;text-align:center;border:1px solid transparent}
-.lp-btn-main{background:var(--lp-fg);color:#0b0b0c !important}
+.lp-btn-main{background:var(--lp-fg);color:#fff !important}
+.lp-btn-main:hover{background:#000}
+.lp-btn-ghost:hover{background:var(--lp-soft)}
 .lp-btn-ghost{border-color:var(--lp-line);color:var(--lp-fg) !important}
 .lp-hero{padding:72px 0 56px;text-align:center}
-.lp-hero h1{font-size:clamp(34px,6vw,60px);line-height:1.06;letter-spacing:-0.03em;margin:0 auto 20px;max-width:15ch}
+.lp-hero h1{font-family:var(--lp-serif);font-weight:500;font-size:clamp(38px,6.4vw,68px);line-height:1.04;letter-spacing:-0.025em;margin:0 auto 20px;max-width:19ch}
 .lp-hero p{color:var(--lp-muted);font-size:clamp(17px,2.2vw,20px);max-width:60ch;margin:0 auto 30px}
 .lp-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .lp-hero p.lp-instead{margin:34px auto 0;font-size:14px}
@@ -85,14 +89,14 @@ const CSS = `
 .lp-row p{color:var(--lp-muted);margin:0;max-width:46ch}
 @media (min-width:700px){.lp-row-flip>div:first-child{order:2}}
 .lp-sec{padding:56px 0;border-top:1px solid var(--lp-line)}
-.lp-sec h2{font-size:clamp(26px,4vw,36px);letter-spacing:-0.02em;line-height:1.15;margin:0 0 10px}
+.lp-sec h2{font-family:var(--lp-serif);font-weight:500;font-size:clamp(28px,4.2vw,42px);letter-spacing:-0.02em;line-height:1.15;margin:0 0 10px}
 .lp-sec>.lp-wrap>p.lp-lead{color:var(--lp-muted);max-width:62ch;margin:0 0 30px}
 .lp-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
-.lp-card{background:var(--lp-card);border:1px solid var(--lp-line);border-radius:14px;padding:22px}
+.lp-card{background:var(--lp-card);border:1px solid var(--lp-line);border-radius:14px;padding:22px;box-shadow:0 1px 2px rgba(24,24,27,.04)}
 .lp-card h3{margin:0 0 8px;font-size:17px}
 .lp-card p{margin:0;color:var(--lp-muted);font-size:15px}
-.lp-code{background:#09090a;border:1px solid var(--lp-line);border-radius:12px;padding:18px;overflow:auto;font-size:13px;line-height:1.7;color:#d4d4d8;margin:0}
-.lp-code b{color:var(--lp-accent);font-weight:500}
+.lp-code{background:#18181b;border:1px solid #18181b;border-radius:12px;padding:18px;overflow:auto;font-size:13px;line-height:1.7;color:#d4d4d8;margin:0}
+.lp-code b{color:#4ade80;font-weight:500}
 .lp-two{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center}
 .lp-calc{background:var(--lp-card);border:1px solid var(--lp-line);border-radius:14px;padding:22px;margin-bottom:16px}
 .lp-calc label{display:block;font-size:17px;margin-bottom:14px}
@@ -111,6 +115,33 @@ const CSS = `
 .lp-faq details{border-bottom:1px solid var(--lp-line);padding:16px 0}
 .lp-faq summary{cursor:pointer;font-weight:600;font-size:17px}
 .lp-faq p{color:var(--lp-muted);margin:10px 0 0;max-width:70ch}
+.lp-pill{display:inline-block;font-size:13px;font-weight:600;color:var(--lp-accent);background:#ecfdf3;border:1px solid #bbf7d0;border-radius:999px;padding:4px 12px;margin-bottom:22px}
+.lp-why{max-width:680px;margin:0 auto;font-size:clamp(17px,2vw,20px);line-height:1.75;color:#3f3f46}
+.lp-why h2{margin-bottom:26px}
+.lp-why p{margin:0 0 20px}
+.lp-why strong{color:var(--lp-fg)}
+.lp-why ol{margin:0 0 20px;padding-left:22px}
+.lp-why li{margin-bottom:10px}
+.lp-why .lp-sign{font-family:var(--lp-serif);font-style:italic;font-size:22px;color:var(--lp-fg)}
+.lp-swap{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.lp-swap>div{border:1px solid var(--lp-line);border-radius:14px;padding:22px;background:var(--lp-card)}
+.lp-swap h3{margin:0 0 14px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--lp-muted)}
+.lp-swap ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lp-swap li{display:flex;gap:10px;align-items:baseline}
+.lp-swap li:before{flex:none;font-weight:700}
+.lp-old li{color:var(--lp-muted)}
+.lp-old li:before{content:"×";color:#b91c1c}
+.lp-new{border-color:var(--lp-accent) !important;box-shadow:0 0 0 1px var(--lp-accent)}
+.lp-new li:before{content:"✓";color:var(--lp-accent)}
+.lp-agents{text-align:center}
+.lp-agents p{font-size:clamp(18px,2.4vw,24px);color:var(--lp-muted);margin:0 0 22px}
+.lp-agents p a{color:var(--lp-fg);font-weight:600}
+.lp-chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lp-chips span{border:1px solid var(--lp-line);background:var(--lp-card);border-radius:12px;padding:10px 16px;font-weight:600;font-size:15px;box-shadow:0 1px 2px rgba(24,24,27,.05)}
+.lp-end{text-align:center;padding:80px 0}
+.lp-end h2{font-size:clamp(32px,5vw,52px) !important;max-width:18ch;margin:0 auto 14px !important}
+.lp-end p{color:var(--lp-muted);margin:0 auto 26px;max-width:52ch}
+.lp-tint{background:var(--lp-soft)}
 .lp-foot{padding:36px 0 48px;border-top:1px solid var(--lp-line);color:var(--lp-muted);font-size:14px;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 @media (max-width:560px){.lp-nav a.lp-hide{display:none}.lp-hero{padding:44px 0 40px}}
 `;
@@ -143,7 +174,7 @@ export function Landing({
       <div className="lp-wrap">
         <header className="lp-head">
           {/* biome-ignore lint/performance/noImgElement: static SVG logo, nothing for next/image to optimize */}
-          <img src="/logo/mailsheep-wordmark.svg" alt="Mailsheep" />
+          <img src="/logo/mailsheep-wordmark-light.svg" alt="Mailsheep" />
           <nav className="lp-nav">
             <a className="lp-hide" href="#features">
               Features
@@ -165,6 +196,7 @@ export function Landing({
         </header>
 
         <section className="lp-hero">
+          <span className="lp-pill">Open source · AGPL-3.0</span>
           <h1>Inboxes, newsletters and product email in one place</h1>
           <p>
             Mailsheep gives every project you run real inboxes, a newsletter and an API for the
@@ -178,15 +210,78 @@ export function Landing({
               See pricing
             </a>
           </div>
-          <p className="lp-instead">
-            One tool where you used to need a newsletter platform, an email API and a shared
-            mailbox.
-          </p>
           <div className="lp-shot">
             <OverviewVisual />
           </div>
         </section>
       </div>
+
+      <section className="lp-sec lp-tint">
+        <div className="lp-wrap lp-why">
+          <h2>Why I built Mailsheep</h2>
+          <p>
+            Hi, I'm Loïc. I build small software products on my own, and every one of them needs the
+            same three things: <strong>addresses people can write to</strong>,{" "}
+            <strong>a way to send product email</strong>, and <strong>a newsletter</strong>.
+          </p>
+          <p>
+            That used to mean a different service for each job and for each project: one for product
+            email, one for newsletters, and mail forwarded into a personal Gmail. A bill and a login
+            for every one of them.
+          </p>
+          <p>
+            The newsletter tools I looked at had no inboxes. The email APIs had no newsletter. So I
+            took an open-source base I liked and built the rest, with three rules:
+          </p>
+          <ol>
+            <li>
+              <strong>One tool for all of it.</strong> Inboxes, newsletter and product email, for
+              every project, with one overview of what needs me.
+            </li>
+            <li>
+              <strong>Open source.</strong> Read the code on <a href={REPO}>GitHub</a>, or run it on
+              your own server.
+            </li>
+            <li>
+              <strong>Built for AI agents.</strong> Anything you can do in the dashboard, your
+              assistant can do too, within the permissions you give it.
+            </li>
+          </ol>
+          <p>I run all my own projects on it. Now you can too.</p>
+          <p className="lp-sign">Loïc</p>
+        </div>
+      </section>
+
+      <section className="lp-sec">
+        <div className="lp-wrap">
+          <h2>One tool where you had four</h2>
+          <p className="lp-lead">
+            Most small teams end up with a stack like the one on the left, once per project.
+          </p>
+          <div className="lp-swap">
+            <div className="lp-old">
+              <h3>Before</h3>
+              <ul>
+                <li>A newsletter platform, priced by how many contacts you store</li>
+                <li>An email API for the emails your app sends</li>
+                <li>A shared-inbox or help-desk tool for support@</li>
+                <li>Forwarding rules into somebody's personal mailbox</li>
+                <li>Four logins, four bills, and contacts that never match</li>
+              </ul>
+            </div>
+            <div className="lp-old lp-new">
+              <h3>With Mailsheep</h3>
+              <ul>
+                <li>Newsletter, forms and automations, priced by emails sent</li>
+                <li>A Resend-compatible API on the same domain and the same contacts</li>
+                <li>Real inboxes your team reads and answers from</li>
+                <li>One overview of unread mail across every project</li>
+                <li>One login, one bill, one list of who you talk to</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section className="lp-sec" id="features">
         <div className="lp-wrap">
@@ -232,6 +327,53 @@ export function Landing({
                 <p>{feature.text}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="lp-sec lp-tint lp-agents">
+        <div className="lp-wrap">
+          <p>
+            Everything you can do here, your AI agent can do too.{" "}
+            <a href={`${REPO}#readme`}>See how</a>
+          </p>
+          <div className="lp-chips">
+            {AGENTS.map((name) => (
+              <span key={name}>{name}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="lp-sec">
+        <div className="lp-wrap">
+          <h2>Sending in an afternoon</h2>
+          <p className="lp-lead">No sales call, no onboarding project.</p>
+          <div className="lv-steps" style={{ marginTop: 0 }}>
+            <div className="lv-step">
+              <i>1</i>
+              <h3>Add your domain</h3>
+              <p>
+                You get the DNS records to copy. Mailsheep checks them and tells you when mail will
+                land.
+              </p>
+            </div>
+            <div className="lv-step">
+              <i>2</i>
+              <h3>Create your inboxes</h3>
+              <p>
+                hello@, support@, sales@: as many as you need, shared with your team or kept to
+                yourself.
+              </p>
+            </div>
+            <div className="lv-step">
+              <i>3</i>
+              <h3>Bring your list and send</h3>
+              <p>
+                Import a CSV, put a form on your site, or point your app at the API. Then write the
+                first issue.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -319,6 +461,24 @@ export function Landing({
               <p>{item.a}</p>
             </details>
           ))}
+        </div>
+      </section>
+
+      <section className="lp-sec lp-end lp-tint">
+        <div className="lp-wrap">
+          <h2>Give every project a proper inbox and a newsletter</h2>
+          <p>
+            Start on the smallest plan and move up when you send more. Or take the code and run it
+            yourself.
+          </p>
+          <div className="lp-cta">
+            <a className="lp-btn lp-btn-main" href={startHref}>
+              {startLabel}
+            </a>
+            <a className="lp-btn lp-btn-ghost" href={REPO}>
+              Read the code
+            </a>
+          </div>
         </div>
       </section>
 

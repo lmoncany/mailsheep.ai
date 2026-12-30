@@ -243,7 +243,7 @@ describe("navigation", () => {
   it("offers Inboxes, after Emails, only where the instance takes mail", () => {
     expect(navItemsFor(false).map((item) => item.key)).not.toContain("inboxes");
     const keys = navItemsFor(true).map((item) => item.key);
-    expect(keys.slice(0, 2)).toEqual(["emails", "inboxes"]);
+    expect(keys.slice(0, 3)).toEqual(["overview", "emails", "inboxes"]);
   });
 
   // useQuery is mocked to no data: what the server and the hydrating render see.

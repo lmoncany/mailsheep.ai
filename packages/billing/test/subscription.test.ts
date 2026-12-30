@@ -175,7 +175,7 @@ describe("changeRung up", () => {
         schedule: schedule([price("millionsend_pro_100k_monthly")]),
       }),
     );
-    expect(await team(teamId)).toMatchObject({ planQuota: 200_000, pendingRung: "pro_100k" });
+    expect(await team(teamId)).toMatchObject({ planQuota: 200_000, pendingRung: "pro_75k" });
     expect(await changeRung(deps(), { teamId, rung: "scale_500k" })).toEqual({ applied: "now" });
     expect(state.scheduleReleases).toEqual(["sched_0"]);
     callOrder("subscriptionSchedules.release", "subscriptions.update");
@@ -314,7 +314,7 @@ describe("changeRung up", () => {
     expect(state.summaryParams[0]?.[1]).toMatchObject({ customer: "cus_1" });
     expect(state.updates).toEqual([]);
     expect(state.scheduleReleases).toEqual([]);
-    expect(await team(teamId)).toMatchObject({ planQuota: 100_000, pendingRung: "starter" });
+    expect(await team(teamId)).toMatchObject({ planQuota: 100_000, pendingRung: "starter_20k" });
 
     // Once counted, the same move goes through.
     state.meterCounted = null;
@@ -340,7 +340,7 @@ describe("changeRung down", () => {
 
   it("schedules the cheaper rung for the period end and keeps the paid volume until then", async () => {
     const teamId = await subscribedTeam(pro200k(), 180_000);
-    expect(await changeRung(deps(), { teamId, rung: "pro_100k" })).toEqual({
+    expect(await changeRung(deps(), { teamId, rung: "pro_75k" })).toEqual({
       applied: "period_end",
       at: new Date(PERIOD_END * 1000),
     });
@@ -378,13 +378,13 @@ describe("changeRung down", () => {
     expect(await team(teamId)).toMatchObject({
       plan: "pro",
       planQuota: 200_000,
-      pendingRung: "pro_100k",
+      pendingRung: "pro_75k",
     });
   });
 
   it("choosing the current rung drops the pending downgrade", async () => {
     const teamId = await subscribedTeam(pro200k());
-    await changeRung(deps(), { teamId, rung: "pro_100k" });
+    await changeRung(deps(), { teamId, rung: "pro_75k" });
     expect(await changeRung(deps(), { teamId, rung: "pro_200k" })).toEqual({
       applied: "unscheduled",
     });
@@ -402,14 +402,14 @@ describe("changeRung down", () => {
 
   it("a daily rung's phase carries only the plan price, and a later move reuses the schedule", async () => {
     const teamId = await subscribedTeam(pro200k());
-    await changeRung(deps(), { teamId, rung: "pro_100k" });
-    await changeRung(deps(), { teamId, rung: "starter" });
+    await changeRung(deps(), { teamId, rung: "pro_75k" });
+    await changeRung(deps(), { teamId, rung: "starter_20k" });
     expect(state.scheduleCreates).toHaveLength(1);
     expect(state.scheduleUpdates.map(([id]) => id)).toEqual(["sched_1", "sched_1"]);
     expect(state.scheduleUpdates[1]?.[1].phases?.[1]?.items).toEqual([
       { price: priceId("millionsend_starter_monthly"), quantity: 1 },
     ]);
-    expect(await team(teamId)).toMatchObject({ planQuota: 200_000, pendingRung: "starter" });
+    expect(await team(teamId)).toMatchObject({ planQuota: 200_000, pendingRung: "starter_20k" });
   });
 });
 

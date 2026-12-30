@@ -261,7 +261,7 @@ describe("provision", () => {
     const result = await provision(stripe, opts());
 
     expect(state.products.map((p) => [p.metadata[PRODUCT_METADATA_KEY], p.tax_code])).toEqual([
-      ["starter", SAAS_BUSINESS_TAX_CODE],
+      ["starter_20k", SAAS_BUSINESS_TAX_CODE],
       ["pro", SAAS_BUSINESS_TAX_CODE],
       ["scale", SAAS_BUSINESS_TAX_CODE],
     ]);
@@ -374,9 +374,9 @@ describe("provision", () => {
     expect(state.prices.find((p) => p.id === second.prices.pro_100k)).toMatchObject({
       active: true,
       lookup_key: "millionsend_pro_100k_monthly",
-      unit_amount: rungByKey("pro_100k").priceCents,
+      unit_amount: rungByKey("pro_75k").priceCents,
       product: first.products.pro,
-      metadata: priceMetadata(rungByKey("pro_100k")),
+      metadata: priceMetadata(rungByKey("pro_75k")),
     });
   });
 
@@ -385,19 +385,19 @@ describe("provision", () => {
     const first = await provision(stripe, opts());
     const price = state.prices.find((p) => p.id === first.overagePrices.scale_1m);
     if (!price) throw new Error("no scale_1m overage price");
-    price.metadata = { [RUNG_METADATA_KEY]: "scale_1m" };
+    price.metadata = { [RUNG_METADATA_KEY]: "scale_2m" };
     state.calls.length = 0;
 
     const second = await provision(stripe, opts());
 
     expect(second.overagePrices.scale_1m).toBe(first.overagePrices.scale_1m);
-    expect(price.metadata).toEqual(priceMetadata(rungByKey("scale_1m")));
+    expect(price.metadata).toEqual(priceMetadata(rungByKey("scale_2m")));
     expect(state.calls.filter((c) => c.startsWith("prices."))).toEqual(
       expect.arrayContaining([`prices.update ${price.id}`]),
     );
     expect(state.calls.filter((c) => c.includes("create"))).toEqual([]);
     expect(log).toContain(
-      `price ${overageLookupKey(rungByKey("scale_1m"))}: ${price.id} (existing, 20 cents per 1,000 over quota, metadata refreshed)`,
+      `price ${overageLookupKey(rungByKey("scale_2m"))}: ${price.id} (existing, 20 cents per 1,000 over quota, metadata refreshed)`,
     );
   });
 

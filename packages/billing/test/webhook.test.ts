@@ -159,7 +159,7 @@ describe("handleWebhook", () => {
       "millionsend_starter_monthly",
     );
     await deliver(subEvent("customer.subscription.updated", state.subscriptions.sub_1));
-    expect(await team(teamId)).toMatchObject({ plan: "starter", planQuota: null });
+    expect(await team(teamId)).toMatchObject({ plan: "starter_20k", planQuota: null });
   });
 
   it("pre-ladder prices land on the first rung of their product's plan", async () => {
@@ -201,7 +201,7 @@ describe("handleWebhook", () => {
       { overageKey: "millionsend_pro_200k_overage", schedule: pending },
     );
     await deliver(subEvent("customer.subscription.updated", state.subscriptions.sub_1));
-    expect(await team(teamId)).toMatchObject({ planQuota: 200_000, pendingRung: "pro_100k" });
+    expect(await team(teamId)).toMatchObject({ planQuota: 200_000, pendingRung: "pro_75k" });
 
     state.subscriptions.sub_1.schedule = null;
     await deliver(subEvent("customer.subscription.updated", state.subscriptions.sub_1));
@@ -221,7 +221,7 @@ describe("handleWebhook", () => {
       "cus_1",
       "active",
       "millionsend_pro_100k_monthly",
-      { metadata: { millionsend_rung: "scale_1m" } },
+      { metadata: { millionsend_rung: "scale_2m" } },
     );
     await deliver(subEvent("customer.subscription.created", state.subscriptions.sub_1));
     expect(await team(teamId)).toMatchObject({ plan: "scale", planQuota: 1_000_000 });

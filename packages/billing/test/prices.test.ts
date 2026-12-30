@@ -15,9 +15,9 @@ describe("rungFromPrice", () => {
   it("reads the rung from metadata before the lookup key", () => {
     expect(
       rungFromPrice(
-        price("millionsend_pro_100k_monthly", { metadata: { millionsend_rung: "scale_1m" } }),
+        price("millionsend_pro_100k_monthly", { metadata: { millionsend_rung: "scale_2m" } }),
       ),
-    ).toBe(rungByKey("scale_1m"));
+    ).toBe(rungByKey("scale_2m"));
     // Unknown metadata falls through to the key.
     expect(
       rungFromPrice(
@@ -27,9 +27,9 @@ describe("rungFromPrice", () => {
   });
 
   it("reads the lookup key, then the product's plan", () => {
-    expect(rungFromPrice(price("millionsend_starter_monthly"))).toBe(rungByKey("starter"));
-    expect(rungFromPrice(price("millionsend_scale_2_5m_monthly"))).toBe(rungByKey("scale_2_5m"));
-    expect(rungFromPrice(price("millionsend_scale_1m_overage"))).toBe(rungByKey("scale_1m"));
+    expect(rungFromPrice(price("millionsend_starter_monthly"))).toBe(rungByKey("starter_20k"));
+    expect(rungFromPrice(price("millionsend_scale_2_5m_monthly"))).toBe(rungByKey("scale_5m"));
+    expect(rungFromPrice(price("millionsend_scale_1m_overage"))).toBe(rungByKey("scale_2m"));
     expect(rungFromPrice(price(null, { product: scaleProduct }))).toBe(rungByKey("scale_500k"));
     expect(rungFromPrice(price("someone_elses_price", { product: scaleProduct }))).toBe(
       rungByKey("scale_500k"),
@@ -38,7 +38,7 @@ describe("rungFromPrice", () => {
 
   it("product metadata lands a pre-ladder price on the plan's first rung", () => {
     expect(rungFromPrice(price("millionsend_pro_monthly", { product: legacyProduct("pro") }))).toBe(
-      rungByKey("pro_100k"),
+      rungByKey("pro_75k"),
     );
     expect(rungFromPrice(price("millionsend_scale_monthly", { product: scaleProduct }))).toBe(
       rungByKey("scale_500k"),
@@ -63,7 +63,7 @@ describe("subscriptionItems", () => {
       base: both.items.data[0],
       overage: both.items.data[1],
     });
-    expect(rungFromSubscription(both)).toBe(rungByKey("pro_100k"));
+    expect(rungFromSubscription(both)).toBe(rungByKey("pro_75k"));
 
     const planOnly = subscription("sub_2", "cus_1", "active");
     expect(subscriptionItems(planOnly)).toEqual({ base: planOnly.items.data[0], overage: null });
@@ -107,9 +107,9 @@ describe("pendingRungOf", () => {
         ]),
         current,
       ),
-    ).toBe("pro_100k");
+    ).toBe("pro_75k");
     expect(pendingRungOf(withSchedule([price("millionsend_starter_monthly")]), current)).toBe(
-      "starter",
+      "starter_20k",
     );
   });
 
@@ -124,7 +124,7 @@ describe("pendingRungOf", () => {
         ]),
         current,
       ),
-    ).toBe("pro_100k");
+    ).toBe("pro_75k");
     expect(
       pendingRungOf(
         withSchedule([price("millionsend_pro_100k_overage", { metered: true }), deleted]),
@@ -136,16 +136,16 @@ describe("pendingRungOf", () => {
 
 describe("priceMetadata", () => {
   it("carries the rung key, plan, volume, period and overage rate", () => {
-    expect(priceMetadata(rungByKey("pro_100k"))).toEqual({
-      millionsend_rung: "pro_100k",
+    expect(priceMetadata(rungByKey("pro_75k"))).toEqual({
+      millionsend_rung: "pro_75k",
       plan: "pro",
       included_emails: "100000",
       period: "month",
       overage_cents_per_1k: "30",
     });
-    expect(priceMetadata(rungByKey("starter"))).toEqual({
-      millionsend_rung: "starter",
-      plan: "starter",
+    expect(priceMetadata(rungByKey("starter_20k"))).toEqual({
+      millionsend_rung: "starter_20k",
+      plan: "starter_20k",
       included_emails: "1500",
       period: "day",
     });

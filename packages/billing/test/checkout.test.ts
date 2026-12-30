@@ -25,7 +25,7 @@ describe("createCheckoutSession", () => {
     const team = { id: teamId, name: "acme", stripeCustomerId: null };
     const url = await createCheckoutSession(
       { db, stripe },
-      { team, rung: "pro_100k", email: "owner@example.com", ...urls },
+      { team, rung: "pro_75k", email: "owner@example.com", ...urls },
     );
     expect(url).toMatch(/^https:\/\/checkout\.stripe\.com\//);
     expect(state.customers).toEqual([
@@ -45,7 +45,7 @@ describe("createCheckoutSession", () => {
 
     await createCheckoutSession(
       { db, stripe },
-      { team: { ...team, stripeCustomerId: "cus_1" }, rung: "starter", email: "o@x", ...urls },
+      { team: { ...team, stripeCustomerId: "cus_1" }, rung: "starter_20k", email: "o@x", ...urls },
     );
     expect(state.customers).toHaveLength(1);
     expect(state.checkouts[1]?.line_items).toEqual([

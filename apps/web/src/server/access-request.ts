@@ -1,7 +1,9 @@
-import { accountEmailFrom, accountMailDeliverable, env, signupOpen } from "@millionsend/config";
+import { accountEmailFrom, env, signupOpen } from "@millionsend/config";
 import { accountMailCard, type SystemMailMessage } from "@millionsend/core";
 import { formatVolume, PAID_RUNGS, PLAN_NAME } from "@millionsend/core/plans";
 import { z } from "zod";
+import { mailDomain } from "@/lib/format";
+import { awsCredentialsConfigured } from "./system-mail";
 
 /**
  * Who reads access requests, or null when this instance takes none: no
@@ -9,8 +11,18 @@ import { z } from "zod";
  * them, or no way to send mail.
  */
 export function accessRequestRecipient(): string | null {
-  if (!env.LANDING_PAGE || signupOpen() || !accountMailDeliverable()) return null;
+  if (!env.LANDING_PAGE || signupOpen() || !awsCredentialsConfigured()) return null;
   return env.ACCESS_REQUEST_EMAIL?.trim() || null;
+}
+
+/**
+ * The account sender, or an address on the reader's own domain when there is
+ * none: naming an account sender also turns on email verification and every
+ * account notice, which an instance taking requests may not want. Not the
+ * reader's address itself, so the request never looks like mail they sent.
+ */
+function requestSender(to: string): string {
+  return accountEmailFrom() || `Mailsheep <no-reply@${mailDomain(to)}>`;
 }
 
 // One line each: the name reaches the subject, and a line break in either
@@ -37,7 +49,7 @@ export function buildAccessRequestEmail(to: string, request: AccessRequest): Sys
     ? `${PLAN_NAME[rung.plan]} ${formatVolume(rung.included)} ($${rung.priceCents / 100} a month)`
     : request.plan;
   return {
-    from: accountEmailFrom() ?? "",
+    from: requestSender(to),
     to,
     replyTo: request.email,
     subject: `Access request: ${request.name}`,

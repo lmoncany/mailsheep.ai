@@ -1,0 +1,23 @@
+{
+  "title": "Overview",
+  "subtitle": "{unread, number} unread across {teams, plural, one {# team} other {# teams}}",
+  "subtitleEmpty": "All your teams in one place",
+  "loading": "Loading…",
+  "now": "now",
+  "minutes": "{n} min",
+  "hours": "{n} h",
+  "days": "{n} d",
+  "known": "Known contact",
+  "flagged": "Flagged",
+  "noSubject": "(no subject)",
+  "unread": "{count, number} unread",
+  "allRead": "All read",
+  "noInboxes": "No inboxes yet.",
+  "agent": "agent",
+  "first": "To read first ({count})",
+  "firstNote": "Unread mail from people, newest first. Known contacts are people one of your inboxes wrote to before, or on its allowlist.",
+  "firstEmpty": "Nothing waiting from a person.",
+  "automated": "Automated and bulk ({count})",
+  "automatedNote": "Notifications, reports, receipts and mail that looks like spam",
+  "more": "Showing the newest {shown, number} of {total, number} unread messages."
+}

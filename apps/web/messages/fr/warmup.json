@@ -1,0 +1,181 @@
+{
+  "status": {
+    "warming": "Préchauffage",
+    "paused": "En pause",
+    "done": "Préchauffage terminé"
+  },
+  "signals": {
+    "delays": "Gmail a retardé {pct} des e-mails du jour.",
+    "opens": "Les ouvertures Gmail ont atteint {pct} de celles des autres messageries.",
+    "hardBounces": "{pct} des adresses ont produit un rebond.",
+    "mailboxFull": "{pct} des boîtes étaient pleines ou inactives.",
+    "complaints": "{pct} des personnes l’ont marqué comme spam."
+  },
+  "signalsShort": {
+    "delays": "Gmail en a retardé {pct}",
+    "opens": "Ouvertures Gmail à {pct} de celles des autres messageries",
+    "hardBounces": "{pct} de rebonds",
+    "mailboxFull": "{pct} des boîtes étaient pleines ou inactives",
+    "complaints": "{pct} marqués comme spam"
+  },
+  "rail": {
+    "now": "Maintenant",
+    "todayLabel": "Aujourd’hui",
+    "day": "Jour {n}",
+    "days": "Jours {from} à {to}",
+    "first": "{count} partent · les plus actifs d’abord",
+    "next": "jusqu’à {count} si la distribution reste bonne",
+    "more": "jusqu’à {count}",
+    "range": "{from} à {to} par jour",
+    "target": "{target} · plein volume",
+    "sent": "{count} envoyés",
+    "held": "{count} envoyés · maintenu",
+    "steppedBack": "{count} envoyés · réduit",
+    "paused": "{count} envoyés · en pause",
+    "firstNote": "Les plus actifs d’abord",
+    "today": "{allowance} partent · {sent} déjà envoyés",
+    "todayWindow": "{start} jusque vers {end}",
+    "todayWaiting": "Commence après le contrôle du jour",
+    "lastAll": "{count} derniers · tous les contacts actifs atteints"
+  },
+  "row": {
+    "warming": "Préchauffage : {perDay}/jour aujourd’hui · jour {day}",
+    "warmingNote": "Les contacts les plus actifs passent en premier. Le volume augmente chaque jour tant que la distribution reste bonne.",
+    "done": "Préchauffage terminé · {perDay}/jour depuis le {date}",
+    "doneNote": "Les campagnes de ce domaine partent à vitesse normale.",
+    "pausedTitle": "Préchauffage en pause.",
+    "pausedWaiting": "{waiting, plural, one {# e-mail attend} other {# e-mails attendent}} votre reprise.",
+    "pausedNothing": "Les campagnes de ce domaine attendent votre reprise."
+  },
+  "off": {
+    "row": "Sans préchauffage · maximum envoyé en un jour jusqu’ici : {count}",
+    "rowNote": "Activez-le avant un premier gros envoi depuis un nouveau domaine ou sous-domaine.",
+    "preview": "Une campagne vers vos {total} contacts partirait ainsi",
+    "previewActive": "{eligible} contacts actifs en {days, plural, one {# jour d’envoi} other {# jours d’envoi}} environ, les plus actifs d’abord.",
+    "previewAll": "{eligible} contacts en {days, plural, one {# jour d’envoi} other {# jours d’envoi}} environ, les plus actifs d’abord.",
+    "previewSkipped": "{inactive, plural, one {# contact sans activité depuis plus de 90 jours est ignoré.} other {# contacts sans activité depuis plus de 90 jours sont ignorés.}}",
+    "previewLast": "{inactive, plural, one {# contact sans activité depuis plus de 90 jours passe en dernier.} other {# contacts sans activité depuis plus de 90 jours passent en dernier.}}",
+    "previewTail": "Chaque bonne journée multiplie le volume par 1,5. Le préchauffage ne retient jamais vos e-mails transactionnels.",
+    "switch": "Préchauffer ce domaine",
+    "switchHint": "Les gros envois commencent petit et augmentent chaque jour tant que la distribution reste bonne. Laissez désactivé si ce domaine envoie déjà ce volume avec un autre fournisseur."
+  },
+  "stats": {
+    "today": "Aujourd’hui",
+    "todaySub": "sur {allowance} · jusque vers {time}",
+    "todaySubPlain": "sur {allowance}",
+    "todaySubWaiting": "sur {allowance} · commence après le contrôle du jour",
+    "day": "Jour",
+    "daySub": "sur {total} environ",
+    "sent": "Envoyés en préchauffage",
+    "sentSub": "depuis le {date}",
+    "target": "Objectif quotidien",
+    "targetSub": "plein volume vers le {date}",
+    "waiting": "En attente",
+    "waitingSub": "e-mails de campagnes",
+    "paused": "En pause",
+    "pausedSub": "après le jour {day}"
+  },
+  "pace": {
+    "label": "Rythme du préchauffage",
+    "note": "Chaque bonne journée multiplie le volume par 1,5. Un signal faible le maintient, deux le réduisent de 30 % et un signal grave le met en pause. Les e-mails au-delà du volume du jour attendent le lendemain. Le préchauffage ne retient jamais vos e-mails transactionnels."
+  },
+  "health": {
+    "label": "Santé de la distribution · {day}",
+    "yesterday": "hier",
+    "meta": "{sent} envoyés · vérifié à {time}",
+    "columns": {
+      "signal": "Signal",
+      "result": "Résultat",
+      "gmail": "Gmail",
+      "other": "Autres messageries",
+      "line": "Seuil"
+    },
+    "rows": {
+      "delays": "Retards de distribution",
+      "opens": "Ouvertures, Gmail par rapport aux autres",
+      "hardBounces": "Rebonds définitifs",
+      "mailboxFull": "Boîtes pleines ou inactives",
+      "complaints": "Plaintes pour spam"
+    },
+    "results": {
+      "within": "Respecté",
+      "missed": "Dépassé",
+      "severe": "Grave",
+      "unknown": "Pas assez d’e-mails"
+    },
+    "lines": {
+      "delays": "moins de 5 %",
+      "opens": "au moins la moitié",
+      "hardBounces": "moins de 2 %",
+      "mailboxFull": "moins de 2 %",
+      "complaints": "moins de 0,05 %"
+    },
+    "notReported": "non communiqué",
+    "tips": {
+      "opens": "Ouvertures Gmail comparées à celles des autres messageries pour le même envoi. Une part faible est le signe le plus net que Gmail classe l’e-mail en spam. Les préchargements automatiques ne comptent jamais.",
+      "mailboxFull": "Boîtes ayant répondu qu’elles étaient pleines ou inactives. Les inactives cessent tout de suite de recevoir vos e-mails. Les pleines, après une deuxième réponse de ce type.",
+      "complaints": "Gmail n’informe pas les expéditeurs des signalements de spam. Consultez votre taux de spam dans Google Postmaster Tools."
+    },
+    "openTrackingOff": "Activez le suivi des ouvertures pour voir ce signal.",
+    "footer": "Gmail garde son taux de spam pour lui. Consultez-le dans <link>Google Postmaster Tools ↗</link>",
+    "pausedByTeam": "Votre équipe a mis ce préchauffage en pause le {date}."
+  },
+  "settings": {
+    "orderTitle": "Contacts les plus actifs d’abord",
+    "orderHint": "Le volume de chaque jour va aux personnes les plus susceptibles d’ouvrir, classées selon le plus récent de ces signaux.",
+    "byEngagement": "Ont ouvert votre e-mail ou cliqué dedans",
+    "byTransactional": "Ont reçu un e-mail transactionnel ces 30 derniers jours",
+    "byProperty": "Propriété de contact",
+    "propertyPlaceholder": "Choisir une propriété",
+    "propertyCoverage": "définie pour {count} contacts sur {total}",
+    "propertyHint": "Choisissez une date qui avance quand les gens utilisent votre produit, comme la dernière connexion.",
+    "propertyNone": "Aucune de vos propriétés de contact ne contient encore de dates. Ajoutez une propriété de type date dans Audience.",
+    "propertyDates": "{count, plural, one {# contact} other {# contacts}} · plus récente {latest}",
+    "propertyNoDates": "pas encore de dates",
+    "inactiveTitle": "Contacts inactifs",
+    "inactiveHint": "{inactive, plural, =0 {Aucun de vos {total} contacts n’est resté plus de 90 jours sans activité.} one {# de vos {total} contacts n’a pas été actif depuis plus de 90 jours. Lui écrire depuis un nouveau domaine est le chemin le plus court vers les spams.} other {# de vos {total} contacts n’ont pas été actifs depuis plus de 90 jours. Leur écrire depuis un nouveau domaine est le chemin le plus court vers les spams.}}",
+    "inactiveSkip": "Ignorer pendant le préchauffage",
+    "inactiveLast": "Envoyer en dernier",
+    "targetTitle": "Objectif quotidien",
+    "targetHint": "Le maximum que vous prévoyez d’envoyer en un jour. Le préchauffage se termine après une bonne journée à ce volume.",
+    "targetError": "Indiquez un nombre entier de {min} à {max}, au moins égal au volume de départ.",
+    "startTitle": "Volume de départ",
+    "startHint": "Le jour 1 envoie ce nombre. Augmentez-le si ce domaine envoie déjà chaque jour avec un autre fournisseur.",
+    "startError": "Indiquez un nombre entier de {min} à {max}, au plus égal à l’objectif quotidien.",
+    "update": "Mettre à jour",
+    "controlTitle": "Mettre en pause ou désactiver",
+    "controlHint": "En pause, les campagnes de ce domaine attendent votre reprise. Désactivé, les e-mails en attente partent à vitesse normale.",
+    "pause": "Mettre le préchauffage en pause",
+    "turnOff": "Désactiver"
+  },
+  "turnOff": {
+    "title": "Désactiver le préchauffage ?",
+    "bodyWaiting": "{waiting, plural, one {# e-mail en attente partira} other {# e-mails en attente partiront}} à vitesse normale. Avec {days, plural, one {# jour} other {# jours}} d’historique, une grosse journée risque fort de finir en spam.",
+    "body": "Les gros envois de ce domaine partiront à vitesse normale.",
+    "keep": "Continuer le préchauffage",
+    "confirm": "Désactiver"
+  },
+  "paused": {
+    "beforeTitle": "Avant de reprendre",
+    "beforeHint": "Gmail juge un nouvel expéditeur à la réaction de ses premiers destinataires.",
+    "who": "À qui vous envoyez",
+    "whoBody": "{pct} de vos contacts n’ont pas été actifs depuis plus de 90 jours. Recommencez avec les plus actifs.",
+    "whoLink": "Revoir les contacts",
+    "spam": "Votre taux de spam chez Gmail",
+    "spamBody": "Gmail ne l’affiche que dans Google Postmaster Tools, avec un jour de retard. Au-dessus de 0,3 %, Gmail commence à rejeter les e-mails.",
+    "spamLink": "Ouvrir Postmaster Tools ↗",
+    "dead": "Adresses mortes",
+    "deadBody": "Les boîtes inactives cessent tout de suite de recevoir vos e-mails. Les pleines, après une deuxième réponse de ce type.",
+    "resumeTitle": "Reprendre",
+    "resumeHint": "Repart à {volume} par jour. Les e-mails en attente gardent leur ordre et sont conservés jusqu’au {date}.",
+    "resumeHintPlain": "Repart à {volume} par jour.",
+    "resume": "Reprendre à {volume}/jour"
+  },
+  "done": {
+    "line": "Préchauffage terminé le {date}.",
+    "note": "Les campagnes de ce domaine partent à vitesse normale. Réactivez le préchauffage si vous comptez envoyer bien plus de {target} par jour.",
+    "again": "Préchauffer à nouveau"
+  },
+  "loadError": "Impossible de charger le préchauffage.",
+  "error": "Impossible de modifier le préchauffage. Réessayez."
+}

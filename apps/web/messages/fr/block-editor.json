@@ -1,0 +1,99 @@
+{
+  "toolbar": {
+    "variables": "Variables",
+    "formatting": "Mise en forme",
+    "h1": "Titre 1",
+    "h2": "Titre 2",
+    "bulletList": "Liste à puces",
+    "orderedList": "Liste numérotée",
+    "alignLeft": "Aligner à gauche",
+    "alignCenter": "Centrer",
+    "alignRight": "Aligner à droite",
+    "clear": "Effacer la mise en forme",
+    "expand": "Agrandir l’éditeur"
+  },
+  "panel": {
+    "link": "Lien",
+    "linkPrompt": "URL du lien (laissez vide pour le retirer)",
+    "bold": "Gras",
+    "italic": "Italique",
+    "underline": "Souligné",
+    "strike": "Barré",
+    "apply": "Appliquer",
+    "removeLink": "Retirer le lien"
+  },
+  "picker": {
+    "search": "Rechercher un champ…",
+    "fallback": "Valeur par défaut (facultatif)",
+    "empty": "Aucun champ ne correspond."
+  },
+  "slash": {
+    "group": "Blocs",
+    "text": {
+      "title": "Texte",
+      "desc": "Paragraphe de texte simple."
+    },
+    "heading1": {
+      "title": "Titre 1",
+      "desc": "Grand titre de section."
+    },
+    "heading2": {
+      "title": "Titre 2",
+      "desc": "Titre de section moyen."
+    },
+    "heading3": {
+      "title": "Titre 3",
+      "desc": "Petit titre de section."
+    },
+    "bulletList": {
+      "title": "Liste à puces",
+      "desc": "Une liste à puces simple."
+    },
+    "orderedList": {
+      "title": "Liste numérotée",
+      "desc": "Une liste numérotée."
+    },
+    "image": {
+      "title": "Image",
+      "desc": "Image pleine largeur."
+    },
+    "button": {
+      "title": "Bouton",
+      "desc": "Un bouton d’appel à l’action."
+    },
+    "divider": {
+      "title": "Séparateur",
+      "desc": "Une ligne horizontale entre les sections."
+    },
+    "spacer": {
+      "title": "Espace",
+      "desc": "De l’air entre deux blocs."
+    },
+    "blockquote": {
+      "title": "Citation",
+      "desc": "Met un texte en valeur sous forme de citation."
+    },
+    "columns": {
+      "title": "Colonnes",
+      "desc": "Des colonnes côte à côte."
+    },
+    "section": {
+      "title": "Section",
+      "desc": "Regroupe du contenu dans un encadré."
+    }
+  },
+  "ph": {
+    "body": "Écrivez, ou tapez / pour les blocs",
+    "heading": "Titre {level}"
+  },
+  "varpop": {
+    "variable": "Variable",
+    "fallback": "Par défaut",
+    "fallbackPlaceholder": "ex. Jean"
+  },
+  "suggest": {
+    "header": "Variables",
+    "navigate": "Naviguer",
+    "empty": "Aucun champ ne correspond."
+  }
+}

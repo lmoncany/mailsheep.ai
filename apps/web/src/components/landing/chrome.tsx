@@ -1,3 +1,6 @@
+import { useTranslations } from "next-intl";
+import { LanguageSwitch } from "./language-switch";
+
 /**
  * The header and footer shared by the public pages (home, /open, /help),
  * with their styles. The pages wrap themselves in `.lp` and include
@@ -23,6 +26,10 @@ export const CHROME_CSS = `
 .lc-by b{color:var(--lp-fg);font-weight:600}
 .lc-foot .lc-by img.lc-face{width:28px;height:28px;border-radius:50%;object-fit:cover;margin:0;display:block}
 .lc-legal{margin-top:44px;padding-top:20px;border-top:1px solid var(--lp-line);color:var(--lp-muted);font-size:13px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.lc-lang{display:inline-flex;gap:2px;border:1px solid var(--lp-line);background:var(--lp-card);border-radius:999px;padding:3px}
+.lc-lang button{border:0;background:none;color:var(--lp-muted);font:inherit;font-size:12px;font-weight:600;line-height:1;padding:6px 9px;border-radius:999px;cursor:pointer}
+.lc-lang button:hover{color:var(--lp-fg)}
+.lc-lang button[aria-pressed=true]{background:var(--lp-fg);color:#fff}
 @media (max-width:760px){.lc-foot-grid{grid-template-columns:1fr 1fr}.lc-foot-grid>div:first-child{grid-column:1/-1}}
 `;
 
@@ -36,6 +43,7 @@ export function SiteHeader({
   /** "" on the home page (plain anchors), "/" elsewhere. */
   home?: string;
 }) {
+  const t = useTranslations("landing.chrome");
   return (
     <div className="lp-wrap">
       <header className="lp-head">
@@ -45,18 +53,19 @@ export function SiteHeader({
         </a>
         <nav className="lp-nav">
           <a className="lp-hide" href={`${home}#features`}>
-            Features
+            {t("features")}
           </a>
           <a className="lp-hide" href={`${home}#pricing`}>
-            Pricing
+            {t("pricing")}
           </a>
           <a className="lp-hide" href="/open">
-            Open
+            {t("open")}
           </a>
           <a className="lp-hide" href="/help">
-            Help
+            {t("help")}
           </a>
-          <a href="/login">Log in</a>
+          <LanguageSwitch label={t("language")} />
+          <a href="/login">{t("login")}</a>
           <a className="lp-btn lp-btn-main" href={startHref}>
             {startLabel}
           </a>
@@ -67,6 +76,7 @@ export function SiteHeader({
 }
 
 export function SiteFooter() {
+  const t = useTranslations("landing.chrome");
   return (
     <footer className="lc-foot">
       <div className="lp-wrap">
@@ -74,43 +84,41 @@ export function SiteFooter() {
           <div>
             {/* biome-ignore lint/performance/noImgElement: static SVG logo, nothing for next/image to optimize */}
             <img src="/logo/mailsheep-wordmark-light.svg" alt="Mailsheep" />
-            <p>Inboxes, newsletters and product email in one place. Open source.</p>
+            <p>{t("tagline")}</p>
             <a className="lc-by" href={AUTHOR_URL} target="_blank" rel="noopener">
               {/* biome-ignore lint/performance/noImgElement: a 28px portrait, nothing for next/image to optimize */}
               <img className="lc-face" src={AUTHOR_PHOTO} alt="" width={28} height={28} />
-              <span>
-                By <b>Loïc Moncany</b> ↗
-              </span>
+              <span>{t.rich("by", { b: (chunks) => <b>{chunks}</b> })}</span>
             </a>
           </div>
           <div>
-            <h4>Product</h4>
+            <h4>{t("product")}</h4>
             <ul>
               <li>
-                <a href="/#pricing">Pricing</a>
+                <a href="/#pricing">{t("pricing")}</a>
               </li>
               <li>
-                <a href="/#migration">Migration</a>
+                <a href="/#migration">{t("migration")}</a>
               </li>
               <li>
-                <a href="/open">Open numbers</a>
+                <a href="/open">{t("openNumbers")}</a>
               </li>
               <li>
-                <a href="/help">Help</a>
+                <a href="/help">{t("help")}</a>
               </li>
               <li>
-                <a href={`${REPO}#readme`}>API and MCP</a>
+                <a href={`${REPO}#readme`}>{t("apiMcp")}</a>
               </li>
               <li>
-                <a href={`${REPO}/tree/main/deploy/coolify`}>Self-hosting</a>
+                <a href={`${REPO}/tree/main/deploy/coolify`}>{t("selfHosting")}</a>
               </li>
               <li>
-                <a href={REPO}>Open source</a>
+                <a href={REPO}>{t("openSource")}</a>
               </li>
             </ul>
           </div>
           <div>
-            <h4>Newsletter</h4>
+            <h4>{t("newsletter")}</h4>
             <ul>
               <li>
                 <a href={NEWSLETTER_PATH}>AI Caramba</a>
@@ -118,7 +126,7 @@ export function SiteFooter() {
             </ul>
           </div>
           <div>
-            <h4>Contact</h4>
+            <h4>{t("contact")}</h4>
             <ul>
               <li>
                 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
@@ -127,8 +135,8 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="lc-legal">
-          <span>© 2026 Lomon Ventures. Open source under AGPL-3.0, a fork of MillionSend.</span>
-          <span>Not affiliated with MillionSend, MailCheap or Marc Lou.</span>
+          <span>{t("legal")}</span>
+          <span>{t("notAffiliated")}</span>
         </div>
       </div>
     </footer>

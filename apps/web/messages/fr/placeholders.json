@@ -1,0 +1,26 @@
+{
+  "broadcasts": {
+    "headline": "Aucune campagne pour l’instant.",
+    "body": "Un message à toute votre audience. Pas encore disponible."
+  },
+  "metrics": {
+    "headline": "Aucune statistique pour l’instant.",
+    "body": "La distribution et l’engagement au fil du temps. Pas encore disponible."
+  },
+  "logs": {
+    "headline": "Aucun journal pour l’instant.",
+    "body": "Chaque requête API, enregistrée. Pas encore disponible."
+  },
+  "webhooks": {
+    "headline": "Aucun webhook pour l’instant.",
+    "body": "Des notifications d’événements envoyées à votre endpoint. Pas encore disponible."
+  },
+  "templates": {
+    "headline": "Aucun modèle pour l’instant.",
+    "body": "Des mises en page d’e-mail réutilisables. Pas encore disponible."
+  },
+  "generic": {
+    "headline": "Rien ici pour l’instant.",
+    "body": "Cette page n’existe pas encore."
+  }
+}

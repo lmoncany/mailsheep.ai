@@ -93,14 +93,14 @@ export function LanguageRow() {
             key={value}
             type="button"
             className={locale === value ? "active wide" : "wide"}
-            aria-label={tCommon(`accountMenu.language_${value === "en" ? "en" : "ptBR"}`)}
+            aria-label={tCommon(`accountMenu.language_${value === "pt-BR" ? "ptBR" : value}`)}
             aria-pressed={locale === value}
             onClick={() => {
               if (locale === value || !isAppLocale(value)) return;
               switchLocale(value);
             }}
           >
-            {value === "en" ? "EN" : "PT"}
+            {value.slice(0, 2).toUpperCase()}
           </button>
         ))}
       </span>

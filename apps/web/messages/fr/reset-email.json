@@ -1,0 +1,9 @@
+{
+  "subject": "Réinitialisez votre mot de passe Mailsheep",
+  "greeting": "Bonjour,",
+  "body": "Nous avons reçu une demande de réinitialisation du mot de passe de votre compte. Cliquez sur le bouton ci-dessous pour en choisir un nouveau.",
+  "button": "Réinitialiser le mot de passe",
+  "linkFallback": "Ou copiez ce lien dans votre navigateur :",
+  "expiry": "Ce lien expire dans {minutes} minutes.",
+  "ignore": "Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer cet e-mail sans risque : votre mot de passe ne changera pas."
+}

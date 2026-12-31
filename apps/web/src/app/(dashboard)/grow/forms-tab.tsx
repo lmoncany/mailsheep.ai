@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Modal } from "@/components/modal";
 import { ModalFooter } from "@/components/modal-footer";
@@ -39,6 +40,7 @@ const EMPTY: Draft = {
 };
 
 export function FormsTab() {
+  const t = useTranslations("grow");
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data } = useQuery(trpc.growth.forms.list.queryOptions());
@@ -79,7 +81,7 @@ export function FormsTab() {
   return (
     <>
       <SectionCard
-        title="Signup forms"
+        title={t("forms.title")}
         action={
           <button
             type="button"
@@ -90,16 +92,14 @@ export function FormsTab() {
               setDraft(EMPTY);
             }}
           >
-            New form
+            {t("forms.new")}
           </button>
         }
       >
-        <p style={muted}>
-          A form collects subscribers from a hosted page, an embed on your site, or an API call.
-          With confirmed signup, a person joins the list only after clicking the link in the
-          confirmation email.
-        </p>
-        {data?.forms.length === 0 ? <p style={{ ...muted, marginTop: 16 }}>No forms yet.</p> : null}
+        <p style={muted}>{t("forms.note")}</p>
+        {data?.forms.length === 0 ? (
+          <p style={{ ...muted, marginTop: 16 }}>{t("forms.empty")}</p>
+        ) : null}
         {data?.forms.map((form) => {
           const url = `${data.baseUrl}/f/${form.id}`;
           return (
@@ -111,9 +111,15 @@ export function FormsTab() {
                 <div>
                   <strong>{form.name}</strong>
                   <div style={muted}>
-                    {form.confirmed} confirmed of {form.signups} signups · topic{" "}
-                    {form.topicName ?? "none"} ·{" "}
-                    {form.doubleOptIn ? "confirmed signup" : "no confirmation"} · from {form.from}
+                    {t("forms.stats", {
+                      confirmed: form.confirmed,
+                      signups: form.signups,
+                      topic: form.topicName ?? t("forms.noTopic"),
+                      optIn: form.doubleOptIn
+                        ? t("forms.confirmedSignup")
+                        : t("forms.noConfirmation"),
+                      from: form.from,
+                    })}
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 8, flex: "none" }}>
@@ -142,32 +148,30 @@ export function FormsTab() {
                       });
                     }}
                   >
-                    Edit
+                    {t("forms.edit")}
                   </button>
                   <button
                     type="button"
                     className="ms-btn ms-btn-secondary ms-btn-sm"
                     disabled={remove.isPending}
                     onClick={() => {
-                      if (
-                        window.confirm(`Delete the form "${form.name}"? Its page stops working.`)
-                      ) {
+                      if (window.confirm(t("forms.confirmDelete", { name: form.name }))) {
                         remove.mutate({ id: form.id });
                       }
                     }}
                   >
-                    Delete
+                    {t("delete")}
                   </button>
                 </div>
               </div>
-              <CopyLine value={url} label="Copy link" />
+              <CopyLine value={url} label={t("copyLink")} />
               <CopyLine
                 value={`<iframe src="${url}?embed=1" width="100%" height="${form.collectName ? 330 : 250}" style="border:0" title="${form.name.replaceAll('"', "&quot;")}"></iframe>`}
-                label="Copy embed"
+                label={t("forms.copyEmbed")}
               />
               <CopyLine
                 value={`curl -X POST ${url}/subscribe -H "content-type: application/json" -d '{"email":"reader@example.com"}'`}
-                label="Copy API call"
+                label={t("forms.copyApi")}
               />
             </div>
           );
@@ -178,7 +182,7 @@ export function FormsTab() {
         open={draft !== null}
         onClose={() => setDraft(null)}
         onConfirm={submit}
-        title={draft?.id ? "Edit form" : "New signup form"}
+        title={draft?.id ? t("forms.editTitle") : t("forms.newTitle")}
       >
         {draft ? (
           <form
@@ -187,7 +191,7 @@ export function FormsTab() {
               submit();
             }}
           >
-            <Field label="Newsletter name" hint="Shown on the page and in the confirmation email.">
+            <Field label={t("forms.name")} hint={t("forms.nameHint")}>
               <input
                 className="ms-input"
                 style={{ width: "100%" }}
@@ -197,8 +201,8 @@ export function FormsTab() {
               />
             </Field>
             <Field
-              label="From"
-              hint="Sender of the confirmation email, on a verified domain. Example: Est8 <hello@est8.app>"
+              label={t("forms.from")}
+              hint={t("forms.fromHint", { example: "Est8 <hello@est8.app>" })}
             >
               <input
                 className="ms-input"
@@ -207,19 +211,14 @@ export function FormsTab() {
                 onChange={(e) => set({ from: e.target.value })}
               />
             </Field>
-            <Field
-              label="Topic"
-              hint="New subscribers are subscribed to this topic. Send your broadcasts to it."
-            >
+            <Field label={t("forms.topic")} hint={t("forms.topicHint")}>
               <select
                 className="ms-input"
                 style={{ width: "100%" }}
                 value={draft.topicId}
                 onChange={(e) => set({ topicId: e.target.value })}
               >
-                <option value="">
-                  {draft.id ? "None" : "Create a topic named after the form"}
-                </option>
+                <option value="">{draft.id ? t("forms.topicNone") : t("forms.topicCreate")}</option>
                 {topics?.map((topic) => (
                   <option key={topic.id} value={topic.id}>
                     {topic.name}
@@ -227,7 +226,7 @@ export function FormsTab() {
                 ))}
               </select>
             </Field>
-            <Field label="Language of the page and confirmation email">
+            <Field label={t("forms.language")}>
               <select
                 className="ms-input"
                 style={{ width: "100%" }}
@@ -241,16 +240,16 @@ export function FormsTab() {
               </select>
             </Field>
             <Check
-              label="Confirmed signup (recommended): email a link the person must click"
+              label={t("forms.doubleOptIn")}
               checked={draft.doubleOptIn}
               onChange={(doubleOptIn) => set({ doubleOptIn })}
             />
             <Check
-              label="Ask for a first name"
+              label={t("forms.collectName")}
               checked={draft.collectName}
               onChange={(collectName) => set({ collectName })}
             />
-            <Field label="Heading (optional)">
+            <Field label={t("forms.heading")}>
               <input
                 className="ms-input"
                 style={{ width: "100%" }}
@@ -258,7 +257,7 @@ export function FormsTab() {
                 onChange={(e) => set({ heading: e.target.value })}
               />
             </Field>
-            <Field label="Description (optional)">
+            <Field label={t("forms.description")}>
               <textarea
                 className="ms-input"
                 style={{ width: "100%" }}
@@ -267,7 +266,7 @@ export function FormsTab() {
                 onChange={(e) => set({ description: e.target.value })}
               />
             </Field>
-            <Field label="Button label (optional)">
+            <Field label={t("forms.button")}>
               <input
                 className="ms-input"
                 style={{ width: "100%" }}
@@ -275,7 +274,7 @@ export function FormsTab() {
                 onChange={(e) => set({ buttonLabel: e.target.value })}
               />
             </Field>
-            <Field label="Message after signing up (optional)">
+            <Field label={t("forms.success")}>
               <input
                 className="ms-input"
                 style={{ width: "100%" }}
@@ -283,10 +282,7 @@ export function FormsTab() {
                 onChange={(e) => set({ successMessage: e.target.value })}
               />
             </Field>
-            <Field
-              label="Page to open after confirming (optional)"
-              hint="A thank-you page on your own site."
-            >
+            <Field label={t("forms.redirect")} hint={t("forms.redirectHint")}>
               <input
                 className="ms-input"
                 style={{ width: "100%" }}
@@ -302,10 +298,10 @@ export function FormsTab() {
                 className="ms-btn ms-btn-secondary"
                 onClick={() => setDraft(null)}
               >
-                Cancel
+                {t("cancel")}
               </button>
               <button type="submit" className="ms-btn ms-btn-primary" disabled={pending}>
-                {draft.id ? "Save" : "Create form"}
+                {draft.id ? t("save") : t("forms.create")}
               </button>
             </ModalFooter>
           </form>

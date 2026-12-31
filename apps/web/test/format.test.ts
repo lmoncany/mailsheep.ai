@@ -35,6 +35,9 @@ describe("formatUsd", () => {
     expect(formatUsd(10.5, "pt-BR", 3)).toBe("$0,105");
     expect(formatUsd(10, "pt-BR", 3)).toBe("$0,10");
     expect(formatUsd(10.5, "en")).toBe("$0.11");
+    // French writes the sign after the number, a non-breaking space between.
+    expect(formatUsd(3150, "fr")).toBe("31,50\u00a0$");
+    expect(formatUsd(2000, "fr")).toBe("20\u00a0$");
   });
 });
 

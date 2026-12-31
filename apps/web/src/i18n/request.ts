@@ -1,6 +1,13 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
-import { type AppLocale, DEFAULT_LOCALE, LOCALE_COOKIE, LOCALES } from "@/lib/locale-cookie";
+import {
+  type AppLocale,
+  DEFAULT_LOCALE,
+  isAppLocale,
+  LOCALE_COOKIE,
+  LOCALES,
+  localeFromHeaders,
+} from "@/lib/locale-cookie";
 
 export { type AppLocale, DEFAULT_LOCALE, LOCALE_COOKIE, LOCALES };
 
@@ -27,24 +34,31 @@ const NAMESPACES = [
   "templates",
   "warmup",
   "webhooks",
+  "landing",
+  "help",
+  "overview",
+  "grow",
 ] as const;
 
-function isAppLocale(value: string | undefined): value is AppLocale {
-  return (LOCALES as readonly string[]).includes(value ?? "");
-}
+/** Pages written after the Portuguese catalogs: they read in English there. */
+const NOT_IN_PORTUGUESE: ReadonlySet<string> = new Set(["landing", "help", "overview", "grow"]);
 
 /**
- * Cookie-based locale, no URL prefixes. Messages are namespaced by file:
+ * Cookie-based locale, no URL prefixes; a visitor with no cookie yet gets the
+ * browser's language. Messages are namespaced by file:
  * messages/<locale>/<ns>.json → useTranslations("<ns>").
  */
 export default getRequestConfig(async () => {
   const store = await cookies();
   const cookieValue = store.get(LOCALE_COOKIE)?.value;
-  const locale: AppLocale = isAppLocale(cookieValue) ? cookieValue : DEFAULT_LOCALE;
+  const locale: AppLocale = isAppLocale(cookieValue)
+    ? cookieValue
+    : localeFromHeaders(await headers());
   const entries = await Promise.all(
-    NAMESPACES.map(
-      async (ns) => [ns, (await import(`../../messages/${locale}/${ns}.json`)).default] as const,
-    ),
+    NAMESPACES.map(async (ns) => {
+      const from = locale === "pt-BR" && NOT_IN_PORTUGUESE.has(ns) ? DEFAULT_LOCALE : locale;
+      return [ns, (await import(`../../messages/${from}/${ns}.json`)).default] as const;
+    }),
   );
   return { locale, messages: Object.fromEntries(entries) };
 });

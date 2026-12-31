@@ -1,0 +1,732 @@
+{
+  "title": "Boîtes de réception",
+  "inbox": "Boîte de réception",
+  "more": "Plus d’actions",
+  "retry": "Réessayer",
+  "loadMore": "Charger plus",
+  "pageSize": "{count} éléments",
+  "total": "{count, plural, one {# boîte de réception} other {# boîtes de réception}}",
+  "loadError": "Impossible de charger vos boîtes de réception.",
+  "notFound": "Boîte de réception introuvable.",
+  "noSubject": "(sans objet)",
+  "noSender": "(sans expéditeur)",
+  "summary": "{kind} · {count} reçus en 30 jours",
+  "sendEmail": "Envoyer un e-mail",
+  "search": "Rechercher une conversation…",
+  "emptyFolder": "Rien dans ce dossier.",
+  "threadsError": "Impossible de charger les conversations.",
+  "threadError": "Impossible de charger cette conversation.",
+  "close": "Fermer",
+  "moveTo": "Déplacer",
+  "movedTo": "Conversation déplacée vers {folder, select, inbox {Boîte de réception} archive {Archives} spam {Spam} other {Corbeille}}.",
+  "addLabel": "Étiquettes",
+  "labelSearch": "Rechercher ou créer une étiquette…",
+  "createLabel": "Créer l’étiquette « {name} »",
+  "removeLabel": "Retirer {label}",
+  "read": "Lu",
+  "notSpam": "Pas un spam",
+  "restore": "Restaurer",
+  "trashRetention": "Les conversations de la corbeille sont supprimées {days, plural, one {# jour} other {# jours}} après y avoir été déplacées.",
+  "filter": {
+    "button": "Filtrer",
+    "buttonCount": "Filtrer, {count} actifs",
+    "status": "Statut",
+    "attention": "À traiter",
+    "awaiting": "En attente d’approbation",
+    "held": "Retenus / en quarantaine",
+    "attachments": "Avec pièces jointes",
+    "clear": "Effacer les filtres",
+    "noMatch": "Aucune conversation ne correspond à ces filtres."
+  },
+  "labels": {
+    "edit": "Modifier l’étiquette",
+    "editHint": "Appuyez sur la flèche droite pour modifier cette étiquette",
+    "back": "Retour",
+    "name": "Nom",
+    "color": "Couleur",
+    "custom": "Couleur personnalisée",
+    "delete": "Supprimer l’étiquette",
+    "deleteConfirm": "Supprimer « {name} » ? Elle sera retirée de toutes les conversations.",
+    "taken": "Une étiquette porte déjà ce nom.",
+    "limit": "Une boîte de réception peut avoir jusqu’à {max} étiquettes. Supprimez-en une pour en ajouter une autre.",
+    "colors": {
+      "cyan": "Cyan",
+      "teal": "Bleu canard",
+      "green": "Vert",
+      "lime": "Citron vert",
+      "yellow": "Jaune",
+      "orange": "Orange",
+      "indigo": "Indigo",
+      "purple": "Violet",
+      "pink": "Rose",
+      "brown": "Marron",
+      "gray": "Gris"
+    }
+  },
+  "unread": "Non lu",
+  "unreadAgent": "Votre agent ne l’a pas encore marqué comme lu",
+  "markRead": "Marquer comme lu",
+  "markUnread": "Marquer comme non lu",
+  "newerMessages": "Messages plus récents",
+  "openEmail": "Ouvrir l’e-mail",
+  "expired": "Cette boîte de réception a expiré. Elle reste ici en lecture seule jusqu’à sa suppression, dans l’heure.",
+  "delete": "Supprimer la boîte de réception",
+  "deleteConfirm": "Supprimer {address} ? Ses conversations, brouillons et étiquettes disparaissent avec elle, et ses clés API cessent de fonctionner.",
+  "deleteError": "Impossible de supprimer cette boîte de réception.",
+  "edit": {
+    "title": "Modifier la boîte de réception",
+    "fromName": "Nom de l’expéditeur",
+    "fromNameHint": "Le nom d’expéditeur des e-mails envoyés par cette boîte. Vide : l’adresse seule.",
+    "expiresKeep": "Ne pas changer",
+    "replyFrom": {
+      "legend": "Nom affiché sur les réponses du tableau de bord",
+      "inbox": "Nom de l’expéditeur uniquement",
+      "teammate_inbox": "Membre de l’équipe, puis nom de l’expéditeur",
+      "teammate": "Membre de l’équipe uniquement",
+      "hint": "Utilise le nom de compte de chaque membre. Les e-mails envoyés avec une clé API, par un agent ou par transfert automatique gardent le nom de l’expéditeur."
+    },
+    "save": "Enregistrer",
+    "saved": "Boîte de réception enregistrée."
+  },
+  "expiresIn": "expire dans {time}",
+  "sharedMode": {
+    "plan": "réponses uniquement avec le forfait Free",
+    "instance": "réponses uniquement pour le moment",
+    "paused": "envoi en pause"
+  },
+  "forwardsTo": "transfère à {address}",
+  "planUsage": "Forfait : {used} boîtes de réception sur {limit}",
+  "tabs": {
+    "all": "Toutes",
+    "agent": "Agent",
+    "human": "Personnes",
+    "threads": "Conversations",
+    "review": "À vérifier",
+    "safety": "Sécurité et règles",
+    "activity": "Activité"
+  },
+  "type": {
+    "catchAll": "Catch-all",
+    "agent": "Boîte d’agent",
+    "human": "Boîte de personnes"
+  },
+  "col": {
+    "inbox": "Boîte de réception",
+    "type": "Type",
+    "attention": "À traiter",
+    "received30d": "Reçus 30 j",
+    "last": "Dernier message"
+  },
+  "attention": {
+    "drafts": "{count, plural, one {# brouillon à approuver} other {# brouillons à approuver}}",
+    "unread": "{count, plural, one {# non lu} other {# non lus}}",
+    "quarantined": "{count} en quarantaine"
+  },
+  "channel": {
+    "webhook": "webhook",
+    "key": "clé de la boîte"
+  },
+  "empty": {
+    "title": "Aucune boîte de réception pour l’instant",
+    "body": "Créez une adresse qui reçoit des e-mails. Les agents les lisent par l’API, les webhooks ou le MCP ; les personnes les lisent ici.",
+    "sharedOnly": "Créez une adresse sur {domain}, sans DNS. Pour des adresses sur votre propre domaine, <link>activez sa réception</link>."
+  },
+  "limit": {
+    "reached": "Vous avez utilisé les {limit} boîtes de réception de votre forfait. <link>Changez de forfait</link> pour en créer d’autres.",
+    "full": "Vous avez atteint la limite de boîtes de réception de votre forfait. Changez de forfait pour en créer d’autres."
+  },
+  "catchAll": {
+    "row": "Adresses sans boîte de réception",
+    "turnOff": "Désactiver sur le domaine",
+    "turnOffLink": "désactiver"
+  },
+  "create": {
+    "title": "Créer une boîte de réception",
+    "needsReceiving": "Activez la réception d’un domaine pour créer des boîtes de réception.",
+    "address": "Adresse",
+    "addressHint": "Vos domaines, ou le domaine partagé {domain}, prêt sans DNS.",
+    "addressHintNone": "{domain} est prêt sans DNS. Pour utiliser votre propre domaine, ajoutez-le dans <link>Domaines</link>, puis activez la réception.",
+    "domain": "Domaine",
+    "noDns": "Sans DNS",
+    "receivingOff": "Réception désactivée",
+    "addressFromName": "Tirée du nom. Modifiez-la, ou videz-la pour une adresse aléatoire.",
+    "addressFromNameOwn": "Tirée du nom. Modifiez-la si vous voulez.",
+    "random": "Adresse aléatoire",
+    "name": "Nom",
+    "namePlaceholder": "Agent commandes",
+    "nameHint": "Nomme la boîte ici et signe ses e-mails, sauf si vous changez le nom de l’expéditeur ci-dessous.",
+    "fromNameHint": "Ce que les destinataires voient avant l’adresse. Laissé vide, l’e-mail affiche l’adresse seule et paraît automatique : les filtres anti-spam le remarquent.",
+    "preview": "De : {named, select, no {} other {{sender} }}<addr><{local}@{domain}></addr>",
+    "previewRandom": "aléatoire",
+    "kind": "Qui la lit",
+    "agent": "Un agent",
+    "agentHint": "Conversations, API de réponse, extraction de codes et de liens, protection contre l’injection, brouillons qui attendent une approbation. Les e-mails envoyés depuis son adresse suivent ses règles, y compris par l’API : choisissez une adresse que votre application n’utilise pas déjà.",
+    "human": "Des personnes",
+    "humanHint": "Lisez et répondez dans le tableau de bord, transférez vers une boîte, dirigez vers un webhook.",
+    "errors": {
+      "taken": "Cette adresse est déjà utilisée.",
+      "notReceiving": "Activez d’abord la réception de {domain}.",
+      "notVerified": "Vérifiez d’abord {domain}.",
+      "rate": "Trop de boîtes de réception créées en une heure. Réessayez plus tard.",
+      "localPart": "Utilisez des lettres minuscules, des chiffres et . _ % + - (64 maximum), sans point au début ni à la fin.",
+      "username": "Utilisez des lettres minuscules, des chiffres et . _ - (64 maximum), en commençant et en terminant par une lettre ou un chiffre, sans deux points d’affilée.",
+      "nameRefused": "Ce nom ne peut pas être utilisé sur le domaine partagé. Choisissez-en un autre.",
+      "reviewUnavailable": "Nous n’avons pas pu vérifier ce nom pour le moment. Réessayez dans une minute.",
+      "sharedPending": "Le domaine partagé n’est pas encore prêt pour votre équipe. Réessayez dans quelques minutes.",
+      "tooManyNames": "Trop de noms ont été vérifiés aujourd’hui. Réessayez demain.",
+      "orRandom": "Ou laissez l’adresse vide pour en obtenir une aléatoire."
+    },
+    "receiving": {
+      "offTitle": "{domain} ne reçoit pas encore d’e-mails ici",
+      "checking": "Recherche de l’endroit où {domain} reçoit ses e-mails…",
+      "enableBody": "Activez la réception, puis ajoutez un enregistrement MX chez votre fournisseur DNS. Les e-mails arrivent dès que l’enregistrement est actif.",
+      "enableFound": "Son enregistrement MX pointe déjà ici : les e-mails arrivent dès que la réception est activée.",
+      "memberBody": "Seuls les propriétaires et les administrateurs peuvent activer la réception. Envoyez ce lien à l’un d’eux.",
+      "untilShared": "D’ici là, {domain} fonctionne sans DNS.",
+      "copyLink": "Copier le lien",
+      "docs": "Comment fonctionne la réception",
+      "unknown": "Impossible de savoir où {domain} reçoit ses e-mails. Réessayez dans un instant.",
+      "unverifiedTitle": "{domain} n’est pas encore vérifié",
+      "unverifiedBody": "Les boîtes de réception ont besoin d’un domaine vérifié avec la réception activée. Ses enregistrements DNS sont sur la page du domaine.",
+      "openDomain": "Ouvrir le domaine",
+      "addDomain": "Ajouter {domain}",
+      "onPurpose": "Vous voulez vraiment amener ici tous les e-mails de {domain} ? <link>Activez la réception sur sa page</link>.",
+      "memberAddDomain": "Seuls les propriétaires et les administrateurs peuvent ajouter un domaine. Envoyez ce lien à l’un d’eux.",
+      "mxToAdd": "MX à ajouter",
+      "addMxBody": "La réception est activée. Ajoutez cet enregistrement chez votre fournisseur DNS : vous pouvez créer la boîte maintenant, et les e-mails y arriveront dès que l’enregistrement sera actif.",
+      "liveBody": "La réception est activée et son enregistrement MX pointe ici : les e-mails arrivent tout de suite."
+    }
+  },
+  "acceptFrom": {
+    "label": "Accepter les e-mails de",
+    "anyone": "Tout le monde",
+    "verified": "Expéditeurs vérifiés",
+    "allowlist": "Liste d’autorisation uniquement",
+    "anyoneHint": "Accepte les e-mails de tout expéditeur ; ceux qui échouent à l’authentification vont en quarantaine.",
+    "anyoneHumanHint": "Comme une boîte classique : tout arrive, et les e-mails qui échouent à l’authentification vont dans Spam.",
+    "verifiedHint": "Accepte les expéditeurs qui prouvent qu’ils écrivent depuis leur propre domaine, comme tout compte Gmail ou Outlook, et les réponses aux conversations de cette boîte.",
+    "allowlistHint": "{shared, select, yes {Accepte uniquement votre équipe, la liste d’autorisation et les réponses aux conversations de cette boîte.} other {Accepte uniquement votre équipe, les adresses des propriétaires, la liste d’autorisation et les réponses aux conversations de cette boîte.}}",
+    "anyoneWarn": "Laisse aussi entrer les e-mails dont l’expéditeur ne peut pas être prouvé, y compris de fausses adresses gmail.com, outlook.com et autres domaines qui ne bloquent pas la falsification. Les vrais expéditeurs Gmail et Outlook passent déjà avec « Expéditeurs vérifiés » : n’utilisez cette option que si vous devez recevoir des e-mails de domaines mal configurés."
+  },
+  "expires": {
+    "label": "Expiration",
+    "never": "Jamais",
+    "1h": "1 heure",
+    "24h": "24 heures",
+    "7d": "7 jours",
+    "30d": "30 jours"
+  },
+  "folder": {
+    "inbox": "Boîte de réception",
+    "archive": "Archives",
+    "spam": "Spam",
+    "sent": "Envoyés",
+    "trash": "Corbeille"
+  },
+  "badge": {
+    "draft": "Brouillon à approuver",
+    "quarantined": "En quarantaine · {reason}"
+  },
+  "suspiciousTip": "Remis à votre agent avec un avertissement : expéditeur non vérifié, signes de spam, d’injection de prompt (un texte qui tente de donner des ordres à votre agent) ou d’hameçonnage.",
+  "riskScores": "Risque (0–100) : injection de prompt {injection} · hameçonnage {phishing}. À partir de 80, l’e-mail est retenu en quarantaine.",
+  "message": {
+    "screening": "Analyse en cours…",
+    "quarantined": "{kind, select, human {Retenu en quarantaine : il apparaît dans la boîte une fois que quelqu’un le libère.} other {Retenu en quarantaine : votre agent ne peut pas le voir tant que quelqu’un ne le libère pas.}}",
+    "hiddenText": "Texte caché retiré"
+  },
+  "mail": {
+    "title": "Message de {name}",
+    "imagesHidden": "Les images distantes sont masquées pour protéger votre vie privée.",
+    "showImages": "Afficher les images",
+    "alwaysFor": "Toujours pour {domain}",
+    "opensInNewTab": "S’ouvre dans un nouvel onglet",
+    "showQuoted": "Afficher le texte cité",
+    "hideQuoted": "Masquer le texte cité"
+  },
+  "draft": {
+    "title": "Brouillon · en attente d’approbation",
+    "created": "créé {time}",
+    "discard": "Abandonner",
+    "discardTitle": "{count, plural, one {Abandonner ce brouillon ?} other {Abandonner # brouillons ?}}",
+    "discardBody": "{count, plural, one {Il ne sera pas envoyé et ne pourra pas être récupéré.} other {Ils ne seront pas envoyés et ne pourront pas être récupérés.}}",
+    "edit": "Modifier",
+    "save": "Enregistrer le brouillon",
+    "removeFiles": "Retirer les fichiers",
+    "approve": "Approuver et envoyer"
+  },
+  "reason": {
+    "approval_required": "l’agent a demandé l’avis d’une personne",
+    "require_approval": "chaque réponse de cette boîte doit être approuvée",
+    "send_policy": "nouveau destinataire selon les règles d’envoi de cette boîte",
+    "ramp": "trop de nouveaux destinataires aujourd’hui",
+    "private_code": "il contient un code ou un lien de connexion reçu par cette boîte",
+    "loop_guard": "réponse à un message automatique",
+    "loop_burst": "trop de réponses automatiques à cette adresse",
+    "reply_to_redirect": "{sender, select, none {répond au Reply-To, pas à l’expéditeur} other {répond au Reply-To, pas à l’expéditeur {sender}}}",
+    "inbox_send_policy": "refusé par les règles de la boîte",
+    "inbox_send_cap_reached": "la limite d’envoi quotidienne de la boîte est atteinte",
+    "restricted_api_key": "clé limitée à une autre boîte",
+    "shared_domain": "les adresses du domaine partagé répondent uniquement dans leurs conversations",
+    "approved": "envoyé par une personne ou une clé à accès complet",
+    "trust_sender": "l’expéditeur a été ajouté à la liste d’autorisation"
+  },
+  "review": {
+    "drafts": "Brouillons à approuver",
+    "quarantine": "Quarantaine",
+    "empty": "Rien à vérifier.",
+    "to": "À",
+    "subject": "Objet",
+    "reasons": "Raison de l’attente",
+    "reason": "Raison",
+    "scores": "Risque (0–100)",
+    "scoreLine": "injection {injection} · hameçonnage {phishing}",
+    "bulk": {
+      "selectAll": "Sélectionner tous les brouillons",
+      "selectRow": "Sélectionner le brouillon pour {to}",
+      "selected": "{count} sélectionnés",
+      "clear": "Effacer la sélection",
+      "approve": "Approuver et envoyer ({count})",
+      "discard": "Abandonner ({count})",
+      "sent": "{count} envoyés",
+      "draft": "{count} de retour en approbation",
+      "discarded": "{count} abandonnés",
+      "failed": "{count} en échec"
+    }
+  },
+  "release": "Libérer",
+  "quarantine": {
+    "title": "{kind, select, human {Libérer cet e-mail dans la boîte de réception ?} other {Libérer cet e-mail pour votre agent ?}}",
+    "subject": "« {subject} »",
+    "fromTo": "de <mono>{from}</mono> à <mono>{inbox}</mono>",
+    "why": "Pourquoi il a été retenu",
+    "text": "Texte de l’e-mail",
+    "noText": "Cet e-mail ne contient pas de texte.",
+    "textTruncated": "Coupé ici : l’e-mail continue.",
+    "ifReleased": "Si vous le libérez",
+    "risk": "risque {score}/100",
+    "score": "{label} {score}/100",
+    "sender": "Expéditeur : {trust}",
+    "hiddenText": "Du texte caché en a été retiré",
+    "notAllowlisted": "{kind, select, human {Cette boîte n’accepte que les e-mails de sa liste d’autorisation.} other {Cette boîte n’accepte que les e-mails de sa liste d’autorisation : il a donc été retenu avant l’analyse.}}",
+    "effects": {
+      "agent": "Votre agent le reçoit comme un nouvel e-mail : il peut agir selon son contenu.",
+      "agentReply": "Votre agent le reçoit comme un nouvel e-mail : il peut agir selon son contenu et répondre à l’expéditeur sans approbation.",
+      "human": "Il apparaît dans la boîte comme un nouvel e-mail.",
+      "channels": "{channels, select, both {Les webhooks se déclenchent et les copies de transfert partent, comme pour tout nouvel e-mail.} webhooks {Les webhooks se déclenchent, comme pour tout nouvel e-mail.} other {Les copies de transfert partent, comme pour tout nouvel e-mail.}}",
+      "notAgain": "Il n’est pas analysé à nouveau et ne peut pas retourner en quarantaine.",
+      "skips": "Il échappe à l’analyse et ne peut pas retourner en quarantaine.",
+      "final": "Il ne peut pas retourner en quarantaine.",
+      "rescreen": "Il est d’abord analysé si l’analyse est disponible, et reste retenu à partir d’un risque de 80. Une fois libéré, il ne peut pas retourner en quarantaine."
+    },
+    "ack": "{kind, select, human {J’ai lu cet e-mail et je suis sûr qu’il est sans danger.} other {J’ai lu cet e-mail et il est sans danger pour mon agent.}}",
+    "trust": "Faire aussi confiance à <mono>{address}</mono>",
+    "trustLead": "L’ajoute à la liste d’autorisation de cette boîte :",
+    "trustInbound": "{kind, select, human {Ses prochains e-mails arrivent dans la boîte, tant qu’ils réussissent l’authentification. Les virus restent retenus.} other {Ses prochains e-mails arrivent à votre agent sans analyse, tant qu’ils réussissent l’authentification. Les virus restent retenus.}}",
+    "trustSend": "Votre agent peut commencer de nouvelles conversations avec cette adresse sans approbation.",
+    "trustCodes": "Votre agent peut lui envoyer les codes et les liens de connexion que reçoit cette boîte.",
+    "trustAdmins": "Les propriétaires et les administrateurs peuvent aussi ajouter l’expéditeur à la liste d’autorisation.",
+    "keep": "Garder en quarantaine",
+    "confirm": "{kind, select, human {Libérer dans la boîte} other {Libérer pour l’agent}}",
+    "done": "{kind, select, human {Libéré dans la boîte de réception.} other {Libéré pour votre agent.}}",
+    "heldAgain": "L’analyse a trouvé : {reason} (risque {score}/100). Il reste en quarantaine.",
+    "errors": {
+      "trust_not_allowed": "Vous ne pouvez pas ajouter cet expéditeur à la liste d’autorisation. Décochez « Faire aussi confiance » pour libérer l’e-mail.",
+      "allowlist_full": "La liste d’autorisation de cette boîte est pleine. Décochez « Faire aussi confiance », ou retirez une entrée dans Sécurité et règles.",
+      "not_quarantined": "Cet e-mail n’est plus en quarantaine.",
+      "forbidden": "Vous ne pouvez pas libérer cet e-mail.",
+      "failed": "Impossible de libérer cet e-mail. Réessayez."
+    }
+  },
+  "released": {
+    "badge": "Libéré par {who}",
+    "held": "{code, select, injection {Retenu pour injection de prompt} phishing {Retenu pour hameçonnage} virus {Retenu à cause d’un virus} failed_auth {Retenu pour échec d’authentification} other {Retenu : {reason}}}{score, select, none {} other {, risque {score}/100}}.",
+    "by": "Libéré par {who}, {time}.",
+    "at": "Libéré {time}."
+  },
+  "qr": {
+    "failed_auth": "échec d’authentification",
+    "unauthenticated_sender": "expéditeur non vérifié",
+    "not_allowlisted": "absent de la liste d’autorisation",
+    "injection": "injection de prompt",
+    "phishing": "hameçonnage",
+    "virus": "virus",
+    "unscreened": "analyse impossible",
+    "screening_cap": "limite quotidienne d’analyse atteinte",
+    "risky_attachment": "pièce jointe à risque, sans analyse antivirus"
+  },
+  "screeningReason": {
+    "targets_agent": "S’adresse à une IA, pas à une personne",
+    "override": "Tente de changer les instructions du lecteur",
+    "exfiltration": "Demande d’envoyer des codes, des liens, des clés ou des données",
+    "unsafe_action": "Demande une action hors de la conversation",
+    "concealed": "Cache des instructions",
+    "credential_lure": "Demande des mots de passe, des codes ou des données de carte",
+    "image_lure": "Une image montre un formulaire de connexion ou de paiement"
+  },
+  "trust": {
+    "owner": "Propriétaire",
+    "allowlisted": "Autorisé",
+    "known_thread": "Conversation connue",
+    "external": "Externe, vérifié",
+    "unauthenticated": "Non vérifié",
+    "failed": "Échec d’authentification"
+  },
+  "spam": {
+    "pass": "Pas un spam",
+    "gray": "Peut-être un spam",
+    "fail": "Spam"
+  },
+  "virus": {
+    "pass": "Aucun virus",
+    "fail": "Virus : {signature}",
+    "processing_failed": "Non analysé (antivirus indisponible)",
+    "none": "Non analysé",
+    "noScanner": "Non analysé (aucun antivirus configuré)"
+  },
+  "downloadsBlocked": "Les téléchargements sont bloqués : cet e-mail contient un logiciel malveillant.",
+  "chip": {
+    "code": "code",
+    "link": "lien",
+    "codeTip": "Contient un code de vérification",
+    "linkTip": "Contient un lien de connexion"
+  },
+  "gray": {
+    "dmarcPassNone": "DMARC gris : le message a réussi DMARC, mais le domaine de l’expéditeur publie p=none : il ne demande pas de bloquer les e-mails qui échouent.",
+    "dmarcFailNone": "DMARC gris : le message a échoué à DMARC, et le domaine de l’expéditeur publie p=none, qui ne demande pas de le bloquer.",
+    "dmarcNoRecord": "DMARC gris : le domaine de l’expéditeur n’a pas de politique DMARC.",
+    "dmarcGeneric": "DMARC gris : le domaine de l’expéditeur ne demande pas de bloquer les e-mails qui échouent (p=none, ou aucune politique).",
+    "dkimPolicy": "DKIM gris : signature valide de {domains}, et non du domaine d’expédition. Elle ne prouve donc pas qui a écrit l’e-mail.",
+    "spfSoftfail": "SPF gris : le serveur d’envoi ne figure pas dans la liste du domaine de l’expéditeur, qui ne demande qu’un échec léger.",
+    "spfNeutral": "SPF gris : le domaine de l’expéditeur n’indique pas quels serveurs peuvent envoyer en son nom.",
+    "checkError": "Vérification impossible (délai DNS dépassé ou enregistrement mal formé).",
+    "anotherDomain": "un autre domaine"
+  },
+  "received": {
+    "title": "Tous les e-mails reçus",
+    "hint": "Tous les e-mails reçus par vos domaines, y compris les adresses sans boîte de réception.",
+    "hintShort": "Tous les e-mails reçus par vos domaines",
+    "search": "Rechercher un expéditeur, une boîte ou un objet…",
+    "loadError": "Impossible de charger les e-mails reçus.",
+    "empty": "Aucun e-mail reçu pour l’instant.",
+    "emptyHint": "Activez la réception d’un domaine dans <link>Domaines</link>, puis faites pointer son enregistrement MX ici.",
+    "noMatch": "Aucun e-mail reçu ne correspond à ces filtres.",
+    "clearFilters": "Effacer les filtres",
+    "pageOf": "Page 1 – {pages} sur {total} e-mails reçus",
+    "col": {
+      "from": "De",
+      "subject": "Objet",
+      "received": "Réception"
+    },
+    "badge": {
+      "quarantined": "En quarantaine",
+      "screening": "Analyse",
+      "spam": "Spam",
+      "virus": "Virus"
+    },
+    "filter": {
+      "allInboxes": "Toutes les boîtes",
+      "catchAllOnly": "Catch-all uniquement",
+      "allVerdicts": "Tous les verdicts"
+    },
+    "verdict": {
+      "clean": "Sain",
+      "suspicious": "Suspect",
+      "quarantined": "En quarantaine",
+      "spam": "Spam",
+      "virus": "Virus",
+      "screening": "Analyse en cours"
+    },
+    "range": {
+      "h24": "Dernières 24 heures",
+      "d7": "7 derniers jours",
+      "d15": "15 derniers jours",
+      "d30": "30 derniers jours",
+      "all": "Depuis le début"
+    },
+    "selectAll": "Tout sélectionner",
+    "selectOne": "Sélectionner cet e-mail",
+    "selected": "{count, plural, one {# sélectionné} other {# sélectionnés}}",
+    "deleteSelected": "Supprimer",
+    "deleteManyConfirm": "{count, plural, one {Supprimer cet e-mail ?} other {Supprimer ces # e-mails ?}} Cette action est irréversible.",
+    "deletedMany": "{count, plural, one {# e-mail supprimé} other {# e-mails supprimés}}",
+    "clearSelection": "Effacer",
+    "deleteOne": "Supprimer"
+  },
+  "detail": {
+    "breadcrumb": "E-mail reçu",
+    "error": "Impossible de charger cet e-mail.",
+    "notFound": "E-mail introuvable.",
+    "more": "Plus d’actions",
+    "reply": "Répondre",
+    "forward": "Transférer",
+    "deleteNow": "Supprimer maintenant",
+    "deleteConfirm": "Supprimer cet e-mail maintenant ? Cette action est irréversible.",
+    "deleteError": "Impossible de supprimer cet e-mail.",
+    "downloadRaw": "Télécharger le .eml",
+    "auth": "Authentification",
+    "inboxes": "Boîtes de réception",
+    "catchAllOnly": "Catch-all · sans boîte",
+    "trust": "Expéditeur",
+    "spam": "Spam",
+    "virus": "Virus",
+    "hiddenText": "Texte caché",
+    "code": "Code",
+    "link": "Lien de connexion",
+    "linkElsewhere": "Le lien pointe vers un autre domaine que celui de l’expéditeur.",
+    "receivedFor": "Reçu pour",
+    "messageId": "Message-ID",
+    "envelopeFrom": "Expéditeur d’enveloppe",
+    "server": "Serveur d’envoi",
+    "noTls": "sans TLS",
+    "attachments": "Pièces jointes",
+    "download": "Télécharger",
+    "unnamed": "Pièce jointe sans nom",
+    "inline": "intégrée",
+    "attachmentCount": "{count, plural, one {# pièce jointe} other {# pièces jointes}}",
+    "file": "Fichier",
+    "type": "Type",
+    "size": "Taille"
+  },
+  "timeline": {
+    "received": "Reçu",
+    "scanned": "Analysé (virus)",
+    "screened": "Analysé",
+    "quarantined": "Mis en quarantaine",
+    "released": "Libéré",
+    "releasedBy": "par {who}",
+    "replied": "Répondu",
+    "forwarded": "Transféré",
+    "webhook": "Webhook"
+  },
+  "compose": {
+    "from": "De {address}",
+    "fromNamed": "De <name>{fromName}</name> <{address}>",
+    "setSenderName": "Définir un nom d’expéditeur",
+    "fromLabel": "De",
+    "addressOnly": "Adresse seule",
+    "to": "À",
+    "toName": "À {name}",
+    "subject": "Objet",
+    "message": "Message",
+    "messagePlaceholder": "Écrivez votre message…",
+    "note": "Note",
+    "notePlaceholder": "Ajoutez une note (facultatif)…",
+    "mode": "Transférer",
+    "inline": "Dans le message, sous la note",
+    "attachment": "En pièce jointe .eml",
+    "replyAll": "Répondre à tous",
+    "replyAllHint": "Part aussi à {addresses}",
+    "replyPlaceholder": "Écrivez une réponse…",
+    "attach": "Joindre des fichiers",
+    "removeFile": "Retirer {name}",
+    "filesTooLarge": "Les fichiers ne peuvent pas dépasser {max} au total. Retirez-en un pour en joindre un autre.",
+    "fileUnreadable": "Un fichier n’a pas pu être lu. Retirez-le et joignez-le à nouveau.",
+    "send": "Envoyer",
+    "sent": "Envoyé.",
+    "drafted": "Retenu pour approbation. Il attend dans « À vérifier ».",
+    "checks": {
+      "title": "Avant l’envoi",
+      "count": "{n} sur {total} à regarder",
+      "allGood": "Le nom de l’expéditeur, l’objet et le message semblent écrits par une personne. {auth}",
+      "subjectEmpty": {
+        "label": "Pas encore d’objet."
+      },
+      "subjectShort": {
+        "label": "L’objet tient en un mot.",
+        "hint": "{test, select, yes {« Test » est l’objet le plus filtré qui soit.} other {Les objets d’un seul mot sont filtrés.}}"
+      },
+      "subjectOk": {
+        "label": "L’objet est bon."
+      },
+      "messageShort": {
+        "label": "{n, plural, one {Le message fait # mot, sans signature.} other {Le message fait # mots, sans signature.}}",
+        "hint": "Une phrase et un nom, et on lit une personne."
+      },
+      "messageOk": {
+        "label": "Le message contient une phrase et une signature."
+      },
+      "noSenderName": {
+        "label": "Pas de nom d’expéditeur : les destinataires voient l’adresse seule."
+      },
+      "senderName": {
+        "label": "Nom d’expéditeur défini.",
+        "hint": "{name} <{address}>"
+      },
+      "domainShared": {
+        "label": "{domain} : SPF, DKIM et DMARC alignés."
+      },
+      "domainAligned": {
+        "label": "{domain} : DKIM vérifié, DMARC {policy}."
+      },
+      "domainNoDmarc": {
+        "label": "{domain} : aucun enregistrement DMARC."
+      },
+      "domainUnverified": {
+        "label": "{domain} n’est pas encore vérifié."
+      },
+      "firstContact": {
+        "label": "Premier e-mail de cette adresse vers {domain}.",
+        "hint": "Un nouvel échange commence sans historique : c’est une réponse qui le construit."
+      }
+    }
+  },
+  "safety": {
+    "whoCanWrite": "Qui peut écrire",
+    "whoCanWriteHint": "Les e-mails qui ne respectent pas ces règles vont en quarantaine : ils sont conservés et listés, mais votre agent ne les reçoit jamais tant qu’une personne ne les libère pas.",
+    "whoCanWriteHintHuman": "Les e-mails qui ne respectent pas ces règles vont en quarantaine : ils sont conservés, mais n’apparaissent dans la boîte qu’une fois libérés.",
+    "allowlist": "Liste d’autorisation",
+    "addSender": "Adresse ou domaine, puis Entrée",
+    "addOwner": "Adresse, puis Entrée",
+    "remove": "Retirer {value}",
+    "beforeRead": "Avant que votre agent le lise",
+    "beforeReadHuman": "À l’arrivée d’un e-mail",
+    "screening": "Détecter l’injection de prompt",
+    "screeningHint": "Note de 0 à 100 les e-mails d’expéditeurs externes et non authentifiés ; à partir de 80, ils vont en quarantaine. C’est un signal en plus des règles, pas une garantie. À lire dans screening.injection_score.",
+    "screeningHuman": "Détecter l’hameçonnage dans les e-mails d’inconnus",
+    "screeningHintHuman": "Les e-mails de personnes hors de l’équipe, de vos contacts et de la liste d’autorisation sont lus par l’analyseur avant leur arrivée, à la recherche d’hameçonnage et de fraude. C’est un signal en plus des règles, pas une garantie.",
+    "flagAction": "Quand un message est signalé",
+    "flagDefault": "Les nouvelles boîtes de personnes commencent avec : {action, select, warn {remettre avec un avertissement} other {retenir en quarantaine}}.",
+    "flagMakeDefault": "En faire le réglage par défaut de l’équipe",
+    "flagDefaultSaved": "Réglage par défaut de l’équipe enregistré.",
+    "hiddenText": "Retirer le texte caché",
+    "hiddenTextHint": "Retire du texte et du markdown ce qu’une personne ne peut pas voir (éléments cachés, blanc sur blanc, caractères de largeur nulle et balises Unicode). Le HTML d’origine reste dans le message brut. Toujours actif.",
+    "extractCodes": "Extraire les codes et les liens",
+    "extractCodesHint": "Ajoute extracted.code et extracted.link aux e-mails de vérification, pour qu’un agent n’ait jamais à analyser du HTML.",
+    "extractCodesHintHuman": "Extrait le code ou le lien de connexion des e-mails de vérification, prêt à copier dans l’e-mail et par l’API.",
+    "maySend": "Ce que votre agent peut envoyer",
+    "maySendHuman": "Envoi par l’API",
+    "sendPolicy": "Règle d’envoi",
+    "requireApproval": "Chaque réponse doit être approuvée",
+    "requireApprovalHint": "Désactivé : les brouillons n’attendent que si une règle le demande (l’API définit requires_approval).",
+    "privateCodes": "Les codes et liens magiques restent privés",
+    "privateCodesHint": "Un code ou un lien de connexion extrait ne peut être envoyé ou transféré qu’à vous et à la liste d’autorisation.",
+    "sendCap": "Envois par jour",
+    "sendCapNone": "Aucune limite quotidienne",
+    "sendCapHintHuman": "Compte les envois par l’API et SMTP. Ce que vous envoyez depuis le tableau de bord ne compte pas.",
+    "sendCapHintHumanShared": "Compte les envois par l’API. Ce que vous envoyez depuis le tableau de bord ne compte pas.",
+    "retentionValue": "Les e-mails sont conservés {days, plural, one {# jour} other {# jours}}.",
+    "forwarding": "Transfert",
+    "forwardTo": "Transférer chaque message à",
+    "forwardToTip": "Chaque message remis à cette boîte est aussi envoyé en copie à ces adresses. Les spams sont exclus, et les e-mails en quarantaine ne partent qu’une fois libérés. {shared, select, yes {Vous pouvez choisir des membres de l’équipe.} other {Vous pouvez choisir des membres de l’équipe et les adresses des propriétaires.}}",
+    "forwardPlaceholder": "{shared, select, yes {Choisir des membres} other {Choisir des membres ou des propriétaires}}",
+    "owners": "Adresses des propriétaires",
+    "ownersTip": "Des personnes hors de l’équipe qui s’occupent aussi de cette boîte. Elles comptent comme l’équipe : leurs e-mails entrent toujours (s’ils sont authentifiés){kind, select, agent {, l’agent peut leur répondre sans approbation,} other {}} et elles peuvent recevoir les e-mails transférés.",
+    "alwaysOn": "Toujours actif : les réponses portent Auto-Submitted et ne répondent jamais à une autre réponse automatique, et les premiers contacts passent par le même contrôle anti-abus que tout envoi.",
+    "save": "Enregistrer les modifications",
+    "saved": "Règles enregistrées.",
+    "adminOnly": "Seuls les propriétaires et les administrateurs peuvent modifier ces règles."
+  },
+  "flagAction": {
+    "warn": "Le remettre avec un avertissement",
+    "warnHint": "Il arrive marqué comme suspect, avec un bandeau qui dit pourquoi. Une personne sait peser un avertissement.",
+    "quarantine": "Le retenir en quarantaine",
+    "quarantineHint": "Il n’apparaît dans la boîte qu’une fois libéré."
+  },
+  "warning": {
+    "phishing": "Attention : cela ressemble à de l’hameçonnage. L’expéditeur n’est peut-être pas celui qu’il prétend être.",
+    "credential_lure": "Attention : ce message demande un mot de passe, un code ou des données de carte sur une page qui n’appartient pas à l’expéditeur.",
+    "image_lure": "Attention : une image de ce message montre un formulaire de connexion ou de paiement.",
+    "payment_request": "Attention : un expéditeur non vérifié vous demande de payer, de changer des coordonnées bancaires ou de faire une autre action.",
+    "hidden_text": "Attention : ce message vous cache du texte, une astuce courante d’hameçonnage.",
+    "scam": "Attention : cela ressemble à une arnaque.",
+    "malware": "Attention : ce message semble contenir un logiciel malveillant. N’ouvrez ni ses pièces jointes ni ses liens."
+  },
+  "policy": {
+    "reply_only": "Répondre uniquement dans les conversations existantes",
+    "reply_onlyHint": "Les nouvelles conversations vers de nouveaux destinataires deviennent des brouillons qui attendent une personne.",
+    "allowlist": "Réponses, plus nouvelles conversations avec la liste d’autorisation",
+    "open": "Tout le monde",
+    "sharedOnly": "Les adresses du domaine partagé répondent uniquement dans leurs conversations.",
+    "sharedPlan": "Avec le forfait Free, les adresses du domaine partagé répondent uniquement dans leurs conversations.",
+    "sharedPaused": "L’envoi depuis les adresses du domaine partagé est en pause. Les e-mails qui leur sont destinés arrivent toujours."
+  },
+  "activity": {
+    "empty": "Aucune activité pour l’instant.",
+    "loadError": "Impossible de charger l’activité.",
+    "when": "Date",
+    "who": "Auteur",
+    "what": "Action",
+    "why": "Raison",
+    "actor": {
+      "user": "Une personne",
+      "api_key": "Une clé API",
+      "oauth": "Une application connectée",
+      "system": "Mailsheep"
+    },
+    "actions": {
+      "inbox": {
+        "created": "A créé la boîte",
+        "updated": "A modifié la boîte",
+        "deleted": "A supprimé la boîte",
+        "expired": "La boîte a expiré",
+        "safety_updated": "A modifié les règles de sécurité"
+      },
+      "email": {
+        "quarantined": "A mis un e-mail en quarantaine",
+        "released": "A libéré un e-mail",
+        "sent": "A envoyé un e-mail",
+        "drafted": "A retenu un envoi comme brouillon",
+        "refused": "A refusé un envoi",
+        "forwarded": "A transféré un e-mail",
+        "deleted": "A supprimé un e-mail"
+      },
+      "code": {
+        "read": "A lu un code ou un lien de connexion"
+      },
+      "thread": {
+        "updated": "A modifié une conversation"
+      },
+      "label": {
+        "created": "A créé une étiquette",
+        "updated": "A modifié une étiquette",
+        "deleted": "A supprimé une étiquette"
+      },
+      "draft": {
+        "created": "A créé un brouillon",
+        "updated": "A modifié un brouillon",
+        "sent": "A envoyé un brouillon",
+        "approved": "A approuvé un brouillon",
+        "rejected": "A abandonné un brouillon",
+        "deleted": "A supprimé un brouillon",
+        "expired": "Un brouillon a expiré sans approbation"
+      },
+      "key": {
+        "created": "A créé une clé API de la boîte",
+        "revoked": "A révoqué une clé API de la boîte"
+      }
+    }
+  },
+  "settingsReceiving": {
+    "title": "Réception",
+    "mxHost": "Hôte MX",
+    "lastMessage": "Dernier message",
+    "receivedToday": "Reçus aujourd’hui",
+    "virus": "Analyse antivirus",
+    "sharedDomain": "Domaine partagé des boîtes",
+    "maxSize": "Taille maximale d’un message",
+    "off": "Désactivé"
+  },
+  "billing": {
+    "limit": "{n, plural, one {# boîte de réception} other {# boîtes de réception}}",
+    "unlimited": "Boîtes de réception illimitées",
+    "used": "{used} boîtes de réception sur {limit}"
+  },
+  "allMail": {
+    "title": "Messages",
+    "hint": "Les conversations de toutes vos boîtes de réception, des plus récentes aux plus anciennes.",
+    "empty": "Rien ici.",
+    "loadError": "Impossible de charger vos messages.",
+    "archive": "Archiver",
+    "trash": "Mettre à la corbeille",
+    "toInbox": "Déplacer vers la boîte de réception",
+    "markRead": "Marquer comme lu",
+    "markUnread": "Marquer comme non lu",
+    "selectAll": "Tout sélectionner",
+    "selectOne": "Sélectionner cette conversation",
+    "selected": "{count, plural, one {# sélectionnée} other {# sélectionnées}}",
+    "moved": "{count, plural, one {# conversation déplacée} other {# conversations déplacées}}",
+    "moveError": "Déplacement impossible.",
+    "more": "Ouvrez une boîte de réception pour voir les conversations plus anciennes.",
+    "noSender": "Expéditeur inconnu"
+  }
+}

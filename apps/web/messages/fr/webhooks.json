@@ -1,0 +1,204 @@
+{
+  "addWebhook": "Ajouter un webhook",
+  "empty": {
+    "headline": "Aucun webhook pour l’instant.",
+    "body": "Ajoutez un endpoint pour recevoir les événements e-mail."
+  },
+  "table": {
+    "url": "URL",
+    "events": "Événements",
+    "status": "Statut",
+    "successRate": "Taux de réussite",
+    "created": "Création",
+    "menu": "Actions sur le webhook"
+  },
+  "allEvents": "Tous",
+  "optInHint": "Non inclus dans « Tous »",
+  "inboxOptIn": "Les événements des boîtes de réception ne vont qu’aux endpoints qui les sélectionnent.",
+  "onlyInboxes": "Uniquement ces boîtes de réception",
+  "eventsCount": "{count, plural, one {# événement} other {# événements}}",
+  "loadMore": "Charger plus",
+  "pageOf": "Page 1 – {pages} sur {total} webhooks",
+  "pageSize": "{count} éléments",
+  "eventGroup": {
+    "delivery": "Distribution",
+    "engagement": "Engagement",
+    "problems": "Problèmes",
+    "account": "Compte",
+    "audience": "Audience",
+    "receiving": "Réception",
+    "inboxes": "Boîtes de réception"
+  },
+  "eventLabel": {
+    "email": {
+      "scheduled": "E-mail programmé",
+      "sent": "E-mail envoyé",
+      "delivered": "E-mail distribué",
+      "delivery_delayed": "Distribution retardée",
+      "opened": "E-mail ouvert",
+      "clicked": "Lien cliqué",
+      "prefetched": "E-mail préchargé",
+      "received": "E-mail reçu",
+      "bounced": "E-mail en rebond",
+      "complained": "Marqué comme spam",
+      "failed": "Échec de l’e-mail",
+      "suppressed": "E-mail bloqué"
+    },
+    "deliverability": {
+      "warning": "Délivrabilité à risque",
+      "paused": "Envoi en pause"
+    },
+    "quota": {
+      "warning": "Quota quotidien à 80 %",
+      "reached": "Quota quotidien atteint",
+      "paused": "Plafond du quota quotidien : envois en attente"
+    },
+    "contact": {
+      "created": "Contact créé",
+      "updated": "Contact modifié",
+      "deleted": "Contact supprimé",
+      "unsubscribed": "Contact désabonné",
+      "resubscribed": "Contact réabonné",
+      "topic_opt_in": "Abonnement à un thème",
+      "topic_opt_out": "Désabonnement d’un thème"
+    },
+    "suppression": {
+      "added": "Adresse bloquée",
+      "removed": "Blocage retiré"
+    },
+    "inbox": {
+      "created": "Boîte de réception créée",
+      "updated": "Boîte de réception modifiée",
+      "deleted": "Boîte de réception supprimée",
+      "expired": "Boîte de réception expirée",
+      "thread": {
+        "created": "Nouvelle conversation",
+        "folder": {
+          "updated": "Conversation déplacée"
+        },
+        "labels": {
+          "updated": "Étiquettes de la conversation modifiées"
+        }
+      },
+      "email": {
+        "received": "E-mail reçu dans une boîte de réception",
+        "sent": "E-mail envoyé depuis une boîte de réception",
+        "quarantined": "E-mail mis en quarantaine"
+      },
+      "draft": {
+        "created": "Brouillon créé",
+        "updated": "Brouillon modifié",
+        "sent": "Brouillon envoyé",
+        "deleted": "Brouillon supprimé"
+      }
+    }
+  },
+  "status": {
+    "enabled": "Activé",
+    "disabled": "Désactivé",
+    "auto_disabled": "Désactivé automatiquement"
+  },
+  "queue": {
+    "queued": "{count} en attente",
+    "oldest": "le plus ancien",
+    "next": "prochaine tentative",
+    "stale": "{count} envois sont en attente ; le plus ancien aurait dû partir il y a {age}. Le destinataire est lent ou en échec.",
+    "autoDisabled": "Désactivé automatiquement après des échecs répétés. Corrigez le destinataire, puis réactivez-le ; les événements survenus entre-temps ne sont pas renvoyés."
+  },
+  "enable": "Activer",
+  "disable": "Désactiver",
+  "delete": "Supprimer",
+  "edit": "Modifier",
+  "rotateSecret": "Renouveler le secret",
+  "create": {
+    "title": "Ajouter un webhook",
+    "url": "URL de l’endpoint",
+    "urlPlaceholder": "https://example.com/webhooks/millionsend",
+    "description": "Description (facultatif)",
+    "descriptionPlaceholder": "Événements de production",
+    "events": "Événements",
+    "allEvents": "Tous les événements",
+    "selectPrompt": "Sélectionnez les événements à écouter",
+    "searchEvents": "Rechercher un événement…",
+    "noEvents": "Aucun événement ne correspond.",
+    "submit": "Ajouter le webhook"
+  },
+  "reveal": {
+    "title": "Webhook créé",
+    "secretLabel": "Secret de signature",
+    "warning": "Ce secret de signature n’est affiché qu’une fois. Conservez-le maintenant.",
+    "done": "Terminé"
+  },
+  "editDialog": {
+    "title": "Modifier le webhook",
+    "submit": "Enregistrer les modifications"
+  },
+  "rotate": {
+    "title": "Renouveler le secret de signature",
+    "body": "Un nouveau secret est créé maintenant. Pendant le chevauchement choisi, les envois vers <code>{url}</code> portent deux signatures : votre serveur continue de vérifier avec l’ancien secret jusqu’à ce que vous le changiez. Ensuite, seul le nouveau secret signe.",
+    "overlap": "Chevauchement",
+    "overlapHours": "{count, plural, =0 {Sans chevauchement} one {# heure} other {# heures}}",
+    "confirm": "Renouveler le secret",
+    "revealTitle": "Secret renouvelé",
+    "previousUntil": "Le secret précédent signe aussi jusqu’au {date}.",
+    "previousDropped": "Le secret précédent ne signe plus."
+  },
+  "deleteConfirm": {
+    "title": "Supprimer le webhook",
+    "body": "Les envois vers <code>{url}</code> s’arrêtent immédiatement. L’historique des envois est supprimé.",
+    "confirm": "Supprimer le webhook"
+  },
+  "disableConfirm": {
+    "title": "Désactiver le webhook",
+    "body": "Les envois vers {url} s’arrêtent jusqu’à sa réactivation.",
+    "confirm": "Désactiver le webhook"
+  },
+  "detail": {
+    "eyebrow": "Webhook",
+    "sendTest": "Envoyer un événement de test",
+    "testQueued": "Événement de test mis en file d’attente.",
+    "testRateLimited": "Trop d’événements de test. Réessayez dans une minute.",
+    "testFailed": "Impossible d’envoyer l’événement de test.",
+    "moreActions": "Actions sur le webhook",
+    "url": "URL",
+    "description": "Description",
+    "signingSecret": "Secret de signature",
+    "events": "Événements",
+    "status": "Statut",
+    "created": "Création",
+    "error": "Impossible de charger ce webhook.",
+    "retry": "Réessayer",
+    "deliveries": "Envois",
+    "noDeliveries": "Aucun envoi pour l’instant.",
+    "deliveriesError": "Impossible de charger les envois.",
+    "payload": "Contenu",
+    "response": "Réponse",
+    "messageId": "ID du message",
+    "noResponse": "Aucune réponse enregistrée.",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "pageOf": "{from}–{to}",
+    "notFound": "Webhook introuvable.",
+    "previousSecret": "Le secret précédent signe aussi jusqu’au {date}"
+  },
+  "deliveryTable": {
+    "event": "Événement",
+    "status": "Statut",
+    "response": "Réponse",
+    "attempts": "Tentatives",
+    "time": "Heure",
+    "toggle": "Afficher ou masquer le détail de l’envoi"
+  },
+  "deliveryStatus": {
+    "pending": "En attente",
+    "success": "Réussi",
+    "failed": "Échec",
+    "exhausted": "Abandonné"
+  },
+  "apiSheet": {
+    "title": "API Webhooks",
+    "list": "Lister les webhooks",
+    "create": "Créer un webhook",
+    "update": "Modifier un webhook"
+  }
+}

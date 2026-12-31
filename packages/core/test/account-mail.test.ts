@@ -4,6 +4,7 @@ import { createTeam, createTestDb } from "@millionsend/test-utils";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MONITOR_TIERS } from "../src/abuse-monitor.js";
 import { en } from "../src/account-mail/en.js";
+import { fr } from "../src/account-mail/fr.js";
 import { ptBR } from "../src/account-mail/pt-BR.js";
 import {
   ACCOUNT_MAIL_KINDS,
@@ -58,11 +59,14 @@ describe("account mail catalogs", () => {
     }
   });
 
-  it("carries the same slots in pt-BR as in en, entry by entry", () => {
+  it.each([
+    ["pt-BR", ptBR],
+    ["fr", fr],
+  ])("carries the same slots in %s as in en, entry by entry", (_locale, catalog) => {
     const slots = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
     for (const kind of ACCOUNT_MAIL_KINDS) {
       const a: AccountMailEntry = en[kind];
-      const b: AccountMailEntry = ptBR[kind];
+      const b: AccountMailEntry = catalog[kind];
       expect(slots(b.subject), `${kind} subject`).toEqual(slots(a.subject));
       expect(slots(b.heading ?? ""), `${kind} heading`).toEqual(slots(a.heading ?? ""));
       expect(slots(b.body.join(" ")), `${kind} body`).toEqual(slots(a.body.join(" ")));
@@ -79,7 +83,7 @@ describe("account mail catalogs", () => {
 
   it("billing mail promises no sending: it also reaches teams whose sending is suspended", () => {
     const promise =
-      /keeps? sending|now sends|\[team\] sends|released within minutes|continuar? enviando|agora envia|\[team\] envia|liberado em minutos/i;
+      /keeps? sending|now sends|\[team\] sends|released within minutes|continuar? enviando|agora envia|\[team\] envia|liberado em minutos|continue d.envoyer|envoie maintenant|\[team\] envoie/i;
     for (const locale of MAIL_LOCALES) {
       for (const kind of ACCOUNT_MAIL_KINDS.filter((k) => k.startsWith("billing."))) {
         const mail = buildAccountMail({
@@ -213,7 +217,7 @@ describe("new domain limit mail", () => {
       "domain.limit_requested",
       "team.sending_pause_lifted",
     ] as const;
-    for (const catalog of [en, ptBR]) {
+    for (const catalog of [en, ptBR, fr]) {
       const entries: AccountMailEntry[] = kinds.map((kind) => catalog[kind]);
       const copy = [
         ...entries.flatMap((e) => [

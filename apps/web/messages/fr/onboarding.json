@@ -1,0 +1,90 @@
+{
+  "team": {
+    "title": "Nommez votre équipe",
+    "teamName": "Nom de l’équipe",
+    "logoLabel": "Logo de l’équipe (facultatif)",
+    "logoAdd": "Ajouter un logo",
+    "logoChange": "Changer le logo",
+    "submit": "Créer l’équipe",
+    "signedInAs": "Connecté avec {email}.",
+    "error": "La création de l’équipe a échoué. Réessayez."
+  },
+  "title": "Envoyez votre premier e-mail",
+  "subtitle": "Suivez les étapes pour envoyer un e-mail avec l’API Mailsheep.",
+  "step1": {
+    "title": "Ajoutez une clé API",
+    "body": "Les clés authentifient chaque requête. La clé complète n’est affichée qu’une fois, à sa création.",
+    "cta": "Ajouter une clé API",
+    "keyName": "Prise en main",
+    "done": "Clé API ajoutée",
+    "doneMeta": "accès en envoi · tous les domaines",
+    "show": "afficher",
+    "hide": "masquer",
+    "error": "La création de la clé a échoué. Réessayez."
+  },
+  "step2": {
+    "title": "Envoyez un e-mail",
+    "bodyLocked": "Vers votre propre boîte, depuis un domaine que vous vérifiez. L’extrait de code se débloque dès que vous avez une clé.",
+    "bodyReady": "Votre clé et votre adresse sont préremplies. Lancez-le depuis votre terminal avec un expéditeur sur un domaine que vous avez vérifié.",
+    "subject": "Ça marche.",
+    "html": "<p>0000001 et ça continue.</p>",
+    "fromPlaceholder": "vous@votredomaine.com",
+    "keyComment": "vraie clé à la copie",
+    "keyCommentReplace": "remplacez par votre clé API",
+    "keyCommentLocked": "votre clé, une fois créée",
+    "sendCta": "Envoyer l’e-mail",
+    "sendHint": "Pas encore de domaine ? Recevez un e-mail de test de Mailsheep : un par équipe, envoyé au propriétaire de l’équipe.",
+    "sending": "Envoi…",
+    "sentTo": "Envoyé à {to}. Il s’affiche ci-dessous dès son arrivée.",
+    "alreadySent": "L’e-mail de test de cette équipe est déjà parti. Vérifiez un domaine pour envoyer les vôtres.",
+    "sendError": "Envoi impossible. Réessayez.",
+    "selfHostBase": "Auto-hébergement : dirigez les SDK vers cette instance avec MILLIONSEND_BASE_URL={url}.",
+    "captchaFailed": "La vérification a échoué. Réessayez."
+  },
+  "step3": {
+    "title": "Regardez-le arriver",
+    "waiting": "en attente de votre premier e-mail · vérification toutes les 5 s"
+  },
+  "success": {
+    "keyAdded": "Clé API ajoutée",
+    "emailPending": "E-mail à {to} : pas encore distribué",
+    "emailDelivered": "E-mail envoyé · distribué à {to} en {seconds} s",
+    "counting": "{count, plural, one {# distribué. Et ça continue.} other {# distribués. Et ça continue.}}",
+    "deliveredIn": "distribué en {seconds} s"
+  },
+  "explore": {
+    "label": "Aller plus loin",
+    "recommended": "Recommandé",
+    "domains": {
+      "title": "Vérifier un domaine",
+      "body": "Envoyez depuis votre propre adresse.",
+      "cta": "Ajouter un domaine"
+    },
+    "mcp": {
+      "title": "Installer le MCP",
+      "body": "Connectez vos outils et agents IA pour envoyer des e-mails avec Mailsheep.",
+      "cta": "Installer le MCP"
+    },
+    "webhooks": {
+      "title": "Configurer des webhooks",
+      "body": "Les événements de distribution, envoyés à votre endpoint en temps réel.",
+      "cta": "Ajouter un webhook"
+    },
+    "team": {
+      "title": "Inviter votre équipe",
+      "body": "Les membres gèrent les e-mails, les domaines et les webhooks.",
+      "cta": "Inviter des membres"
+    },
+    "migrate": {
+      "title": "Migrer depuis Resend",
+      "body": "Une commande transfère contacts, segments, modèles, webhooks et domaines.",
+      "cta": "Lire le guide"
+    },
+    "instance": "Le débit d’envoi et la conservation des e-mails sont des réglages de l’instance : définissez-les dans les <link>Paramètres</link>."
+  },
+  "stepSes": {
+    "title": "Connectez votre AWS SES",
+    "body": "Mailsheep envoie avec votre propre compte AWS SES. Connectez-le une fois dans les paramètres : l’assistant crée tout et teste la connexion.",
+    "cta": "Ouvrir la configuration SES"
+  }
+}

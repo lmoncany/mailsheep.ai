@@ -1,0 +1,172 @@
+{
+  "provider": {
+    "apple": {
+      "title": "Apple exige un domaine d’envoi enregistré",
+      "body": "Cette adresse passe par le relais privé d’Apple ou iCloud. Apple n’accepte que les e-mails de domaines dont SPF et DKIM sont alignés et qui sont enregistrés auprès de ses services.",
+      "action": "Authentifiez votre domaine d’envoi (SPF + DKIM alignés) et enregistrez-le auprès du postmaster iCloud d’Apple, puis renvoyez."
+    },
+    "googleBulk": {
+      "title": "Rejeté par Google : authentification des envois en masse",
+      "body": "Google impose une authentification aux expéditeurs en masse : alignement SPF ou DKIM, plus un enregistrement DMARC sur le domaine d’envoi.",
+      "action": "Publiez un enregistrement DMARC et vérifiez que SPF ou DKIM est aligné avec votre domaine d’expédition, puis renvoyez."
+    },
+    "microsoftBlock": {
+      "title": "Microsoft SmartScreen a bloqué ce message",
+      "body": "Outlook, Hotmail et Live ont filtré cet envoi à cause de la réputation. Le blocage se lève à mesure que votre historique d’envoi s’améliore.",
+      "action": "Inscrivez-vous à Microsoft SNDS et JMRP, réduisez les plaintes et ralentissez les envois vers ce domaine."
+    }
+  },
+  "code": {
+    "noMailbox": {
+      "title": "Boîte inexistante",
+      "body": "Le serveur du destinataire a indiqué que l’adresse n’existe pas. Il s’agit le plus souvent d’une faute de frappe.",
+      "action": "Confirmez l’adresse exacte avec le destinataire avant tout nouvel envoi."
+    },
+    "badDomain": {
+      "title": "Système de destination incorrect",
+      "body": "Le système de messagerie du destinataire a rejeté l’adresse comme non valide.",
+      "action": "Vérifiez le domaine et l’adresse, puis envoyez à l’adresse corrigée."
+    },
+    "mailboxDisabled": {
+      "title": "Boîte désactivée",
+      "body": "L’adresse existe, mais la boîte est inactive ou suspendue.",
+      "action": "Contactez le destinataire par un autre moyen pour confirmer une adresse active avant de renvoyer."
+    },
+    "mailboxFull": {
+      "title": "Boîte pleine",
+      "body": "La boîte du destinataire dépasse son quota. Cela se règle généralement tout seul.",
+      "action": "Attendez et renvoyez plus tard ; l’adresse reste valide."
+    },
+    "messageTooLarge": {
+      "title": "Message trop volumineux",
+      "body": "Le serveur du destinataire a refusé le message car il dépasse sa limite de taille.",
+      "action": "Allégez le message ou remplacez les grosses pièces jointes par un lien, puis renvoyez."
+    },
+    "dnsRouting": {
+      "title": "Domaine introuvable",
+      "body": "Le domaine du destinataire n’a pas de serveur de messagerie joignable (DNS ou MX absent ou défectueux).",
+      "action": "Vérifiez que le domaine ne contient pas de faute de frappe ; s’il est correct, il ne peut pas recevoir d’e-mails pour le moment."
+    },
+    "policyBlock": {
+      "title": "Bloqué par les règles du destinataire",
+      "body": "Le serveur du destinataire a refusé le message à cause d’une règle de contenu ou de réputation.",
+      "action": "Relisez le contenu du message et votre réputation d’envoi avant de réessayer."
+    },
+    "authFailure": {
+      "title": "Échec de l’authentification",
+      "body": "Le destinataire a rejeté le message, qui échoue aux contrôles SPF, DKIM ou DMARC.",
+      "action": "Corrigez l’alignement SPF, DKIM et DMARC de votre domaine, puis renvoyez."
+    },
+    "greylisted": {
+      "title": "Mis en liste grise ou limité en débit",
+      "body": "Le serveur du destinataire a temporairement différé le message. SES a réessayé aussi longtemps que possible, puis a signalé ce rebond.",
+      "action": "Il n’y aura pas d’autre tentative automatique. Renvoyez-le ; un essai ultérieur aboutit généralement."
+    }
+  },
+  "subtype": {
+    "permanentGeneral": {
+      "title": "Rebond définitif",
+      "body": "Le serveur du destinataire a définitivement rejeté le message. Cette adresse continuera de produire des rebonds.",
+      "action": "Confirmez que l’adresse est correcte ; elle reste bloquée d’ici là."
+    },
+    "noEmail": {
+      "title": "L’adresse n’existe pas",
+      "body": "Le serveur du destinataire n’a trouvé aucune boîte pour cette adresse.",
+      "action": "Confirmez l’adresse exacte avec le destinataire avant tout nouvel envoi."
+    },
+    "suppressed": {
+      "title": "Sur la liste de blocage SES",
+      "body": "Cette adresse a récemment produit un rebond ou une plainte et a été bloquée globalement.",
+      "action": "Ne renvoyez que si vous avez confirmé que la boîte est de nouveau valide."
+    },
+    "onAccountSuppressionList": {
+      "title": "Sur la liste de blocage propre à SES",
+      "body": "Amazon SES a refusé cet envoi sans l’essayer : l’adresse figure sur sa propre liste de blocage à cause d’un rebond antérieur. Elle a aussi été ajoutée à vos adresses bloquées ici.",
+      "action": "Une fois la boîte confirmée comme valide, retirez-la de vos adresses bloquées : cela la retire aussi de la liste de SES peu après. Attendez donc quelques minutes avant de renvoyer."
+    },
+    "transientGeneral": {
+      "title": "Rebond temporaire",
+      "body": "Le serveur du destinataire a différé le message à plusieurs reprises ; SES a réessayé un moment, puis a abandonné.",
+      "action": "Il n’y aura pas d’autre tentative automatique. Renvoyez plus tard si le message compte encore : l’adresse n’est pas bloquée et cela ne compte pas dans votre taux de rebonds."
+    },
+    "mailboxFull": {
+      "title": "Boîte pleine",
+      "body": "La boîte du destinataire dépasse son quota. Cela se règle généralement tout seul.",
+      "action": "Attendez et renvoyez plus tard ; l’adresse reste valide."
+    },
+    "messageTooLarge": {
+      "title": "Message trop volumineux",
+      "body": "Le serveur du destinataire a refusé le message car il dépasse sa limite de taille.",
+      "action": "Allégez le message ou remplacez les grosses pièces jointes par un lien, puis renvoyez."
+    },
+    "contentRejected": {
+      "title": "Contenu rejeté",
+      "body": "Le serveur du destinataire a refusé le message à cause de son contenu.",
+      "action": "Relisez le corps du message et les liens, puis renvoyez."
+    },
+    "attachmentRejected": {
+      "title": "Pièce jointe rejetée",
+      "body": "Le serveur du destinataire a refusé le message à cause d’un type de pièce jointe bloqué.",
+      "action": "Retirez la pièce jointe ou remplacez-la par un lien, puis renvoyez."
+    },
+    "undetermined": {
+      "title": "Cause du rebond indéterminée",
+      "body": "Le serveur du destinataire n’a pas donné de raison claire pour ce rebond.",
+      "action": "Consultez la réponse SMTP ci-dessous ; renvoyez avec prudence si l’adresse est valide."
+    }
+  },
+  "generic": {
+    "permanent": {
+      "title": "Rebond définitif",
+      "body": "Le serveur du destinataire a définitivement rejeté le message.",
+      "action": "Confirmez que l’adresse est correcte avant tout nouvel envoi."
+    },
+    "transient": {
+      "title": "Rebond temporaire",
+      "body": "Le serveur du destinataire a différé le message à plusieurs reprises ; SES a réessayé un moment, puis a abandonné.",
+      "action": "Il n’y aura pas d’autre tentative automatique. Renvoyez plus tard si le message compte encore : l’adresse n’est pas bloquée et cela ne compte pas dans votre taux de rebonds."
+    },
+    "undetermined": {
+      "title": "Cause du rebond indéterminée",
+      "body": "Le serveur du destinataire n’a pas donné de raison claire pour ce rebond.",
+      "action": "Consultez la réponse SMTP ci-dessous pour plus de détails."
+    },
+    "unknown": {
+      "title": "Échec de la distribution",
+      "body": "Le serveur du destinataire a rejeté le message sans raison que nous puissions identifier.",
+      "action": "Consultez la réponse SMTP ci-dessous ; confirmez l’adresse avant de renvoyer."
+    }
+  },
+  "complaint": {
+    "abuse": {
+      "title": "Marqué comme spam",
+      "body": "Le destinataire a signalé ce message comme spam. L’adresse est bloquée pour protéger votre réputation.",
+      "action": "Ne renvoyez pas ; vérifiez comment ce destinataire a été ajouté à votre liste."
+    },
+    "authFailure": {
+      "title": "Plainte liée à l’authentification",
+      "body": "Le signalement mentionne un échec d’authentification de l’e-mail (SPF, DKIM ou DMARC).",
+      "action": "Corrigez l’alignement SPF, DKIM et DMARC de votre domaine."
+    },
+    "fraud": {
+      "title": "Signalé comme frauduleux",
+      "body": "Le destinataire a signalé ce message comme une fraude ou un hameçonnage.",
+      "action": "Ne renvoyez pas ; vérifiez le contenu du message et la source d’envoi."
+    },
+    "notSpam": {
+      "title": "Marqué comme non-spam",
+      "body": "Le destinataire a sorti ce message des spams. C’est un signal positif.",
+      "action": "Aucune action nécessaire."
+    },
+    "virus": {
+      "title": "Signalé comme contenant un virus",
+      "body": "Le destinataire a signalé que ce message contient un logiciel malveillant.",
+      "action": "Ne renvoyez pas ; analysez votre contenu et vos pièces jointes."
+    },
+    "other": {
+      "title": "Plainte reçue",
+      "body": "Le destinataire a déposé une plainte d’un type non précisé. L’adresse est bloquée.",
+      "action": "Ne renvoyez pas ; vérifiez comment ce destinataire a été ajouté à votre liste."
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "list": {
+    "title": "Journaux",
+    "method": "Méthode",
+    "path": "Chemin",
+    "status": "Statut",
+    "when": "Date",
+    "loadMore": "Charger plus",
+    "empty": "Aucune requête pour l’instant.",
+    "emptyHint": "Les appels à l’API faits avec votre clé s’affichent ici. <code>POST /emails</code> est un bon début.",
+    "noMatch": "Aucune requête ne correspond à vos filtres.",
+    "clearFilter": "Effacer les filtres",
+    "loadError": "Impossible de charger les journaux.",
+    "retry": "Réessayer",
+    "searchPlaceholder": "Rechercher un chemin…",
+    "allMethods": "Toutes les méthodes",
+    "source": "Source",
+    "allSources": "Toutes les sources",
+    "apiKeys": "Clés API",
+    "allApiKeys": "Toutes les clés API",
+    "allConnectedApps": "Toutes les applications connectées",
+    "revoked": "révoquée",
+    "sources": {
+      "api_key": "Clé API",
+      "mcp": "MCP"
+    },
+    "allStatuses": "Tous les statuts",
+    "range": {
+      "all": "Depuis le début",
+      "h24": "Dernières 24 heures",
+      "d7": "7 derniers jours",
+      "d15": "15 derniers jours",
+      "d30": "30 derniers jours"
+    }
+  },
+  "detail": {
+    "eyebrow": "Journal",
+    "notFound": "Entrée de journal introuvable.",
+    "status": "Statut",
+    "when": "Date",
+    "id": "ID",
+    "source": "Source",
+    "sourceApiKey": "Clé API · {name}",
+    "sourceMcp": "MCP · {name}",
+    "request": "Requête",
+    "response": "Réponse",
+    "requestNotStored": "Aucun corps de requête enregistré : la requête n’en avait pas, ou ce n’était pas du JSON.",
+    "responseNotStored": "Aucun corps de réponse enregistré : la réponse n’en avait pas, ou ce n’était pas du JSON.",
+    "bodyTruncated": "Corps de plus de 64 Ko non enregistré ({size}).",
+    "membersHint": "Les corps sont visibles par les propriétaires et les administrateurs.",
+    "supportViewHint": "Les corps des requêtes et des réponses sont masqués en vue d’assistance."
+  }
+}

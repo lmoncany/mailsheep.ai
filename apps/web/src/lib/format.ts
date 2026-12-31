@@ -16,7 +16,10 @@ export function formatRelative(
 ): string {
   const diffSec = Math.round((new Date(date).getTime() - now.getTime()) / 1000);
   const abs = Math.abs(diffSec);
-  const rtf = new Intl.RelativeTimeFormat(locale, { style: "narrow" });
+  const rtf = new Intl.RelativeTimeFormat(locale, {
+    // French "narrow" is a bare "-2 min", which reads as a negative number.
+    style: locale.startsWith("fr") ? "short" : "narrow",
+  });
   if (abs < MINUTE) return rtf.format(diffSec, "second");
   if (abs < HOUR) return rtf.format(Math.trunc(diffSec / MINUTE), "minute");
   if (abs < DAY) return rtf.format(Math.trunc(diffSec / HOUR), "hour");
@@ -139,7 +142,7 @@ export function formatDurationShort(ms: number): string {
 }
 
 /** Cents as US dollars with a bare "$" in every locale ("$20", "$0.30", pt-BR "$0,30"
-    rather than "US$ 0,30"): whole dollars drop the decimals. A price per
+    rather than "US$ 0,30"; French keeps it after the number, "0,30 $"): whole dollars drop the decimals. A price per
     thousand passes 3 digits to keep a tenth of a cent ("$0.105"). */
 export function formatUsd(cents: number, locale: string, maxFractionDigits = 2): string {
   return new Intl.NumberFormat(locale, {
@@ -149,7 +152,13 @@ export function formatUsd(cents: number, locale: string, maxFractionDigits = 2):
     maximumFractionDigits: maxFractionDigits,
   })
     .formatToParts(cents / 100)
-    .map((part) => (part.type === "currency" ? "$" : part.type === "literal" ? "" : part.value))
+    .map((part) =>
+      part.type === "currency"
+        ? "$"
+        : part.type === "literal" && !locale.startsWith("fr")
+          ? ""
+          : part.value,
+    )
     .join("");
 }
 

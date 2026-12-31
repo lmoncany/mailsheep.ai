@@ -1,6 +1,7 @@
 "use client";
 
 import type { FlowAction, FlowNode, FlowTest } from "@millionsend/core";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ErrorLine, Field, muted } from "./parts";
 
@@ -76,23 +77,23 @@ function count(flow: FlowNode[]): number {
   );
 }
 
-const TEST_LABEL: Record<FlowTest["type"], string> = {
-  opened_last_email: "Opened the last email",
-  clicked_last_email: "Clicked in the last email",
-  subscribed_to_topic: "Is subscribed to a topic",
-  property_is: "Has a property",
-};
-const ACTION_LABEL: Record<FlowAction["type"], string> = {
-  subscribe_topic: "Subscribe to a topic",
-  unsubscribe_topic: "Unsubscribe from a topic",
-  set_property: "Set a property",
-};
+const TESTS = [
+  "opened_last_email",
+  "clicked_last_email",
+  "subscribed_to_topic",
+  "property_is",
+] as const satisfies readonly FlowTest["type"][];
+const ACTIONS = [
+  "subscribe_topic",
+  "unsubscribe_topic",
+  "set_property",
+] as const satisfies readonly FlowAction["type"][];
 
-const KIND = {
-  email: { label: "Email", color: "#3b82f6" },
-  wait: { label: "Wait", color: "#a855f7" },
-  condition: { label: "Condition", color: "#f59e0b" },
-  action: { label: "Action", color: "#10b981" },
+const KIND_COLOR = {
+  email: "#3b82f6",
+  wait: "#a855f7",
+  condition: "#f59e0b",
+  action: "#10b981",
 } as const;
 
 /**
@@ -123,6 +124,8 @@ export function FlowBuilder({
   onSave: (settings: FlowSettings, flow: FlowNode[]) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("grow.flow");
+  const tGrow = useTranslations("grow");
   const [settings, setSettings] = useState(initial);
   const [flow, setFlow] = useState<FlowNode[]>(initialFlow);
   const [selected, setSelected] = useState<string>("trigger");
@@ -167,40 +170,46 @@ export function FlowBuilder({
 
   const describe = (node: FlowNode): string => {
     if (node.kind === "email") {
-      const template = templates.find((t) => t.id === node.templateId);
-      return template ? template.name : "Choose a template";
+      const template = templates.find((it) => it.id === node.templateId);
+      return template ? template.name : t("chooseTemplate");
     }
     if (node.kind === "wait") {
       const { amount, unit } = splitWait(node.minutes);
-      return `${amount} ${amount === 1 ? unit.slice(0, -1) : unit}`;
+      return t(`duration.${unit}`, { n: amount });
     }
-    const topicName = (id: string) => topics.find((t) => t.id === id)?.name ?? "choose a topic";
+    const topicName = (id: string) => topics.find((it) => it.id === id)?.name ?? t("aTopic");
     if (node.kind === "condition") {
       const test = node.test;
-      if (test.type === "subscribed_to_topic") return `Subscribed to ${topicName(test.topicId)}?`;
+      if (test.type === "subscribed_to_topic") {
+        return t("subscribedTo", { topic: topicName(test.topicId) });
+      }
       if (test.type === "property_is") {
         return test.value
-          ? `${test.key || "property"} is "${test.value}"?`
-          : `Has ${test.key || "a property"}?`;
+          ? t("propertyIs", { key: test.key || t("property"), value: test.value })
+          : t("hasProperty", { key: test.key || t("aProperty") });
       }
-      return `${TEST_LABEL[test.type]}?`;
+      return t("question", { test: t(`tests.${test.type}`) });
     }
     const action = node.action;
-    if (action.type === "set_property") return `Set ${action.key || "property"} = ${action.value}`;
-    return `${action.type === "subscribe_topic" ? "Subscribe to" : "Unsubscribe from"} ${topicName(action.topicId)}`;
+    if (action.type === "set_property") {
+      return t("setProperty", { key: action.key || t("property"), value: action.value });
+    }
+    return t(action.type === "subscribe_topic" ? "subscribeTo" : "unsubscribeFrom", {
+      topic: topicName(action.topicId),
+    });
   };
 
   const incomplete = (node: FlowNode): boolean => {
-    if (node.kind === "email") return !templates.some((t) => t.id === node.templateId);
+    if (node.kind === "email") return !templates.some((it) => it.id === node.templateId);
     if (node.kind === "condition") {
       const test = node.test;
-      if (test.type === "subscribed_to_topic") return !topics.some((t) => t.id === test.topicId);
+      if (test.type === "subscribed_to_topic") return !topics.some((it) => it.id === test.topicId);
       return test.type === "property_is" && test.key.trim() === "";
     }
     if (node.kind === "action") {
       const action = node.action;
       if (action.type === "set_property") return action.key.trim() === "";
-      return !topics.some((t) => t.id === action.topicId);
+      return !topics.some((it) => it.id === action.topicId);
     }
     return node.minutes < 1;
   };
@@ -252,15 +261,15 @@ export function FlowBuilder({
                 className="ms-btn ms-btn-secondary ms-btn-sm"
                 onClick={() => insert(slot, kind)}
               >
-                {KIND[kind].label}
+                {t(`kinds.${kind}`)}
               </button>
             ))}
           </div>
         ) : (
           <button
             type="button"
-            aria-label="Add a step here"
-            title="Add a step here"
+            aria-label={t("addStep")}
+            title={t("addStep")}
             disabled={full}
             onClick={() => setAdding(key)}
             style={{
@@ -303,7 +312,7 @@ export function FlowBuilder({
     >
       <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 0.6, color }}>
         {kind}
-        {warn ? " · to complete" : ""}
+        {warn ? ` · ${t("toComplete")}` : ""}
       </div>
       <div
         style={{
@@ -329,7 +338,7 @@ export function FlowBuilder({
         color: "var(--ms-muted)",
       }}
     >
-      End
+      {t("end")}
     </div>
   );
 
@@ -345,8 +354,8 @@ export function FlowBuilder({
             {adder({ parent, branch, index })}
             {card(
               node.id,
-              KIND[node.kind].color,
-              KIND[node.kind].label,
+              KIND_COLOR[node.kind],
+              t(`kinds.${node.kind}`),
               describe(node),
               incomplete(node),
             )}
@@ -377,7 +386,7 @@ export function FlowBuilder({
                           border: `1px solid ${side === "yes" ? "#10b981" : "#ef4444"}`,
                         }}
                       >
-                        {side === "yes" ? "Yes" : "No"}
+                        {t(side)}
                       </div>
                       {sequence(node[side], node.id, side)}
                     </div>
@@ -401,7 +410,7 @@ export function FlowBuilder({
   const input = { className: "ms-input", style: { width: "100%" } } as const;
   const topicSelect = (value: string, onChange: (id: string) => void) => (
     <select {...input} value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">Choose a topic</option>
+      <option value="">{t("chooseTopic")}</option>
       {topics.map((topic) => (
         <option key={topic.id} value={topic.id}>
           {topic.name}
@@ -425,13 +434,13 @@ export function FlowBuilder({
           type="button"
           className="ms-btn ms-btn-secondary"
           onClick={() => {
-            if (!dirty || window.confirm("Leave without saving your changes?")) onClose();
+            if (!dirty || window.confirm(t("confirmLeave"))) onClose();
           }}
         >
-          ← Automations
+          {t("back")}
         </button>
         <strong style={{ flex: "1 1 auto", minWidth: 120 }}>
-          {settings.name || "New automation"}
+          {settings.name || t("untitled")}
         </strong>
         <button
           type="button"
@@ -439,7 +448,7 @@ export function FlowBuilder({
           disabled={!ready || saving}
           onClick={() => onSave(settings, flow)}
         >
-          {saving ? "Saving…" : "Save"}
+          {saving ? tGrow("saving") : tGrow("save")}
         </button>
       </div>
       <ErrorLine error={error} />
@@ -469,10 +478,12 @@ export function FlowBuilder({
             {card(
               "trigger",
               "#64748b",
-              "Trigger",
+              t("trigger"),
               settings.formId
-                ? `Signs up through ${forms.find((f) => f.id === settings.formId)?.name ?? "a form"}`
-                : "Signs up through any form",
+                ? t("signsUp", {
+                    form: forms.find((f) => f.id === settings.formId)?.name ?? t("aForm"),
+                  })
+                : t("signsUpAny"),
               !settings.from.trim() || !settings.topicId || !settings.name.trim(),
             )}
             {sequence(flow, null, "yes")}
@@ -490,21 +501,21 @@ export function FlowBuilder({
         >
           {selected === "trigger" || !node ? (
             <>
-              <strong>Trigger and settings</strong>
-              <Field label="Name">
+              <strong>{t("settings")}</strong>
+              <Field label={t("name")}>
                 <input
                   {...input}
                   value={settings.name}
                   onChange={(e) => set({ name: e.target.value })}
                 />
               </Field>
-              <Field label="Starts when someone signs up through">
+              <Field label={t("startsWhen")}>
                 <select
                   {...input}
                   value={settings.formId}
                   onChange={(e) => set({ formId: e.target.value })}
                 >
-                  <option value="">Any form</option>
+                  <option value="">{t("anyForm")}</option>
                   {forms.map((form) => (
                     <option key={form.id} value={form.id}>
                       {form.name}
@@ -512,34 +523,30 @@ export function FlowBuilder({
                   ))}
                 </select>
               </Field>
-              <Field label="From" hint="On a verified domain. Example: Est8 <hello@est8.app>">
+              <Field label={t("from")} hint={t("fromHint", { example: "Est8 <hello@est8.app>" })}>
                 <input
                   {...input}
                   value={settings.from}
                   onChange={(e) => set({ from: e.target.value })}
                 />
               </Field>
-              <Field label="Topic" hint="The emails carry this topic's unsubscribe link.">
+              <Field label={t("topic")} hint={t("topicHint")}>
                 {topicSelect(settings.topicId, (topicId) => set({ topicId }))}
               </Field>
-              <p style={{ ...muted, marginTop: 14 }}>
-                {isNew
-                  ? "A new automation is saved as a draft. Turn it on from the list when it is ready."
-                  : "Subscribers already in the series carry on from their step. If you delete the step they are on, the series stops for them."}
-              </p>
+              <p style={{ ...muted, marginTop: 14 }}>{isNew ? t("newNote") : t("editNote")}</p>
             </>
           ) : (
             <>
-              <strong style={{ color: KIND[node.kind].color }}>{KIND[node.kind].label}</strong>
+              <strong style={{ color: KIND_COLOR[node.kind] }}>{t(`kinds.${node.kind}`)}</strong>
               {node.kind === "email" ? (
                 <>
-                  <Field label="Template">
+                  <Field label={t("template")}>
                     <select
                       {...input}
                       value={node.templateId}
                       onChange={(e) => update({ ...node, templateId: e.target.value })}
                     >
-                      <option value="">Choose a template</option>
+                      <option value="">{t("chooseTemplate")}</option>
                       {templates.map((template) => (
                         <option key={template.id} value={template.id}>
                           {template.name}
@@ -547,23 +554,19 @@ export function FlowBuilder({
                       ))}
                     </select>
                   </Field>
-                  {templates.length === 0 ? (
-                    <p style={muted}>
-                      No templates yet: create one under Templates for each email of the series.
-                    </p>
-                  ) : null}
-                  <Field label="Subject" hint="Leave empty to use the template's subject.">
+                  {templates.length === 0 ? <p style={muted}>{t("noTemplates")}</p> : null}
+                  <Field label={t("subject")} hint={t("subjectHint")}>
                     <input
                       {...input}
                       value={node.subject ?? ""}
-                      placeholder={templates.find((t) => t.id === node.templateId)?.subject ?? ""}
+                      placeholder={templates.find((it) => it.id === node.templateId)?.subject ?? ""}
                       onChange={(e) => update({ ...node, subject: e.target.value })}
                     />
                   </Field>
                 </>
               ) : null}
               {node.kind === "wait" ? (
-                <Field label="Wait for">
+                <Field label={t("waitFor")}>
                   <div style={{ display: "flex", gap: 8 }}>
                     <input
                       className="ms-input"
@@ -590,16 +593,16 @@ export function FlowBuilder({
                         })
                       }
                     >
-                      <option value="minutes">minutes</option>
-                      <option value="hours">hours</option>
-                      <option value="days">days</option>
+                      <option value="minutes">{t("units.minutes")}</option>
+                      <option value="hours">{t("units.hours")}</option>
+                      <option value="days">{t("units.days")}</option>
                     </select>
                   </div>
                 </Field>
               ) : null}
               {node.kind === "condition" ? (
                 <>
-                  <Field label="If the subscriber">
+                  <Field label={t("ifSubscriber")}>
                     <select
                       {...input}
                       value={node.test.type}
@@ -614,15 +617,15 @@ export function FlowBuilder({
                         update({ ...node, test });
                       }}
                     >
-                      {Object.entries(TEST_LABEL).map(([type, label]) => (
+                      {TESTS.map((type) => (
                         <option key={type} value={type}>
-                          {label}
+                          {t(`tests.${type}`)}
                         </option>
                       ))}
                     </select>
                   </Field>
                   {node.test.type === "subscribed_to_topic" ? (
-                    <Field label="Topic">
+                    <Field label={t("topic")}>
                       {topicSelect(node.test.topicId, (topicId) =>
                         update({ ...node, test: { type: "subscribed_to_topic", topicId } }),
                       )}
@@ -630,7 +633,7 @@ export function FlowBuilder({
                   ) : null}
                   {node.test.type === "property_is" ? (
                     <>
-                      <Field label="Property">
+                      <Field label={t("propertyLabel")}>
                         <input
                           {...input}
                           value={node.test.key}
@@ -647,7 +650,7 @@ export function FlowBuilder({
                           }
                         />
                       </Field>
-                      <Field label="Equals" hint="Leave empty to test that the property is set.">
+                      <Field label={t("equals")} hint={t("equalsHint")}>
                         <input
                           {...input}
                           value={node.test.value}
@@ -667,16 +670,13 @@ export function FlowBuilder({
                   ) : null}
                   {node.test.type === "opened_last_email" ||
                   node.test.type === "clicked_last_email" ? (
-                    <p style={{ ...muted, marginTop: 12 }}>
-                      Checks the last email this automation sent. Put a wait before it to give
-                      people time. It needs open or click tracking on your sending domain.
-                    </p>
+                    <p style={{ ...muted, marginTop: 12 }}>{t("lastEmailNote")}</p>
                   ) : null}
                 </>
               ) : null}
               {node.kind === "action" ? (
                 <>
-                  <Field label="Do">
+                  <Field label={t("do")}>
                     <select
                       {...input}
                       value={node.action.type}
@@ -691,16 +691,16 @@ export function FlowBuilder({
                         });
                       }}
                     >
-                      {Object.entries(ACTION_LABEL).map(([type, label]) => (
+                      {ACTIONS.map((type) => (
                         <option key={type} value={type}>
-                          {label}
+                          {t(`actions.${type}`)}
                         </option>
                       ))}
                     </select>
                   </Field>
                   {node.action.type === "set_property" ? (
                     <>
-                      <Field label="Property">
+                      <Field label={t("propertyLabel")}>
                         <input
                           {...input}
                           value={node.action.key}
@@ -717,7 +717,7 @@ export function FlowBuilder({
                           }
                         />
                       </Field>
-                      <Field label="Value">
+                      <Field label={t("value")}>
                         <input
                           {...input}
                           value={node.action.value}
@@ -735,7 +735,7 @@ export function FlowBuilder({
                       </Field>
                     </>
                   ) : (
-                    <Field label="Topic">
+                    <Field label={t("topic")}>
                       {topicSelect(node.action.topicId, (topicId) =>
                         update({
                           ...node,
@@ -760,14 +760,14 @@ export function FlowBuilder({
                   if (
                     node.kind !== "condition" ||
                     node.yes.length + node.no.length === 0 ||
-                    window.confirm("Delete this condition and every step in its branches?")
+                    window.confirm(t("confirmDelete"))
                   ) {
                     change(without(flow, node.id));
                     setSelected("trigger");
                   }
                 }}
               >
-                Delete step
+                {t("deleteStep")}
               </button>
             </>
           )}

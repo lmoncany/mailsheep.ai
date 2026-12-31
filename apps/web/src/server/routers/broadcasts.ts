@@ -33,6 +33,7 @@ import { createTranslator } from "next-intl";
 import { z } from "zod";
 import { mailyDocumentSchema } from "@/lib/email-doc";
 import enDeliverability from "../../../messages/en/deliverability.json";
+import frDeliverability from "../../../messages/fr/deliverability.json";
 import ptBRDeliverability from "../../../messages/pt-BR/deliverability.json";
 import type { AppLocale } from "../../i18n/request";
 import { fetchQuotaRow } from "../billing";
@@ -67,6 +68,7 @@ const TEST_SENDS_WINDOW_MS = 60 * 60 * 1000;
 const DELIVERABILITY_MESSAGES: Record<AppLocale, typeof enDeliverability> = {
   en: enDeliverability,
   "pt-BR": ptBRDeliverability,
+  fr: frDeliverability,
 };
 
 async function sendGuardTranslator() {

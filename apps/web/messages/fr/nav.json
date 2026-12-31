@@ -1,0 +1,16 @@
+{
+  "emails": "E-mails",
+  "inboxes": "Boîtes de réception",
+  "broadcasts": "Campagnes",
+  "audience": "Audience",
+  "metrics": "Statistiques",
+  "domains": "Domaines",
+  "logs": "Journaux",
+  "apiKeys": "Clés API",
+  "webhooks": "Webhooks",
+  "templates": "Modèles",
+  "settings": "Paramètres",
+  "unread": "{label}, {shown} non lus",
+  "grow": "Croissance",
+  "overview": "Vue d’ensemble"
+}

@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 /**
  * The landing page's pictures: small animated mock-ups of the product, drawn
  * in HTML and CSS so they stay sharp, weigh nothing and show no real data.
@@ -42,8 +44,12 @@ export const VISUALS_CSS = `
 .lv-toast{border:1px solid var(--lp-accent);color:var(--lp-accent);border-radius:8px;padding:9px 11px;opacity:0;animation:lv-in .5s ease 3.1s forwards}
 .lv-count{display:flex;justify-content:space-between;color:var(--lp-muted);border-top:1px solid var(--lp-line);padding-top:10px}
 .lv-count b{color:var(--lp-fg);font-variant-numeric:tabular-nums}
-.lv-count b:after{content:"1,284";animation:lv-tick .1s steps(1) 3.6s forwards}
+.lv-count b:after{content:"1,284"}
+.lv-count b:lang(fr):after{content:"1 284"}
+.lv-count b:after{animation:lv-tick .1s steps(1) 3.6s forwards}
+.lv-count b:lang(fr):after{animation-name:lv-tick-fr}
 @keyframes lv-tick{to{content:"1,285"}}
+@keyframes lv-tick-fr{to{content:"1 285"}}
 
 .lv-chat{display:grid;gap:10px}
 .lv-msg{max-width:88%;padding:9px 12px;border-radius:12px;opacity:0;animation:lv-in .5s ease forwards;line-height:1.45}
@@ -85,43 +91,44 @@ function Win({ title, children }: { title: string; children: React.ReactNode }) 
 const MAIL = [
   {
     who: "Ada Lovelace",
-    what: "Re: pricing for 12 agents",
+    what: "mail1",
     box: "sales@",
     color: "#fbbf24",
     known: true,
   },
   {
     who: "Grace Hopper",
-    what: "Can you move our list this week?",
+    what: "mail2",
     box: "hello@",
     color: "#60a5fa",
     known: false,
   },
   {
     who: "Linus T.",
-    what: "Invoice question for March",
+    what: "mail3",
     box: "support@",
     color: "#f472b6",
     known: true,
   },
   {
     who: "Margaret H.",
-    what: "Loved the last issue, one idea",
+    what: "mail4",
     box: "news@",
     color: "#a78bfa",
     known: false,
   },
-];
+] as const;
 
 /** Hero: the overview across projects, with new mail arriving. */
 export function OverviewVisual() {
+  const t = useTranslations("landing.visuals");
   return (
-    <Win title="Overview · 7 unread across 2 teams">
+    <Win title={t("overviewTitle")}>
       <div className="lv-body">
         <div className="lv-cols">
           <div className="lv-team">
             <b>
-              Acme <em>4 unread</em>
+              Acme <em>{t("unread", { count: 4 })}</em>
             </b>
             <div>
               hello@acme.com <u>2</u>
@@ -132,7 +139,7 @@ export function OverviewVisual() {
           </div>
           <div className="lv-team">
             <b>
-              Side project <em>3 unread</em>
+              {t("sideProject")} <em>{t("unread", { count: 3 })}</em>
             </b>
             <div>
               sales@side.dev <u>1</u>
@@ -149,9 +156,9 @@ export function OverviewVisual() {
             </span>
             <p>
               <b>{mail.who}</b>
-              {mail.what}
+              {t(mail.what)}
             </p>
-            {mail.known ? <span className="lv-tag">Known contact</span> : null}
+            {mail.known ? <span className="lv-tag">{t("known")}</span> : null}
           </div>
         ))}
       </div>
@@ -168,33 +175,34 @@ const node = (color: string, kind: string, text: string, delay: number) => (
 
 /** The automation canvas: a welcome series with a branch. */
 export function FlowVisual() {
+  const t = useTranslations("landing.visuals");
   return (
-    <Win title="Automation · Welcome series">
+    <Win title={t("flowTitle")}>
       <div className="lv-flow">
-        {node("#64748b", "Trigger", "Signs up through a form", 0.2)}
+        {node("#64748b", t("trigger"), t("triggerText"), 0.2)}
         <div className="lv-link" />
-        {node("#3b82f6", "Email", "Welcome", 0.7)}
+        {node("#3b82f6", t("email"), t("welcome"), 0.7)}
         <div className="lv-link" />
-        {node("#a855f7", "Wait", "2 days", 1.2)}
+        {node("#a855f7", t("wait"), t("waitText"), 1.2)}
         <div className="lv-link" />
-        {node("#f59e0b", "Condition", "Opened the last email?", 1.7)}
+        {node("#f59e0b", t("condition"), t("conditionText"), 1.7)}
         <div className="lv-link" />
         <div className="lv-split">
           <div>
             <div className="lv-link" style={{ height: 10 }} />
             <span className="lv-pill" style={{ color: "#10b981" }}>
-              Yes
+              {t("yes")}
             </span>
             <div className="lv-link" />
-            {node("#10b981", "Action", "Add to Tips", 2.3)}
+            {node("#10b981", t("action"), t("actionText"), 2.3)}
           </div>
           <div>
             <div className="lv-link" style={{ height: 10 }} />
             <span className="lv-pill" style={{ color: "#ef4444" }}>
-              No
+              {t("no")}
             </span>
             <div className="lv-link" />
-            {node("#3b82f6", "Email", "A gentle nudge", 2.6)}
+            {node("#3b82f6", t("email"), t("nudge"), 2.6)}
           </div>
         </div>
       </div>
@@ -204,15 +212,16 @@ export function FlowVisual() {
 
 /** A signup form filling itself in, then the list growing by one. */
 export function SignupVisual() {
+  const t = useTranslations("landing.visuals");
   return (
-    <Win title="yoursite.com">
+    <Win title={t("site")}>
       <div className="lv-body lv-form">
-        <strong style={{ fontSize: 16 }}>Subscribe to The Weekly</strong>
+        <strong style={{ fontSize: 16 }}>{t("subscribeTitle")}</strong>
         <div className="lv-input">ada@example.com</div>
-        <div className="lv-submit">Subscribe</div>
-        <div className="lv-toast">Check your inbox to confirm your subscription</div>
+        <div className="lv-submit">{t("subscribe")}</div>
+        <div className="lv-toast">{t("toast")}</div>
         <div className="lv-count">
-          Confirmed subscribers <b />
+          {t("confirmed")} <b />
         </div>
       </div>
     </Win>
@@ -221,25 +230,25 @@ export function SignupVisual() {
 
 /** An assistant working through the MCP server. */
 export function AgentVisual() {
+  const t = useTranslations("landing.visuals");
   return (
-    <Win title="Your AI assistant">
+    <Win title={t("agentTitle")}>
       <div className="lv-body lv-chat">
-        <div className="lv-msg lv-me">What needs me in the inboxes this morning?</div>
+        <div className="lv-msg lv-me">{t("ask1")}</div>
         <div className="lv-tool" style={{ animationDelay: "1s" }}>
-          → list_received_emails · 3 inboxes
+          {t("tool1")}
         </div>
         <div className="lv-msg lv-ai" style={{ animationDelay: "1.6s" }}>
-          Two things: Ada wants pricing for 12 agents by Friday, and Linus has an invoice question.
-          The other 9 are notifications.
+          {t("reply1")}
         </div>
         <div className="lv-msg lv-me" style={{ animationDelay: "2.8s" }}>
-          Draft a reply to Ada with the team plan.
+          {t("ask2")}
         </div>
         <div className="lv-tool" style={{ animationDelay: "3.5s" }}>
           → create_draft · sales@
         </div>
         <div className="lv-msg lv-ai" style={{ animationDelay: "4s" }}>
-          Draft saved in sales@. Nothing is sent until you approve it.
+          {t("reply2")}
         </div>
       </div>
     </Win>

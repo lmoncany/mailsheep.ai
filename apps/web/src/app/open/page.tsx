@@ -1,18 +1,22 @@
 import { env, signupOpen } from "@millionsend/config";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { CHROME_CSS, REPO, SiteFooter, SiteHeader } from "@/components/landing/chrome";
 import { LANDING_CSS } from "@/components/landing/landing";
 import { loadOpenStats, type OpenStats, percent } from "@/server/public/open-stats";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Mailsheep in the open: live numbers",
-  description:
-    "The real numbers of this Mailsheep instance: emails sent and delivered, bounces, complaints, inboxes and contacts. Updated every ten minutes.",
-  robots: { index: true, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("landing.open");
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    robots: { index: true, follow: true },
+  };
+}
 
 const CSS = `
 .lo-hero{padding:64px 0 20px;text-align:center}
@@ -33,11 +37,28 @@ const CSS = `
 .lo-note h2{color:var(--lp-fg)}
 `;
 
-const fmt = (value: number) => new Intl.NumberFormat("en-US").format(value);
-const day = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(
-    new Date(iso),
-  );
+/** Numbers and dates as the page's language writes them; English for any it has no copy in. */
+function formats(locale: string) {
+  const french = locale === "fr";
+  const number = new Intl.NumberFormat(french ? "fr" : "en-US");
+  const date = new Intl.DateTimeFormat(french ? "fr" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const moment = new Intl.DateTimeFormat(french ? "fr" : "en-GB", {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: "UTC",
+  });
+  return {
+    fmt: (value: number) => number.format(value),
+    day: (iso: string) => date.format(new Date(iso)),
+    moment: (at: Date) => `${moment.format(at)} UTC`,
+    /** "98.2%" from open-stats, as "98,2 %" in French. */
+    rate: (value: string) => (french ? value.replace(".", ",").replace("%", "\u00a0%") : value),
+  };
+}
 
 function Stat({ label, value, note }: { label: string; value: string; note?: string | undefined }) {
   return (
@@ -50,21 +71,21 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
 }
 
 function Chart({ stats }: { stats: OpenStats }) {
+  const t = useTranslations("landing.open");
+  const { fmt } = formats(useLocale());
   const top = Math.max(1, ...stats.days.map((entry) => entry.sent));
   const total = stats.days.reduce((sum, entry) => sum + entry.sent, 0);
   return (
     <div className="lo-chart">
-      <strong>Emails sent per day, last 30 days</strong>
-      <div style={{ color: "var(--lp-muted)", fontSize: 14 }}>{fmt(total)} in total</div>
-      <div
-        className="lo-bars"
-        role="img"
-        aria-label={`${fmt(total)} emails sent in the last 30 days`}
-      >
+      <strong>{t("chart")}</strong>
+      <div style={{ color: "var(--lp-muted)", fontSize: 14 }}>
+        {t("total", { count: fmt(total) })}
+      </div>
+      <div className="lo-bars" role="img" aria-label={t("chartLabel", { count: fmt(total) })}>
         {stats.days.map((entry, index) => (
           <i
             key={entry.day}
-            title={`${entry.day}: ${fmt(entry.sent)}`}
+            title={t("bar", { day: entry.day, count: fmt(entry.sent) })}
             data-zero={entry.sent === 0 ? "" : undefined}
             style={{ height: `${(entry.sent / top) * 100}%`, animationDelay: `${index * 20}ms` }}
           />
@@ -81,6 +102,12 @@ function Chart({ stats }: { stats: OpenStats }) {
 export default async function OpenPage() {
   if (!env.LANDING_PAGE) notFound();
   const open = signupOpen();
+  const [t, tStart, locale] = await Promise.all([
+    getTranslations("landing.open"),
+    getTranslations("landing.start"),
+    getLocale(),
+  ]);
+  const { fmt, day, moment, rate } = formats(locale);
   let stats: OpenStats | null = null;
   try {
     stats = await loadOpenStats();
@@ -94,73 +121,62 @@ export default async function OpenPage() {
       <style dangerouslySetInnerHTML={{ __html: LANDING_CSS + CHROME_CSS + CSS }} />
       <SiteHeader
         startHref={open ? "/signup" : REPO}
-        startLabel={open ? "Start sending" : "Get the code"}
+        startLabel={tStart(open ? "signup" : "code")}
         home="/"
       />
       <div className="lp-wrap">
         <section className="lo-hero">
-          <span className="lp-pill">📊 Live from the database</span>
-          <h1>Mailsheep, in the open</h1>
-          <p>
-            No rounded-up vanity figures. These are the real counts of this instance, read from its
-            database and refreshed every ten minutes. They are small today: Mailsheep is new.
-          </p>
+          <span className="lp-pill">{t("pill")}</span>
+          <h1>{t("title")}</h1>
+          <p>{t("body")}</p>
         </section>
         {stats ? (
           <>
             <div className="lo-grid">
               <Stat
-                label="Emails sent"
+                label={t("sent")}
                 value={fmt(stats.sent)}
-                note={stats.since ? `since ${day(stats.since)}` : undefined}
+                note={stats.since ? t("since", { date: day(stats.since) }) : undefined}
               />
               <Stat
-                label="Delivery rate"
-                value={percent(stats.delivered, settled)}
-                note={`${fmt(stats.delivered)} delivered, ${fmt(stats.bounced)} bounced`}
+                label={t("delivery")}
+                value={rate(percent(stats.delivered, settled))}
+                note={t("deliveryNote", {
+                  delivered: fmt(stats.delivered),
+                  bounced: fmt(stats.bounced),
+                })}
               />
               <Stat
-                label="Spam complaint rate"
-                value={percent(stats.complained, stats.delivered + stats.complained)}
-                note={`${fmt(stats.complained)} complaints`}
+                label={t("complaint")}
+                value={rate(percent(stats.complained, stats.delivered + stats.complained))}
+                note={t("complaintNote", { count: fmt(stats.complained) })}
               />
-              <Stat label="Emails received" value={fmt(stats.received)} note="in the inboxes" />
+              <Stat label={t("received")} value={fmt(stats.received)} note={t("receivedNote")} />
               <Stat
-                label="Inboxes"
+                label={t("inboxes")}
                 value={fmt(stats.inboxes)}
-                note={`on ${fmt(stats.domains)} domains`}
+                note={t("inboxesNote", { count: fmt(stats.domains) })}
               />
               <Stat
-                label="Contacts"
+                label={t("contacts")}
                 value={fmt(stats.contacts)}
-                note={`across ${fmt(stats.teams)} teams`}
+                note={t("contactsNote", { count: fmt(stats.teams) })}
               />
             </div>
             <Chart stats={stats} />
           </>
         ) : (
           <p className="lp-note" style={{ textAlign: "center", margin: "40px 0" }}>
-            The numbers could not be read just now. Try again in a minute.
+            {t("error")}
           </p>
         )}
       </div>
       <section className="lp-sec" style={{ marginTop: 56 }}>
         <div className="lp-wrap lo-note">
-          <h2>How we count</h2>
-          <p>
-            <strong>Sent</strong> is every email handed to the mail provider: campaigns,
-            automations, confirmation emails, product email sent through the API, replies written in
-            an inbox, and tests. <strong>Delivered</strong> means the receiving server accepted it.
-            The <strong>delivery rate</strong> is delivered divided by delivered plus bounced;
-            emails still on their way are left out. The <strong>complaint rate</strong> is the share
-            of delivered emails a reader marked as spam.
-          </p>
-          <p>
-            The figures cover every team on this instance together. Nothing here shows a single
-            team, contact or message. The code that produces this page is{" "}
-            <a href={REPO}>in the repository</a>.
-          </p>
-          {stats ? <p>Last read: {new Date(stats.at).toUTCString()}.</p> : null}
+          <h2>{t("howTitle")}</h2>
+          <p>{t.rich("how1", { b: (chunks) => <strong>{chunks}</strong> })}</p>
+          <p>{t.rich("how2", { repo: (chunks) => <a href={REPO}>{chunks}</a> })}</p>
+          {stats ? <p>{t("lastRead", { date: moment(new Date(stats.at)) })}</p> : null}
         </div>
       </section>
       <SiteFooter />

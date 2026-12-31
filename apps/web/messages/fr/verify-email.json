@@ -1,0 +1,9 @@
+{
+  "subject": "Vérifiez votre adresse e-mail Mailsheep",
+  "greeting": "Bonjour,",
+  "body": "Confirmez cette adresse pour terminer la création de votre compte. Cliquez sur le bouton ci-dessous.",
+  "button": "Vérifier mon adresse",
+  "linkFallback": "Ou copiez ce lien dans votre navigateur :",
+  "expiry": "Ce lien expire dans {minutes} minutes.",
+  "ignore": "Si vous n’avez pas créé de compte Mailsheep, vous pouvez ignorer cet e-mail sans risque."
+}

@@ -1,0 +1,13 @@
+{
+  "firstName": "Prénom",
+  "lastName": "Nom",
+  "email": "E-mail",
+  "unsubscribeUrl": "Lien de désabonnement",
+  "desc": {
+    "firstName": "Le prénom du contact.",
+    "lastName": "Le nom de famille du contact.",
+    "email": "L’adresse e-mail du contact.",
+    "unsubscribeUrl": "Le lien de désabonnement en un clic, propre à chaque destinataire.",
+    "custom": "Une propriété de contact personnalisée."
+  }
+}

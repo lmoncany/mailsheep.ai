@@ -1,0 +1,6 @@
+{
+  "subject": "Votre code pour la console Mailsheep",
+  "body": "Saisissez ce code dans la console Mailsheep pour ouvrir une vue d’assistance.",
+  "expiry": "Il fonctionne une seule fois, pendant {minutes} minutes.",
+  "ignore": "Vous ne l’avez pas demandé ? Quelqu’un d’autre est peut-être connecté à votre compte : réinitialisez votre mot de passe, ce qui déconnecte toutes les sessions."
+}

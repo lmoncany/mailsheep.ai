@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "title": "Mailsheep help",
+    "description": "How to set up domains and inboxes, import contacts, send broadcasts, build automations and connect an AI assistant to Mailsheep."
+  },
+  "pill": "🛟 Help",
+  "title": "How can we help?",
+  "intro": "Short answers on setting up, sending and connecting Mailsheep.",
+  "search": "Search help",
+  "searchPlaceholder": "Search help…",
+  "noMatch": "Nothing matches “{query}”.",
+  "more": "Still stuck? Write to <mail></mail>, or open an issue on <issues>GitHub</issues>.",
+  "groups": {
+    "start": "Start",
+    "domains": "Domains and inboxes",
+    "contacts": "Contacts",
+    "sending": "Writing and sending",
+    "developers": "Developers and AI"
+  },
+  "articles": {
+    "getting-started": {
+      "title": "Getting started",
+      "p1": "Three steps get you sending: add your domain, create an inbox, and bring your contacts.",
+      "p2": "Open Domains, add the domain you send from, and copy the DNS records it shows to your DNS provider. Mailsheep checks them and marks the domain verified.",
+      "p3": "Then create your inboxes (hello@, support@), import a list or put a signup form on your site, and write your first broadcast."
+    },
+    "teams": {
+      "title": "Teams and projects",
+      "p1": "A team holds one project: its domains, inboxes, contacts and emails. Use the switcher at the top of the sidebar to change team or create one.",
+      "p2": "The Overview page shows unread mail across all your teams, most urgent first.",
+      "p3": "Invite people from Settings. Each person signs in with their own account."
+    },
+    "domains": {
+      "title": "Adding a sending domain",
+      "p1": "A domain needs a few DNS records before it can send: a DKIM key that signs your email, an SPF record, and a return address for bounces. The Domains page lists each record with its exact name and value.",
+      "p2": "DNS changes can take from a minute to a few hours. Press Verify to check again."
+    },
+    "receiving": {
+      "title": "Receiving email on your domain",
+      "p1": "Turn on Receiving for a domain and point its MX record to the host shown on the page. From then on, mail sent to any address on that domain arrives in Mailsheep.",
+      "p2": "Changing the MX record moves all incoming mail for that domain. If the domain already has mailboxes elsewhere, move them first or use a subdomain such as inbox.yourdomain.com."
+    },
+    "inboxes": {
+      "title": "Inboxes: reading and replying",
+      "p1": "An inbox is an address your team reads, such as support@yourdomain.com. Create one under Inboxes. Replies you write go out from that address and stay in the same conversation.",
+      "p2": "Each sender gets a trust label (for example a known contact, or someone you wrote to before), and mail that fails spam checks is held for review instead of being mixed with the rest.",
+      "p3": "There are two kinds of inbox: one for people, and one for an AI agent, which can be limited in whom it may write to."
+    },
+    "contacts": {
+      "title": "Contacts, segments and topics",
+      "p1": "Audience holds your contacts. A segment is a saved group you send to. A topic is a subject people can opt out of on their own, without leaving your list entirely.",
+      "p2": "You can add your own properties (plan, city, signup date) and use them in emails as merge fields."
+    },
+    "import": {
+      "title": "Importing a list",
+      "p1": "Import a CSV file from Audience. Mailsheep removes duplicates, fixes common typos in addresses and leaves out lines that are not email addresses, then tells you what it changed.",
+      "p2": "Only import people who agreed to hear from you. Bought, rented or scraped lists are not allowed and will get an account paused."
+    },
+    "cleanup": {
+      "title": "List cleanup",
+      "p1": "Readers who have not opened anything for a long time are sent one email asking whether they want to stay. Those who do not answer stop receiving your newsletter.",
+      "p2": "Bounced and complaining addresses are suppressed automatically: they are skipped in every later send."
+    },
+    "broadcasts": {
+      "title": "Sending a broadcast",
+      "p1": "A broadcast is one email to a segment. Choose the segment, fill in From and Subject, write the email, then send now or schedule it.",
+      "p2": "Send stays disabled until From, Subject and the content are filled in; the page says which one is missing. Every broadcast carries an unsubscribe link."
+    },
+    "forms": {
+      "title": "Signup forms",
+      "p1": "Under Grow, create a form. You get a hosted page to link to, a snippet to embed on your site, and an address your own form can post to.",
+      "p2": "Each person receives a confirmation email and joins the list only after clicking it. That keeps mistyped and unwilling addresses out."
+    },
+    "automations": {
+      "title": "Automations",
+      "p1": "An automation is a series that starts when someone signs up through a form. Build it on the canvas with four blocks: Email, Wait, Condition (for example: opened the last email?) and Action (add to a topic, set a property).",
+      "p2": "A series stops by itself for anyone who unsubscribes."
+    },
+    "website": {
+      "title": "Your public newsletter site",
+      "p1": "Under Grow, turn on the website and pick its address. Issues you choose to publish appear there, with an RSS feed, a sitemap and a share image for each issue.",
+      "p2": "You can add your Google Analytics, Plausible or DataFast id to measure visits."
+    },
+    "api": {
+      "title": "The API",
+      "p1": "The email API accepts the same requests as Resend. If your app already uses Resend, change the base address to this instance's API and use a Mailsheep API key.",
+      "p2": "Create keys under API keys. Webhooks tell your app when an email is delivered, bounces, or when mail arrives in an inbox."
+    },
+    "mcp": {
+      "title": "Connecting an AI assistant",
+      "p1": "Mailsheep has a built-in MCP server at /mcp on the API address. Add it as a connector in Claude, ChatGPT or another MCP client and sign in.",
+      "p2": "When you connect, you choose which teams the assistant can reach. It can read inboxes, draft replies, manage contacts and prepare broadcasts within those permissions."
+    },
+    "self-hosting": {
+      "title": "Running it yourself",
+      "p1": "Mailsheep is open source under the AGPL-3.0 licence. The repository has a guide for Coolify and for Docker. You need a server, a Postgres database (included in the compose file) and an Amazon SES account."
+    }
+  }
+}

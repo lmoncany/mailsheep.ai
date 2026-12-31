@@ -1,0 +1,26 @@
+{
+  "page": {
+    "title": "Nouveautés de MillionSend",
+    "intro": "Des e-mails occasionnels sur les nouvelles fonctionnalités et les annonces. Nous envoyons d’abord un lien de confirmation ; rien n’est enregistré tant que vous ne l’avez pas ouvert, et chaque e-mail contient un lien de désabonnement.",
+    "email": "E-mail",
+    "emailPlaceholder": "vous@example.com",
+    "submit": "M’envoyer le lien de confirmation",
+    "sent": "Si cette adresse peut recevoir des e-mails, un lien de confirmation est en route. Ouvrez-le pour terminer votre inscription.",
+    "confirmed": "Vous êtes inscrit. Les nouveautés arriveront à cette adresse ; chaque e-mail contient un lien de désabonnement.",
+    "invalid": "Ce lien de confirmation n’est pas valide ou a expiré. Demandez-en un nouveau ci-dessous.",
+    "confirmPrompt": "Inscrire {email} aux nouveautés de MillionSend ?",
+    "confirmButton": "Oui, je m’inscris",
+    "invalidEmail": "Cela ne ressemble pas à une adresse e-mail.",
+    "tryLater": "Trop de demandes. Réessayez plus tard.",
+    "captcha": "La vérification a échoué. Réessayez."
+  },
+  "email": {
+    "subject": "Confirmez votre inscription aux nouveautés de MillionSend",
+    "greeting": "Bonjour,",
+    "body": "Quelqu’un a demandé à recevoir les nouveautés de MillionSend à cette adresse. Confirmez ci-dessous et c’est fait.",
+    "button": "Confirmer l’inscription",
+    "linkFallback": "Ou copiez ce lien dans votre navigateur :",
+    "expiry": "Ce lien expire dans {hours} heures.",
+    "ignore": "Si ce n’était pas vous, ignorez cet e-mail : rien n’est enregistré tant que le lien n’a pas été ouvert."
+  }
+}

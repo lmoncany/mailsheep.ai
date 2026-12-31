@@ -1,6 +1,7 @@
 "use client";
 
 import { formatVolume, PAID_RUNGS, PLAN_NAME } from "@millionsend/core/plans";
+import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useTurnstile } from "@/components/turnstile";
 import { CONTACT_EMAIL } from "./chrome";
@@ -12,11 +13,8 @@ export interface AccessChoice {
   volume: number;
 }
 
-const ERRORS: Record<string, string> = {
-  invalid: "Something in the form is missing or not valid. Check the fields and try again.",
-  rate_limited: "Too many requests came in just now. Try again in an hour",
-  captcha: "The check that you are a person did not pass. Try again",
-};
+/** Refusals with words of their own; any other reads as "unavailable". */
+const ERRORS = ["invalid", "rate_limited", "captcha"] as const;
 
 /** The access-request form, opened over the pricing with the chosen plan filled in. */
 export function RequestAccess({
@@ -28,6 +26,7 @@ export function RequestAccess({
   turnstileSiteKey: string | null;
   onClose: () => void;
 }) {
+  const t = useTranslations("landing.request");
   const dialog = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +77,7 @@ export function RequestAccess({
         <button
           type="button"
           className="lr-x"
-          aria-label="Close"
+          aria-label={t("close")}
           onClick={() => dialog.current?.close()}
         >
           ×
@@ -88,29 +87,27 @@ export function RequestAccess({
             <span className="lr-sheep" aria-hidden="true">
               🐑
             </span>
-            <h3 id="lr-title">Request sent</h3>
-            <p>
-              Loïc reads every request. The answer will go to <strong>{email}</strong>.
-            </p>
+            <h3 id="lr-title">{t("sentTitle")}</h3>
+            <p>{t.rich("sentBody", { email, b: (chunks) => <strong>{chunks}</strong> })}</p>
             <button
               type="button"
               className="lp-btn lp-btn-main"
               onClick={() => dialog.current?.close()}
             >
-              Back to the page
+              {t("back")}
             </button>
           </div>
         ) : (
           <>
-            <h3 id="lr-title">👋 Request access</h3>
-            <p>Five quick answers. Nothing is charged, and no account is created yet.</p>
+            <h3 id="lr-title">{t("title")}</h3>
+            <p>{t("intro")}</p>
             <form onSubmit={submit}>
               <label>
-                Your name
+                {t("name")}
                 <input name="name" autoComplete="name" required maxLength={100} />
               </label>
               <label>
-                Email
+                {t("email")}
                 <input
                   name="email"
                   type="email"
@@ -122,17 +119,17 @@ export function RequestAccess({
                 />
               </label>
               <label>
-                What is your product?
+                {t("product")}
                 <textarea
                   name="product"
                   required
                   maxLength={500}
-                  placeholder="A link, or a sentence about it"
+                  placeholder={t("productPlaceholder")}
                 />
               </label>
               <div className="lr-pair">
                 <label>
-                  Plan
+                  {t("plan")}
                   <select name="plan" defaultValue={choice.plan}>
                     {PAID_RUNGS.map((rung) => (
                       <option key={rung.key} value={rung.key}>
@@ -142,7 +139,7 @@ export function RequestAccess({
                   </select>
                 </label>
                 <label>
-                  Emails a month
+                  {t("volume")}
                   <input
                     name="volume"
                     type="number"
@@ -157,25 +154,20 @@ export function RequestAccess({
               </div>
               <div className="lr-trap" aria-hidden="true">
                 <label>
-                  Leave this empty
+                  {t("trap")}
                   <input name="website" tabIndex={-1} autoComplete="off" />
                 </label>
               </div>
               {slot}
               {error ? (
                 <p className="lr-err" role="alert">
-                  {error === "invalid" ? (
-                    ERRORS.invalid
-                  ) : (
-                    <>
-                      {ERRORS[error] ?? "Your request could not be sent. Try again"}, or write to{" "}
-                      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-                    </>
-                  )}
+                  {t.rich(ERRORS.find((known) => known === error) ?? "unavailable", {
+                    mail: () => <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>,
+                  })}
                 </p>
               ) : null}
               <button type="submit" className="lp-btn lp-btn-main" disabled={state === "sending"}>
-                {state === "sending" ? "Sending…" : "Send my request"}
+                {state === "sending" ? t("sending") : t("send")}
               </button>
             </form>
           </>

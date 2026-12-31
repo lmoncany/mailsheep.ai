@@ -74,6 +74,7 @@ type InboxFields = Pick<
   | "receivingAddress"
   | "fromName"
   | "replyFromName"
+  | "signature"
   | "expiresAt"
   | "createdAt"
 >;
@@ -90,6 +91,7 @@ export function inboxWire(row: InboxFields, counts: InboxCounts): InboxWire {
     receiving_address: row.receivingAddress,
     from_name: row.fromName,
     reply_from_name: row.replyFromName,
+    signature: row.signature,
     unread: counts.unread,
     drafts: counts.drafts,
     last_received: iso(counts.lastReceived),

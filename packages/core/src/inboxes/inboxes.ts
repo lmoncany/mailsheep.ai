@@ -55,6 +55,7 @@ import {
   type SharedNameText,
   teamSharedDomain,
 } from "./shared-domain.js";
+import { normalizeSignature } from "./signature.js";
 import {
   INBOX_KINDS,
   type InboxError,
@@ -91,6 +92,8 @@ export interface CreateInboxInput {
   from_name?: string | undefined;
   /** Default: teammate_inbox for kind human, inbox for agents. */
   reply_from_name?: ReplyFromName | undefined;
+  /** Added after mail sent from the inbox; not on the shared domain. */
+  signature?: string | undefined;
   forwarding?: boolean | undefined;
   kind?: InboxKind | undefined;
   expires_in?: string | null | undefined;
@@ -176,6 +179,17 @@ function fromNameOf(value: string, shared: boolean): string | null | InboxError 
   return shared && imitatedBrandIn(name, { everydayWords: false })
     ? refusedOnShared("from_name")
     : name;
+}
+
+/**
+ * The signature as stored, null for "" (removes it). The shared domain takes
+ * none: its names are reviewed one by one, and a signature is free text with links.
+ */
+function signatureOf(value: string, shared: boolean): string | null | InboxError {
+  const signature = normalizeSignature(value);
+  if (signature === null) return null;
+  if (typeof signature !== "string") return invalid(signature.problem);
+  return shared ? invalid("A signature can't be set on a shared-domain inbox") : signature;
 }
 
 function replyFromNameOf(value: string): ReplyFromName | InboxError {
@@ -544,6 +558,8 @@ export async function createInbox(
     input.reply_from_name ?? (kind === "human" ? "teammate_inbox" : "inbox"),
   );
   if (isInboxError(replyFromName)) return fail(replyFromName);
+  const signature = input.signature === undefined ? null : signatureOf(input.signature, shared);
+  if (isInboxError(signature)) return fail(signature);
   const username = input.username === undefined ? undefined : usernameOf(input.username, shared);
   if (isInboxError(username)) return fail(username);
   const expiry = expiryOf(input.expires_in, now);
@@ -633,6 +649,7 @@ export async function createInbox(
             name: name ?? emailAddress,
             fromName,
             replyFromName,
+            signature,
             safety,
             expiresAt: expiry.expiresAt,
             lastUsedAt: now,
@@ -782,6 +799,8 @@ export async function updateInbox(
       name?: string | undefined;
       from_name?: string | undefined;
       reply_from_name?: ReplyFromName | undefined;
+      /** "" removes it. */
+      signature?: string | undefined;
       expires_in?: string | null | undefined;
     };
     /** Owners, admins and full-access keys: an earlier expiry deletes the inbox sooner, as a delete would. */
@@ -807,6 +826,11 @@ export async function updateInbox(
     const replyFromName = replyFromNameOf(p.patch.reply_from_name);
     if (isInboxError(replyFromName)) return fail(replyFromName);
     set.replyFromName = replyFromName;
+  }
+  if (p.patch.signature !== undefined) {
+    const signature = signatureOf(p.patch.signature, shared);
+    if (isInboxError(signature)) return fail(signature);
+    set.signature = signature;
   }
   if (p.patch.expires_in !== undefined) {
     const expiry = expiryOf(p.patch.expires_in, now);

@@ -703,6 +703,35 @@ describe("updateInbox and updateInboxSafety", () => {
     });
   });
 
+  it("sets, replaces and removes a signature; refuses a bad one and the shared domain", async () => {
+    const t = await team("signature");
+    const inbox = await created(t.teamId, {
+      email_address: `s@${t.receiving}`,
+      signature: "Ada\r\n[acme.test](https://acme.test)\r\n",
+    });
+    expect(inbox.signature).toBe("Ada\n[acme.test](https://acme.test)");
+    const patch = (inboxId: string, signature: string) =>
+      updateInbox(db, deps, {
+        teamId: t.teamId,
+        inboxId,
+        actor: person,
+        patch: { signature },
+        mayShorten: false,
+      });
+    const replaced = await patch(inbox.id, "Grace");
+    expect(replaced.ok && replaced.inbox.signature).toBe("Grace");
+    const removed = await patch(inbox.id, "  ");
+    expect(removed.ok && removed.inbox.signature).toBeNull();
+    const tooLong = await patch(inbox.id, "a".repeat(1001));
+    expect(tooLong.ok ? null : tooLong.error.status).toBe(422);
+    const shared = await created(t.teamId, {});
+    expect(shared.shared).toBe(true);
+    const refused = await patch(shared.id, "Ada");
+    expect(refused.ok ? null : refused.error.status).toBe(422);
+    // Clearing is always allowed.
+    expect((await patch(shared.id, "")).ok).toBe(true);
+  });
+
   it("renames, renews and announces; refuses expired inboxes", async () => {
     const t = await team("update-inbox");
     const hook = await createWebhookEndpoint(db, t.teamId, ["inbox.updated"]);

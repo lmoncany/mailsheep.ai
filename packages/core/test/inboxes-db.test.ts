@@ -323,6 +323,7 @@ describe("inbox events and endpoint inbox filters", () => {
         receivingAddress: null,
         fromName: null,
         replyFromName: "inbox",
+        signature: null,
         expiresAt: null,
         createdAt: NOW,
       },

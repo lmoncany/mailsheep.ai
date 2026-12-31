@@ -73,6 +73,8 @@ export interface InboxWire {
   from_name: string | null;
   /** The From display name of a dashboard person's send (core replyFromName). */
   reply_from_name: ReplyFromName;
+  /** Added after mail sent from the inbox; plain text with [label](url) links. */
+  signature: string | null;
   unread: number;
   drafts: number;
   last_received: string | null;

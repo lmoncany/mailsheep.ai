@@ -84,7 +84,8 @@ The answer is the whole inbox, with `201`:
   "expires_at": null,
   "quarantined": 0,
   "pending_approval": 0,
-  "reply_from_name": "inbox"
+  "reply_from_name": "inbox",
+  "signature": null
 }
 ```
 
@@ -102,6 +103,7 @@ dashboard is named. The last six fields are MillionSend's.
 | `name` | 1–320 characters, so any address fits; the address when left out. |
 | `from_name` | The display name of the mail the inbox sends, up to 78 characters: a plain name, without `@`, `:`, `<`, `>`, line breaks, links or phone numbers. On the shared domain it is [reviewed](#shared-domain) first. |
 | `reply_from_name` | The From display name of mail a team member sends from the dashboard: `inbox` (the `from_name`), `teammate_inbox` (their account name, then the `from_name` in parentheses, such as `Ada (Support)`) or `teammate` (their account name alone). An account name a From can't carry falls back to the `from_name`, and a pair longer than 78 characters to the account name alone. On the shared domain the `from_name` always applies. Mail sent with an API key, by an agent or as an automatic forward always carries the `from_name`. Left out, `teammate_inbox` for a `human` inbox and `inbox` for an `agent` one. In the dashboard, each reply can pick another of these names for itself. |
+| `signature` | Text added under every reply and new email sent from the inbox, by team members and agents alike, or `null`. Plain text of at most 1,000 characters on 12 lines, where `[label](https://url)` is a link: the HTML part shows the label, the text part the URL. A message that already holds it isn't signed twice, a forward is signed under its note, and automatic forwards and `POST /emails` are never signed. Not available on the shared domain. |
 | `kind` | `agent` (the default) or `human`. |
 | `expires_in` | When the inbox [expires](#expiry), such as `1h`, `24h` or `7d`; left out, never. |
 | `safety` | Any of the [safety settings](#safety-settings); the rest take the kind's defaults. |
@@ -120,7 +122,7 @@ The other calls:
 - `GET /inboxes` lists inboxes, newest first; `?kind=agent` or `?kind=human`
   narrows it.
 - `GET /inboxes/{id}` reads one, by id or by address.
-- `PATCH /inboxes/{id}` changes `name`, `from_name`, `reply_from_name` or
+- `PATCH /inboxes/{id}` changes `name`, `from_name`, `reply_from_name`, `signature` or
   `expires_in` and answers the whole inbox. On the shared domain a new
   `from_name` is reviewed first, with the same answers as at creation.
 - `DELETE /inboxes/{id}` deletes the inbox with its threads, drafts and

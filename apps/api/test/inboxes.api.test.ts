@@ -124,6 +124,7 @@ describe("POST /inboxes and the inbox object", () => {
         "quarantined",
         "pending_approval",
         "reply_from_name",
+        "signature",
       ].sort(),
     );
     expect(body).toMatchObject({

@@ -85,6 +85,8 @@
       "teammate": "Só o colega",
       "hint": "Usa o nome da conta de cada colega. E-mails enviados com chave de API, por um agente ou como encaminhamento automático mantêm o nome do remetente."
     },
+    "signature": "Assinatura",
+    "signatureHint": "Adicionada ao fim de cada resposta e de cada novo e-mail enviado desta caixa, por colegas e agentes. Texto simples; escreva um link como [LinkedIn](https://…). Vazio: sem assinatura.",
     "save": "Salvar",
     "saved": "Caixa salva."
   },

@@ -85,6 +85,7 @@ import {
 } from "./send-policy.js";
 import { refusedLabel } from "./shared-domain.js";
 import { type SharedSending, sharedSendMode } from "./shared-mode.js";
+import { withSignature } from "./signature.js";
 import { getThread } from "./threads.js";
 import {
   type DraftWire,
@@ -1187,13 +1188,23 @@ export async function sentEmailOf(
 export async function dispatchSend(
   db: Db,
   deps: InboxSendDeps,
-  p: PreparedSend,
+  prepared: PreparedSend,
   opts: {
     complete?: ((tx: Db, recorded: string) => Promise<void>) | undefined;
     /** In the accept transaction after the email row, before inbox.email.sent. */
     onSent?: ((tx: Db, emailId: string, threadId: string | null) => Promise<void>) | undefined;
   } = {},
 ): Promise<SendOutcome> {
+  // The inbox's signature goes under the message before anything screens or
+  // stores it. A forward is signed under its note instead (prepareForward):
+  // here its body already ends with the forwarded original.
+  const p: PreparedSend =
+    prepared.inbox?.signature && !prepared.hold.forward
+      ? {
+          ...prepared,
+          ...withSignature({ html: prepared.html, text: prepared.text }, prepared.inbox.signature),
+        }
+      : prepared;
   const recipients = [...p.to, ...p.cc, ...p.bcc];
   if (new Set(recipients.map(addressKey)).size > RECIPIENTS_PER_SEND_MAX) {
     return invalid(`to, cc and bcc together cannot exceed ${RECIPIENTS_PER_SEND_MAX} recipients`);
@@ -1719,7 +1730,10 @@ async function prepareForward(
     mode: body.mode ?? "inline",
   });
   if (isOutcome(original)) return original;
-  const note = { html: body.html ?? null, text: body.text ?? null };
+  const note = withSignature(
+    { html: body.html ?? null, text: body.text ?? null },
+    c.inbox?.signature,
+  );
   const content = original.attached
     ? { html: note.html, text: note.text ?? (note.html === null ? "" : null) }
     : forwardedMessage(note, {

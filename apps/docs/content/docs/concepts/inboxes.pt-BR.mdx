@@ -90,7 +90,8 @@ A resposta é a caixa inteira, com `201`:
   "expires_at": null,
   "quarantined": 0,
   "pending_approval": 0,
-  "reply_from_name": "inbox"
+  "reply_from_name": "inbox",
+  "signature": null
 }
 ```
 
@@ -109,6 +110,7 @@ campos são do MillionSend.
 | `name` | De 1 a 320 caracteres, então cabe qualquer endereço; o próprio endereço quando fica de fora. |
 | `from_name` | O nome de exibição dos e-mails que a caixa envia, com até 78 caracteres: um nome simples, sem `@`, `:`, `<`, `>`, quebras de linha, links nem números de telefone. No domínio compartilhado, ele passa por uma [revisão](#domínio-compartilhado) antes. |
 | `reply_from_name` | O nome de exibição dos e-mails que alguém da equipe envia pelo painel: `inbox` (o `from_name`), `teammate_inbox` (o nome da conta da pessoa e, entre parênteses, o `from_name`, como `Ana (Suporte)`) ou `teammate` (só o nome da conta). Um nome de conta que não cabe num remetente volta para o `from_name`, e um par com mais de 78 caracteres fica só com o nome da conta. No domínio compartilhado vale sempre o `from_name`. E-mails enviados com chave de API, por um agente ou como encaminhamento automático levam sempre o `from_name`. Se ficar de fora, `teammate_inbox` numa caixa `human` e `inbox` numa `agent`. No painel, cada resposta pode escolher outro desses nomes só para ela. |
+| `signature` | Texto adicionado ao fim de cada resposta e de cada novo e-mail enviado da caixa, por membros da equipe e por agentes, ou `null`. Texto simples de até 1.000 caracteres em 12 linhas, em que `[rótulo](https://url)` é um link: a parte HTML mostra o rótulo, a parte de texto mostra a URL. Uma mensagem que já a contém não é assinada duas vezes, um encaminhamento é assinado abaixo da nota, e encaminhamentos automáticos e `POST /emails` nunca são assinados. Não disponível no domínio compartilhado. |
 | `kind` | `agent` (o padrão) ou `human`. |
 | `expires_in` | Quando a caixa [expira](#validade), como `1h`, `24h` ou `7d`; se ficar de fora, nunca. |
 | `safety` | Qualquer uma das [configurações de segurança](#configurações-de-segurança); as outras ficam com os padrões do tipo. |
@@ -127,7 +129,7 @@ As outras chamadas:
 - `GET /inboxes` lista as caixas, das mais novas para as mais antigas;
   `?kind=agent` ou `?kind=human` filtra.
 - `GET /inboxes/{id}` lê uma, pelo id ou pelo endereço.
-- `PATCH /inboxes/{id}` muda `name`, `from_name`, `reply_from_name` ou
+- `PATCH /inboxes/{id}` muda `name`, `from_name`, `reply_from_name`, `signature` ou
   `expires_in` e devolve a caixa inteira. No domínio compartilhado, um
   `from_name` novo passa pela revisão antes, com as mesmas respostas da
   criação.

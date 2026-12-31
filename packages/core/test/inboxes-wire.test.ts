@@ -109,6 +109,7 @@ const inboxRow = {
   receivingAddress: null,
   fromName: "Acme",
   replyFromName: "inbox" as const,
+  signature: null,
   expiresAt: AT,
   createdAt: AT,
 };
@@ -186,6 +187,7 @@ describe("wire serializers", () => {
         "quarantined",
         "pending_approval",
         "reply_from_name",
+        "signature",
       ].sort(),
     );
     expect(wire).toMatchObject({

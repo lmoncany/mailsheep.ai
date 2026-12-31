@@ -97,6 +97,7 @@ function wire(id: string, over: Partial<InboxWire> = {}): InboxWire {
     receiving_address: null,
     from_name: null,
     reply_from_name: "inbox",
+    signature: null,
     unread: 0,
     drafts: 0,
     last_received: null,

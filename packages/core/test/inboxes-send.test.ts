@@ -8,6 +8,7 @@ import { acceptEmail, QUOTA_BACKLOG_DAYS } from "../src/accept-email.js";
 import { warmupCap } from "../src/domain-warmup.js";
 import type { InboxActor } from "../src/inboxes/activity.js";
 import { FORWARD_WARNINGS, msgIds } from "../src/inboxes/compose.js";
+import { sendDraft } from "../src/inboxes/drafts.js";
 import {
   forwardMarker,
   secretMac,
@@ -500,6 +501,71 @@ describe("forwardInThread", () => {
     expect(
       forwardedFilesProblem([{ filename: "ok.pdf", content: PDF.toString("base64") }]),
     ).toBeNull();
+  });
+});
+
+describe("the inbox's signature", () => {
+  const SIG = "Ada Lovelace\n[LinkedIn](https://www.linkedin.com/in/ada)";
+  const TEXT = "Ada Lovelace\nLinkedIn: https://www.linkedin.com/in/ada";
+  const count = (hay: string | null, needle: string) => (hay ?? "").split(needle).length - 1;
+
+  it("goes under a reply and a new email, in the parts they have", async () => {
+    const inbox = await addInbox(w, { local: "signed", signature: SIG });
+    const t = await thread(inbox);
+    const answered = sent(await reply(inbox, t, { text: "Thanks", html: "<p>Thanks</p>" }));
+    expect(answered.email.text).toBe(`Thanks\n\n-- \n${TEXT}\n`);
+    expect(answered.email.html).toContain(
+      '<a href="https://www.linkedin.com/in/ada" style="color:#666666">LinkedIn</a>',
+    );
+    const fresh = sent(
+      await sendNewFromInbox(db, w.deps, {
+        teamId: w.teamId,
+        billing: await billing(w),
+        actor: USER,
+        inboxId: inbox.id,
+        message: { to: ["new-signed@example.org"], subject: "Hello", text: "Hi there" },
+      }),
+    );
+    expect(fresh.email.text).toBe(`Hi there\n\n-- \n${TEXT}\n`);
+    expect(fresh.email.html).toBeNull();
+  });
+
+  it("is on a held draft once, and still once when a person sends it", async () => {
+    const inbox = await addInbox(w, { local: "signed-held", signature: SIG });
+    const t = await thread(inbox);
+    const draft = drafted(await reply(inbox, t, { text: "Thanks", requires_approval: true }));
+    const out = sent(
+      await sendDraft(db, w.deps, {
+        teamId: w.teamId,
+        billing: await billing(w),
+        actor: USER,
+        inboxId: inbox.id,
+        draftId: draft.id,
+      }),
+    );
+    expect(count(out.email.text, TEXT)).toBe(1);
+  });
+
+  it("goes under a forward's note, above the original; an inbox without one sends as written", async () => {
+    const inbox = await addInbox(w, { local: "signed-fwd", signature: SIG });
+    const t = await thread(inbox);
+    const out = sent(
+      await forwardInThread(db, w.deps, {
+        teamId: w.teamId,
+        billing: await billing(w),
+        actor: USER,
+        inboxId: inbox.id,
+        threadId: t.threadId,
+        emailId: t.id,
+        body: { to: w.owner, text: "FYI" },
+      }),
+    );
+    const text = out.email.text ?? "";
+    expect(count(text, TEXT)).toBe(1);
+    expect(text.indexOf(TEXT)).toBeLessThan(text.indexOf("---------- Forwarded message"));
+    const plain = await addInbox(w, { local: "unsigned" });
+    const p = await thread(plain);
+    expect(sent(await reply(plain, p, { text: "Thanks" })).email.text).toBe("Thanks");
   });
 });
 

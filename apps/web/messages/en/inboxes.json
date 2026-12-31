@@ -85,6 +85,8 @@
       "teammate": "Teammate only",
       "hint": "Uses each teammate's account name. Mail sent with an API key, by an agent or as an automatic forward keeps the sender name."
     },
+    "signature": "Signature",
+    "signatureHint": "Added under every reply and new email sent from this inbox, by teammates and agents. Plain text; write a link as [LinkedIn](https://…). Empty: no signature.",
     "save": "Save",
     "saved": "Inbox saved."
   },

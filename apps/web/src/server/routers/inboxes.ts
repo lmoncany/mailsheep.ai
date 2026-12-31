@@ -57,6 +57,7 @@ import {
   visibleLine,
 } from "@millionsend/core";
 import { LABEL_NAME_MAX } from "@millionsend/core/inbox-organize";
+import { SIGNATURE_MAX } from "@millionsend/core/inbox-signature";
 import { FROM_NAME_MAX, INBOX_NAME_MAX } from "@millionsend/core/inbox-username";
 import { type Db, schema } from "@millionsend/db";
 import { TRPCError } from "@trpc/server";
@@ -560,6 +561,8 @@ export const inboxesRouter = router({
         name: z.string().trim().min(1).max(INBOX_NAME_MAX).optional(),
         fromName: z.string().trim().max(FROM_NAME_MAX).optional(),
         replyFromName: replyFromPick,
+        // "" removes it.
+        signature: z.string().max(SIGNATURE_MAX).optional(),
         expiresIn: z.enum(EXPIRY_CHOICES).nullable().optional(),
       }),
     )
@@ -572,6 +575,7 @@ export const inboxesRouter = router({
           name: input.name,
           from_name: input.fromName,
           reply_from_name: input.replyFromName,
+          signature: input.signature,
           expires_in: input.expiresIn,
         },
         mayShorten: ctx.role === "owner" || ctx.role === "admin",

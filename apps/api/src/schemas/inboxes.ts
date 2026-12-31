@@ -12,6 +12,8 @@ import {
   REPLY_FROM_NAMES,
   SCREENING_VERDICTS,
   SENDER_TRUSTS,
+  SIGNATURE_MAX,
+  SIGNATURE_MAX_LINES,
   THREAD_FOLDERS,
   type ThreadFolder,
 } from "@millionsend/core";
@@ -38,6 +40,12 @@ const replyFromNameSchema = z
   .enum(REPLY_FROM_NAMES)
   .describe(
     "MillionSend extension: the From display name of a team member's send from the dashboard. inbox: from_name; teammate_inbox: \"Their name (from_name)\"; teammate: their account name. An account name a From can't carry falls back to from_name, and on the shared domain from_name always applies. Sends with an API key, by an agent or as an automatic forward always use from_name.",
+  );
+
+const signatureSchema = z
+  .string()
+  .describe(
+    `MillionSend extension: text added after every reply and new email sent from the inbox, by people and agents alike: at most ${SIGNATURE_MAX} characters on ${SIGNATURE_MAX_LINES} lines, plain text where [label](https://url) is a link (the HTML part shows the label, the text part the URL). "" removes it. A message that already holds it isn't signed twice, a forward is signed under its note, and automatic forwards and POST /emails are never signed. Not available on the shared domain.`,
   );
 
 const safetyFields = {
@@ -146,6 +154,7 @@ export const createInboxRequestSchema = z
       .describe(
         "MillionSend extension: see the Inbox object; defaults to teammate_inbox for kind human and inbox for agent",
       ),
+    signature: signatureSchema.optional(),
     forwarding: z
       .boolean()
       .optional()
@@ -180,6 +189,7 @@ export const updateInboxRequestSchema = z
         '"" removes it. On the shared domain a new one may not imitate a brand, and it is reviewed first where the instance reviews names (503 with retry-after while that review is unavailable).',
       ),
     reply_from_name: replyFromNameSchema.optional(),
+    signature: signatureSchema.optional(),
     expires_in: z
       .string()
       .nullable()
@@ -204,6 +214,10 @@ export const inboxSchema = z
     receiving_address: z.string().nullable(),
     from_name: z.string().nullable(),
     reply_from_name: replyFromNameSchema,
+    signature: z
+      .string()
+      .nullable()
+      .describe("MillionSend extension: the inbox's signature, or null without one"),
     unread: z.number().int().describe("Threads with an unread message"),
     drafts: z.number().int().describe("Unsent drafts"),
     last_received: z.string().nullable(),

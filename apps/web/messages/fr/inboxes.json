@@ -85,6 +85,8 @@
       "teammate": "Membre de l’équipe uniquement",
       "hint": "Utilise le nom de compte de chaque membre. Les e-mails envoyés avec une clé API, par un agent ou par transfert automatique gardent le nom de l’expéditeur."
     },
+    "signature": "Signature",
+    "signatureHint": "Ajoutée sous chaque réponse et chaque nouvel e-mail envoyé depuis cette boîte, par l’équipe comme par les agents. Texte simple ; écrivez un lien sous la forme [LinkedIn](https://…). Vide : pas de signature.",
     "save": "Enregistrer",
     "saved": "Boîte de réception enregistrée."
   },

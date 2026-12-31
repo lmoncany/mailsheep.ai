@@ -108,6 +108,7 @@ export async function addInbox(
     shared?: boolean;
     safety?: Partial<InboxSafety>;
     fromName?: string;
+    signature?: string;
     firstSentAt?: Date;
   },
 ): Promise<InboxRow> {
@@ -142,6 +143,7 @@ export async function addInbox(
       sharedDomainId,
       name: opts.local,
       fromName: opts.fromName ?? null,
+      signature: opts.signature ?? null,
       safety: { ...defaultSafety(kind, shared), ...opts.safety },
       firstSentAt: opts.firstSentAt ?? null,
     })

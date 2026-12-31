@@ -1182,6 +1182,7 @@ export * from "./inboxes/send.js";
 export * from "./inboxes/send-policy.js";
 export * from "./inboxes/shared-domain.js";
 export * from "./inboxes/shared-mode.js";
+export * from "./inboxes/signature.js";
 export * from "./inboxes/threads.js";
 export * from "./inboxes/types.js";
 export * from "./inboxes/wire.js";

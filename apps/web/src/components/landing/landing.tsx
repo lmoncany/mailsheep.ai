@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import {
   AUTHOR_PHOTO,
   AUTHOR_URL,
@@ -18,32 +20,10 @@ import {
   VISUALS_CSS,
 } from "./visuals";
 
-const REVIEW_QUESTION = "Can I send as soon as I sign up?";
+const AGENTS = ["Claude", "ChatGPT", "Cursor", "Hermes"];
 
-const AGENTS = ["Claude", "ChatGPT", "Cursor", "Hermes", "Any MCP client"];
-
-const FAQ = [
-  {
-    q: "What counts as an email?",
-    a: "Every message that leaves: campaigns, automations, confirmation emails, product email sent through the API, and tests. Contacts you store cost nothing.",
-  },
-  {
-    q: "What happens at the monthly limit?",
-    a: "Sending waits. Nothing is lost and nothing extra is billed: mail goes out when the next month starts or when you move to a bigger plan.",
-  },
-  {
-    q: REVIEW_QUESTION,
-    a: "Not immediately. A person reviews every new account before its first send, because everyone on the service shares the same sending reputation. You can set up your domain, inboxes and first campaign while you wait.",
-  },
-  {
-    q: "Can I import my list?",
-    a: "Yes: a CSV, or an export from Mailchimp, beehiiv, Substack, Kit, Brevo, MailerLite or Ghost. People who unsubscribed or bounced there are left out. Bought or scraped lists are not allowed.",
-  },
-  {
-    q: "Can I run it myself instead?",
-    a: "Yes. Mailsheep is open source under the AGPL. The repository has a guide for Coolify and for Docker.",
-  },
-];
+/** The questions, by catalog key: landing.faq.<key>Q and <key>A. */
+const FAQ = ["email", "limit", "review", "import", "self"] as const;
 
 export const LANDING_CSS = `
 .lp{--lp-bg:#fafaf8;--lp-card:#ffffff;--lp-line:#e7e5e0;--lp-fg:#18181b;--lp-muted:#5b5b63;--lp-accent:#15803d;--lp-soft:#f1f0ec;--lp-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;background:var(--lp-bg);color:var(--lp-fg);min-height:100vh;font-size:16px;line-height:1.6}
@@ -52,7 +32,7 @@ export const LANDING_CSS = `
 .lp-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
 .lp-head img{height:26px;display:block}
 .lp-nav{display:flex;gap:18px;align-items:center;font-size:14px}
-.lp-nav a{text-decoration:none;color:var(--lp-muted)}
+.lp-nav a{white-space:nowrap;text-decoration:none;color:var(--lp-muted)}
 .lp-nav a:hover{color:var(--lp-fg)}
 .lp-btn{display:inline-block;white-space:nowrap;padding:11px 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;text-align:center;border:1px solid transparent}
 .lp-btn-main{background:var(--lp-fg);color:#fff !important}
@@ -91,7 +71,7 @@ export const LANDING_CSS = `
 .lp-plan-price{font-size:28px;font-weight:700;letter-spacing:-0.02em}
 .lp-plan-price span{font-size:13px;font-weight:400;color:var(--lp-muted)}
 .lp-plan-volume{font-size:14px;color:var(--lp-muted);margin-bottom:10px}
-.lp-plan .lp-btn{margin-top:auto;padding:9px 12px;font-size:14px}
+.lp-plan .lp-btn{margin-top:auto;padding:9px 6px;font-size:14px;white-space:normal}
 .lp-note{color:var(--lp-muted);font-size:14px;margin:18px 0 0}
 .lp-faq details{border-bottom:1px solid var(--lp-line);padding:16px 0}
 .lp-faq summary{cursor:pointer;font-weight:600;font-size:17px}
@@ -146,7 +126,8 @@ export const LANDING_CSS = `
 @supports (animation-timeline:view()){.lb-cell,.lv-step,.lp-swap>div,.lp-plan{animation:lp-rise linear both;animation-timeline:view();animation-range:entry 0% entry 45%}}
 @keyframes lp-rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 .lp-foot{padding:36px 0 48px;border-top:1px solid var(--lp-line);color:var(--lp-muted);font-size:14px;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
-@media (max-width:560px){.lp-nav a.lp-hide{display:none}.lp-hero{padding:44px 0 40px}}
+@media (max-width:880px){.lp-nav a.lp-hide{display:none}}
+@media (max-width:560px){.lp-nav a.lp-btn{display:none}.lp-nav{gap:10px}.lp-head{gap:10px}.lp-head img{height:22px}.lp-hero{padding:44px 0 40px}}
 `;
 
 const PAGE_CSS = LANDING_CSS + VISUALS_CSS + CHROME_CSS + REQUEST_CSS;
@@ -173,8 +154,32 @@ export function Landing({
   /** Set when the plan buttons open the access-request form instead of leading to startHref. */
   accessRequests: { turnstileSiteKey: string | null } | null;
 }) {
+  const t = useTranslations("landing");
   const startHref = signupOpen ? "/signup" : REPO;
-  const startLabel = signupOpen ? "Start sending" : "Get the code";
+  const startLabel = t(signupOpen ? "start.signup" : "start.code");
+  const link = (href: string) => (chunks: ReactNode) => <a href={href}>{chunks}</a>;
+  const rich = {
+    b: (chunks: ReactNode) => <strong>{chunks}</strong>,
+    chip: (chunks: ReactNode) => <span className="lp-chip">{chunks}</span>,
+    face: () => (
+      // biome-ignore lint/performance/noImgElement: a small inline portrait, nothing for next/image to optimize
+      <img className="lp-face" src={AUTHOR_PHOTO} alt="" width={34} height={34} />
+    ),
+    author: link(AUTHOR_URL),
+    mailcheap: link("https://github.com/marclou/mailcheap"),
+    millionsend: link("https://github.com/MillionSend/millionsend"),
+    newsletter: link(NEWSLETTER_PATH),
+    repo: link(REPO),
+    readme: link(`${REPO}#readme`),
+  };
+  const steps = (section: "steps" | "migration") =>
+    ([1, 2, 3] as const).map((n) => (
+      <div className="lv-step" key={n}>
+        <i>{n}</i>
+        <h3>{t(`${section}.s${n}Title`)}</h3>
+        <p>{t(`${section}.s${n}`)}</p>
+      </div>
+    ));
   return (
     <div className="lp">
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant stylesheet written above, no input */}
@@ -182,18 +187,15 @@ export function Landing({
       <SiteHeader startHref={startHref} startLabel={startLabel} />
       <div className="lp-wrap">
         <section className="lp-hero">
-          <span className="lp-pill">🐑 Open source · AGPL-3.0</span>
-          <h1>Inboxes, newsletters and product email in one place</h1>
-          <p>
-            Mailsheep gives every project you run real inboxes, a newsletter and an API for the
-            emails your app sends. You pay for the emails that leave, not for the contacts you keep.
-          </p>
+          <span className="lp-pill">{t("hero.pill")}</span>
+          <h1>{t("hero.title")}</h1>
+          <p>{t("hero.body")}</p>
           <div className="lp-cta">
             <a className="lp-btn lp-btn-main" href={startHref}>
               {startLabel}
             </a>
             <a className="lp-btn lp-btn-ghost" href="#pricing">
-              See pricing
+              {t("hero.pricing")}
             </a>
           </div>
           <div className="lp-shot">
@@ -204,89 +206,39 @@ export function Landing({
 
       <section className="lp-sec lp-tint">
         <div className="lp-wrap lp-why">
-          <h2>Why I built Mailsheep</h2>
-          <p>
-            Hi, I'm{" "}
-            {/* biome-ignore lint/performance/noImgElement: a small inline portrait, nothing for next/image to optimize */}
-            <img className="lp-face" src={AUTHOR_PHOTO} alt="" width={34} height={34} />{" "}
-            <a href={AUTHOR_URL}>Loïc</a>, and I build small software products on my own.{" "}
-            <strong>I built Mailsheep because of Marc Lou.</strong>
-          </p>
-          <p>
-            <span className="lp-chip">💸</span> Marc built{" "}
-            <a href="https://github.com/marclou/mailcheap">MailCheap</a> because his newsletter tool
-            had become too expensive. He made his own, opened the code, and showed that one person
-            can now replace a tool they are tired of paying for.
-          </p>
-          <p>
-            <span className="lp-chip">🤔</span> I wanted the same thing for my products, with two
-            differences: I did not want to maintain his tech stack, and I needed{" "}
-            <strong>real inboxes</strong> (hello@, support@, sales@) for every startup I run, next
-            to the newsletter.
-          </p>
-          <p>
-            <span className="lp-chip">🛠️</span> So I did what he did. I took{" "}
-            <a href="https://github.com/MillionSend/millionsend">MillionSend</a>, an open-source
-            email platform built on the stack I like, and added the newsletter side it was missing:
-            signup forms, automations, a public newsletter site, list cleanup.
-          </p>
-          <p>
-            <span className="lp-chip">🐑</span> The result replaces a newsletter platform, an email
-            API and a shared inbox, and your app can talk to it through an API that is compatible
-            with Resend.
-          </p>
-          <p>
-            <span className="lp-chip">📰</span> I use it for all my projects, and for my own
-            newsletter, <a href={NEWSLETTER_PATH}>AI Caramba</a>.
-          </p>
+          <h2>{t("why.title")}</h2>
+          {(["p1", "p2", "p3", "p4", "p5", "p6"] as const).map((key) => (
+            <p key={key}>{t.rich(`why.${key}`, rich)}</p>
+          ))}
           <ol>
-            <li>
-              <strong>One tool for all of it.</strong> Inboxes, newsletter and product email, for
-              every project.
-            </li>
-            <li>
-              <strong>Open source.</strong> The code is on <a href={REPO}>GitHub</a>. Take it, tweak
-              it, nail it.
-            </li>
-            <li>
-              <strong>Built for AI agents.</strong> Anything you can do in the dashboard, your
-              assistant can do too.
-            </li>
+            {(["l1", "l2", "l3"] as const).map((key) => (
+              <li key={key}>{t.rich(`why.${key}`, rich)}</li>
+            ))}
           </ol>
-          <p>
-            <span className="lp-chip">🤯</span> One founder is tired of a bill and ships a product.
-            Another wants a different stack and ships his own a few days later. That is the world we
-            live in now.
-          </p>
+          <p>{t.rich("why.p7", rich)}</p>
           <p className="lp-sign">Loïc</p>
         </div>
       </section>
 
       <section className="lp-sec">
         <div className="lp-wrap">
-          <h2>🧰 One tool where you had four</h2>
-          <p className="lp-lead">
-            Most small teams end up with a stack like the one on the left, once per project.
-          </p>
+          <h2>{t("swap.title")}</h2>
+          <p className="lp-lead">{t("swap.lead")}</p>
           <div className="lp-swap">
             <div className="lp-old">
-              <h3>😩 Before</h3>
+              <h3>{t("swap.before")}</h3>
               <ul>
-                <li>A newsletter platform, priced by how many contacts you store</li>
-                <li>An email API for the emails your app sends</li>
-                <li>A shared-inbox or help-desk tool for support@</li>
-                <li>Forwarding rules into somebody's personal mailbox</li>
-                <li>Four logins, four bills, and contacts that never match</li>
+                {(["b1", "b2", "b3", "b4", "b5"] as const).map((key) => (
+                  <li key={key}>{t(`swap.${key}`)}</li>
+                ))}
               </ul>
             </div>
             <div className="lp-old lp-new">
-              <h3>🐑 With Mailsheep</h3>
+              <h3>{t("swap.after")}</h3>
               <ul>
-                <li>Newsletter, forms and automations, priced by emails sent</li>
-                <li>A Resend-compatible API on the same domain and the same contacts</li>
-                <li>Real inboxes your team reads and answers from</li>
-                <li>One overview of unread mail across every project</li>
-                <li>One login, one bill, one list of who you talk to</li>
+                {(["a1", "a2", "a3", "a4", "a5"] as const).map((key) => (
+                  <li key={key}>{t(`swap.${key}`)}</li>
+                ))}
               </ul>
             </div>
           </div>
@@ -295,33 +247,22 @@ export function Landing({
 
       <section className="lp-sec" id="features">
         <div className="lp-wrap">
-          <h2>Everything a small team's email needs</h2>
-          <p className="lp-lead">
-            Built by one founder for his own products, then opened to everyone.
-          </p>
+          <h2>{t("features.title")}</h2>
+          <p className="lp-lead">{t("features.lead")}</p>
           <div className="lb">
             <div className="lb-cell lb-3">
-              <h3>📰 Grow a list people asked to be on</h3>
-              <p>
-                A signup form on your site or a hosted page. Each person confirms by email before
-                joining, so your mail keeps landing in the inbox.
-              </p>
+              <h3>{t("features.growTitle")}</h3>
+              <p>{t("features.growBody")}</p>
               <SignupVisual />
             </div>
             <div className="lb-cell lb-3 lb-tall">
-              <h3>⚡ Welcome series on a canvas</h3>
-              <p>
-                Emails, waits and conditions laid out as a tree. Nudge the people who did not open,
-                tag the ones who did.
-              </p>
+              <h3>{t("features.flowTitle")}</h3>
+              <p>{t("features.flowBody")}</p>
               <FlowVisual />
             </div>
             <div className="lb-cell lb-3">
-              <h3>📬 Real inboxes for every project</h3>
-              <p>
-                hello@, support@ and sales@ on your own domain. Read and answer from one place, with
-                one overview of what needs you across all your projects.
-              </p>
+              <h3>{t("features.inboxTitle")}</h3>
+              <p>{t("features.inboxBody")}</p>
               <div className="lb-tags">
                 <span>hello@acme.com</span>
                 <span>support@acme.com</span>
@@ -330,43 +271,28 @@ export function Landing({
               </div>
             </div>
             <div className="lb-cell lb-4">
-              <h3>🤖 Hand the routine to your AI assistant</h3>
-              <p>
-                A built-in MCP server: Claude, ChatGPT or your own agent reads the inboxes, drafts
-                replies and prepares campaigns. You decide what it may send.
-              </p>
+              <h3>{t("features.agentTitle")}</h3>
+              <p>{t("features.agentBody")}</p>
               <AgentVisual />
             </div>
             <div className="lb-cell lb-2 lb-dark">
-              <h3>🔓 Open source</h3>
-              <p>
-                The same code runs on your own server, with your own Amazon SES account. Take it,
-                tweak it, nail it.
-              </p>
+              <h3>{t("features.openTitle")}</h3>
+              <p>{t("features.openBody")}</p>
               <a className="lp-btn lp-btn-light" href={REPO}>
-                Read the code
+                {t("features.readCode")}
               </a>
             </div>
             <div className="lb-cell lb-2">
-              <h3>🔌 Product email</h3>
-              <p>
-                A Resend-compatible API and webhooks. If your app already talks to Resend, change
-                the address and the key.
-              </p>
+              <h3>{t("features.apiTitle")}</h3>
+              <p>{t("features.apiBody")}</p>
             </div>
             <div className="lb-cell lb-2">
-              <h3>🌍 A public newsletter site</h3>
-              <p>
-                Every issue you publish gets a page, with RSS, a sitemap and share images. See{" "}
-                <a href={NEWSLETTER_PATH}>AI Caramba</a>.
-              </p>
+              <h3>{t("features.siteTitle")}</h3>
+              <p>{t.rich("features.siteBody", rich)}</p>
             </div>
             <div className="lb-cell lb-2">
-              <h3>🧹 A list that stays clean</h3>
-              <p>
-                Imports are checked for typos and dead addresses, bounces are kept out, and readers
-                who stopped opening are asked whether they want to stay.
-              </p>
+              <h3>{t("features.cleanTitle")}</h3>
+              <p>{t("features.cleanBody")}</p>
             </div>
           </div>
         </div>
@@ -374,12 +300,9 @@ export function Landing({
 
       <section className="lp-sec lp-tint lp-agents">
         <div className="lp-wrap">
-          <p>
-            🤖 Everything you can do here, your AI agent can do too.{" "}
-            <a href={`${REPO}#readme`}>See how</a>
-          </p>
+          <p>{t.rich("agents.line", rich)}</p>
           <div className="lp-chips">
-            {AGENTS.map((name) => (
+            {[...AGENTS, t("agents.any")].map((name) => (
               <span key={name}>{name}</span>
             ))}
           </div>
@@ -388,33 +311,10 @@ export function Landing({
 
       <section className="lp-sec">
         <div className="lp-wrap">
-          <h2>🚀 Sending in an afternoon</h2>
-          <p className="lp-lead">No sales call, no onboarding project.</p>
+          <h2>{t("steps.title")}</h2>
+          <p className="lp-lead">{t("steps.lead")}</p>
           <div className="lv-steps" style={{ marginTop: 0 }}>
-            <div className="lv-step">
-              <i>1</i>
-              <h3>Add your domain</h3>
-              <p>
-                You get the DNS records to copy. Mailsheep checks them and tells you when mail will
-                land.
-              </p>
-            </div>
-            <div className="lv-step">
-              <i>2</i>
-              <h3>Create your inboxes</h3>
-              <p>
-                hello@, support@, sales@: as many as you need, shared with your team or kept to
-                yourself.
-              </p>
-            </div>
-            <div className="lv-step">
-              <i>3</i>
-              <h3>Bring your list and send</h3>
-              <p>
-                Import a CSV, put a form on your site, or point your app at the API. Then write the
-                first issue.
-              </p>
-            </div>
+            {steps("steps")}
           </div>
         </div>
       </section>
@@ -422,12 +322,8 @@ export function Landing({
       <section className="lp-sec">
         <div className="lp-wrap lp-two">
           <div>
-            <h2>🔌 Already using Resend? Point it here</h2>
-            <p style={{ color: "var(--lp-muted)" }}>
-              The email API accepts the same requests as Resend's and answers in the same shape, so
-              moving an app over is a new address and a new key. Bounces and complaints are recorded
-              for you, and every email is listed in the dashboard.
-            </p>
+            <h2>{t("resend.title")}</h2>
+            <p style={{ color: "var(--lp-muted)" }}>{t("resend.body")}</p>
           </div>
           <pre className="lp-code">
             {"curl "}
@@ -441,42 +337,13 @@ export function Landing({
 
       <section className="lp-sec" id="migration">
         <div className="lp-wrap">
-          <h2>📦 We move you in</h2>
-          <p className="lp-lead">
-            Switching tools is the part everyone dreads, so we do it with you: your contacts, your
-            forms, your welcome series and your sending domain, moved and checked before you send a
-            single email from here.
-          </p>
+          <h2>{t("migration.title")}</h2>
+          <p className="lp-lead">{t("migration.lead")}</p>
           <MigrationVisual />
-          <div className="lv-steps">
-            <div className="lv-step">
-              <i>1</i>
-              <h3>Tell us what you use</h3>
-              <p>
-                Export your list from your current tool, or give us read access. We check what can
-                come over as it is.
-              </p>
-            </div>
-            <div className="lv-step">
-              <i>2</i>
-              <h3>We rebuild it here</h3>
-              <p>
-                Contacts with their fields, unsubscribes and bounces kept out, forms and automations
-                recreated, DNS records prepared for you to add.
-              </p>
-            </div>
-            <div className="lv-step">
-              <i>3</i>
-              <h3>You check, then switch</h3>
-              <p>
-                You get a test send and a short report of what moved. Your old tool stays live until
-                you say go.
-              </p>
-            </div>
-          </div>
+          <div className="lv-steps">{steps("migration")}</div>
           <p className="lp-note">
             <a className="lp-btn lp-btn-ghost" href={migrationHref}>
-              Ask for a migration
+              {t("migration.ask")}
             </a>
           </p>
         </div>
@@ -484,22 +351,19 @@ export function Landing({
 
       <section className="lp-sec" id="pricing">
         <div className="lp-wrap">
-          <h2>💸 Priced by emails sent</h2>
-          <p className="lp-lead">
-            Most newsletter tools charge for every subscriber you store. Storing a contact costs
-            almost nothing; sending is what costs. So that is what the price follows.
-          </p>
+          <h2>{t("pricing.title")}</h2>
+          <p className="lp-lead">{t("pricing.lead")}</p>
           <Pricing startHref={startHref} accessRequests={accessRequests} />
         </div>
       </section>
 
       <section className="lp-sec lp-faq">
         <div className="lp-wrap">
-          <h2>💬 Questions</h2>
-          {FAQ.filter((item) => reviewed || item.q !== REVIEW_QUESTION).map((item) => (
-            <details key={item.q}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
+          <h2>{t("faq.title")}</h2>
+          {FAQ.filter((key) => reviewed || key !== "review").map((key) => (
+            <details key={key}>
+              <summary>{t(`faq.${key}Q`)}</summary>
+              <p>{t(`faq.${key}A`)}</p>
             </details>
           ))}
         </div>
@@ -507,17 +371,14 @@ export function Landing({
 
       <section className="lp-sec lp-end lp-tint">
         <div className="lp-wrap">
-          <h2>Give every project a proper inbox and a newsletter</h2>
-          <p>
-            Start on the smallest plan and move up when you send more. Or take the code and run it
-            yourself.
-          </p>
+          <h2>{t("end.title")}</h2>
+          <p>{t("end.body")}</p>
           <div className="lp-cta">
             <a className="lp-btn lp-btn-main" href={startHref}>
               {startLabel}
             </a>
             <a className="lp-btn lp-btn-ghost" href={REPO}>
-              Read the code
+              {t("features.readCode")}
             </a>
           </div>
         </div>

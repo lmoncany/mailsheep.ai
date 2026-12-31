@@ -1,6 +1,7 @@
 import { autoLinks, LURE_NAMES, mailLinks, REAL_NAMES, readable } from "@millionsend/test-utils";
 import { describe, expect, it } from "vitest";
 import { en } from "../src/account-mail/en.js";
+import { fr } from "../src/account-mail/fr.js";
 import { ptBR } from "../src/account-mail/pt-BR.js";
 import {
   ACCOUNT_MAIL_KINDS,
@@ -18,6 +19,7 @@ import {
 } from "../src/customer-text.js";
 import { unescapeHtml } from "../src/html.js";
 
+const CATALOGS = { en, "pt-BR": ptBR, fr };
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u;
 const slots = (template: string) => [...template.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? "");
 
@@ -237,7 +239,7 @@ describe("system mail catalogs and customer text", () => {
       const values = Object.fromEntries([...CUSTOMER_SLOTS].map((slot) => [slot, lure]));
       for (const locale of MAIL_LOCALES) {
         for (const kind of ACCOUNT_MAIL_KINDS) {
-          const entry: AccountMailEntry = (locale === "en" ? en : ptBR)[kind];
+          const entry: AccountMailEntry = CATALOGS[locale][kind];
           for (const key of Object.keys(entry.extra ?? {})) {
             const phrase = accountMailPhrase({ locale, kind, key, values });
             expect(autoLinks(phrase), `${locale} ${kind} ${key} ${JSON.stringify(lure)}`).toEqual(
@@ -254,7 +256,7 @@ describe("system mail catalogs and customer text", () => {
       const values = Object.fromEntries([...CUSTOMER_SLOTS].map((slot) => [slot, name]));
       for (const locale of MAIL_LOCALES) {
         for (const kind of ACCOUNT_MAIL_KINDS) {
-          const entry: AccountMailEntry = (locale === "en" ? en : ptBR)[kind];
+          const entry: AccountMailEntry = CATALOGS[locale][kind];
           const printed = [...entry.body, ...(entry.muted ?? [])].flatMap(slots);
           if (!printed.some((slot) => CUSTOMER_SLOTS.has(slot))) continue;
           const mail = buildAccountMail({ kind, locale, url: "https://app.example/x", values });

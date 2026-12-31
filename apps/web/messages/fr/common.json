@@ -1,0 +1,131 @@
+{
+  "appName": "Mailsheep",
+  "meta": {
+    "title": "Mailsheep · La plateforme e-mail open source",
+    "description": "API e-mail open source, compatible avec Resend, sur AWS SES. Hébergez-la vous-même gratuitement ou utilisez le cloud : 100 e-mails par jour gratuits, sans carte. Migrez depuis Resend avec deux variables d’environnement."
+  },
+  "copy": "Copier",
+  "copied": "Copié",
+  "close": "Fermer",
+  "refresh": "Actualiser",
+  "info": "Plus d’informations",
+  "exportCsv": "Exporter en CSV",
+  "cancel": "Annuler",
+  "openNav": "Ouvrir la navigation",
+  "openNavUnread": "Ouvrir la navigation, {shown} non lus dans les boîtes de réception",
+  "signOut": "Se déconnecter",
+  "nameRule": "Les noms ne peuvent pas contenir de liens, d’adresses e-mail, de numéros de téléphone, de retours à la ligne ni de caractères cachés, et sont limités à {max} caractères.",
+  "accountMenu": {
+    "onboarding": "Prise en main",
+    "appearance": "Apparence",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "language": "Langue",
+    "language_en": "English",
+    "language_ptBR": "Português (Brasil)",
+    "language_fr": "Français",
+    "languageSaveFailed": "Impossible d’enregistrer la langue. Réessayez."
+  },
+  "teamSwitcher": {
+    "teams": "Équipes",
+    "switch": "Changer d’équipe",
+    "create": "Créer une équipe",
+    "nameLabel": "Nom de l’équipe",
+    "submit": "Créer",
+    "error": "Impossible de créer l’équipe. Réessayez.",
+    "limit": "Vous avez atteint la limite d’équipes de votre forfait. Les comptes gratuits peuvent créer jusqu’à {limit} équipes tous les {days} jours, équipes supprimées comprises."
+  },
+  "select": {
+    "searchPlaceholder": "Rechercher…",
+    "noResults": "Aucun résultat."
+  },
+  "plan": {
+    "free": "Free",
+    "starter": "Starter",
+    "pro": "Pro",
+    "scale": "Scale",
+    "system": "Système"
+  },
+  "commandPalette": {
+    "placeholder": "Tapez une commande ou allez à une ressource…",
+    "navigate": "Naviguer",
+    "actions": "Actions",
+    "createApiKey": "Créer une clé API",
+    "addDomain": "Ajouter un domaine",
+    "noResults": "Aucun résultat.",
+    "hintNavigate": "naviguer",
+    "hintOpen": "ouvrir",
+    "hintClose": "fermer"
+  },
+  "status": {
+    "queued": "En file d’attente",
+    "queued_quota": "En attente",
+    "sent": "Envoyé",
+    "delivery_delayed": "Distribution retardée",
+    "delivered": "Distribué",
+    "opened": "Ouvert",
+    "clicked": "Cliqué",
+    "bounced": "Rebond",
+    "complained": "Plainte",
+    "suppressed": "Bloqué",
+    "failed": "Échec",
+    "canceled": "Annulé",
+    "verified": "Vérifié",
+    "pending": "En attente",
+    "partial": "Partiel"
+  },
+  "band": {
+    "excellent": "Excellent",
+    "good": "Bon",
+    "needs_attention": "À améliorer",
+    "at_risk": "À risque"
+  },
+  "unsavedWarn": "Vous avez des modifications non enregistrées. Quitter cette page ?",
+  "draftRecovered": "Modifications non enregistrées récupérées ({time}).",
+  "draftRestore": "Restaurer",
+  "draftDiscard": "Abandonner",
+  "draftDiscardConfirm": "Abandonner le brouillon récupéré ? Cette action est irréversible.",
+  "confirmTitle": "Êtes-vous sûr ?",
+  "confirm": "Confirmer",
+  "notFound": {
+    "title": "Cette page n’existe pas.",
+    "body": "L’adresse est erronée, ou la page a été déplacée.",
+    "cta": "Aller au tableau de bord",
+    "docs": "Documentation"
+  },
+  "errorPage": {
+    "title": "Quelque chose s’est cassé.",
+    "body": "L’erreur vient de notre côté. Rechargez la page ou réessayez dans un instant.",
+    "retry": "Réessayer",
+    "cta": "Aller au tableau de bord"
+  },
+  "trackedLink": {
+    "disabledTitle": "Ce lien a été désactivé.",
+    "disabledBody": "Il se trouvait dans un e-mail envoyé avec Mailsheep et ne mène plus nulle part.",
+    "confirmTitle": "Vérifiez où mène ce lien.",
+    "confirmBody": "Il se trouvait dans un e-mail envoyé avec Mailsheep et mène à {host}. Son expéditeur ne peut plus être confirmé : ne continuez que si vous faites confiance à ce site.",
+    "confirmCta": "Continuer vers {host}"
+  },
+  "confirmWord": "SUPPRIMER",
+  "typeToConfirm": "Tapez {word} pour confirmer",
+  "loadError": {
+    "gone": "Cet élément n’existe plus, ou il appartient à une autre équipe.",
+    "ours": "L’erreur vient de notre côté. Réessayez dans un instant.",
+    "retry": "Réessayer",
+    "back": "Retour à {to}"
+  },
+  "supportView": {
+    "banner": "Vue d’assistance de {team} · lecture seule",
+    "endsIn": "se termine dans {left}",
+    "end": "Terminer la session",
+    "back": "Retour à la console",
+    "readOnly": "Vue d’assistance en lecture seule : rien ne peut être modifié ici."
+  },
+  "suspensionLock": {
+    "deleteTeam": "Cette équipe est suspendue et ne peut pas être supprimée. Contactez l’assistance.",
+    "deleteDomain": "Cette équipe est suspendue, ses domaines ne peuvent donc pas être supprimés. Contactez l’assistance.",
+    "invite": "Cette équipe est suspendue, personne ne peut donc la rejoindre. Contactez l’assistance.",
+    "unavailable": "Ce n’est pas disponible pour cette équipe pour le moment. Contactez l’assistance si vous avez besoin d’aide."
+  },
+  "beta": "Bêta"
+}

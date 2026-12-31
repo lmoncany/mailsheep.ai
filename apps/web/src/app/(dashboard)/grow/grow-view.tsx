@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { AutomationsTab } from "./automations-tab";
@@ -7,32 +8,25 @@ import { FormsTab } from "./forms-tab";
 import { ImagesTab } from "./images-tab";
 import { WebsiteTab } from "./website-tab";
 
-const TABS = [
-  { key: "forms", label: "Signup forms" },
-  { key: "automations", label: "Automations" },
-  { key: "website", label: "Website & cleanup" },
-  { key: "images", label: "Images" },
-] as const;
+const TABS = ["forms", "automations", "website", "images"] as const;
 
 export function GrowView() {
-  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("forms");
+  const t = useTranslations("grow");
+  const [tab, setTab] = useState<(typeof TABS)[number]>("forms");
   return (
     <>
-      <PageHeader
-        title="Grow"
-        subtitle="Signup forms · welcome series · public website · list cleanup"
-      />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <div className="ms-tabs" role="tablist" style={{ marginBottom: 24 }}>
         {TABS.map((item) => (
           <button
-            key={item.key}
+            key={item}
             type="button"
             role="tab"
-            aria-selected={tab === item.key}
-            className={tab === item.key ? "active" : undefined}
-            onClick={() => setTab(item.key)}
+            aria-selected={tab === item}
+            className={tab === item ? "active" : undefined}
+            onClick={() => setTab(item)}
           >
-            {item.label}
+            {t(`tabs.${item}`)}
           </button>
         ))}
       </div>

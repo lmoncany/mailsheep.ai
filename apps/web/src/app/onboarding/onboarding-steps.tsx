@@ -16,6 +16,7 @@ import { MarkerRail } from "@/components/stepper";
 import { useTurnstile } from "@/components/turnstile";
 import { MIGRATE_DOCS_URL } from "@/lib/docs-links";
 import { formatDayTime, formatUtcTimestamp, maskApiKey } from "@/lib/format";
+import { DEFAULT_LOCALE, isAppLocale } from "@/lib/locale-cookie";
 import { statusGlow } from "@/lib/status-glow";
 import { useTRPC } from "@/lib/trpc";
 import {
@@ -136,7 +137,7 @@ export function OnboardingSteps({
 }) {
   const t = useTranslations("onboarding");
   const locale = useLocale();
-  const mailLocale = locale === "pt-BR" ? "pt-BR" : "en";
+  const mailLocale = isAppLocale(locale) ? locale : DEFAULT_LOCALE;
   const trpc = useTRPC();
   const queryClient = useQueryClient();
 

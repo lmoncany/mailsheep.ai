@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { SectionCard } from "@/components/section-card";
 import { useTRPC } from "@/lib/trpc";
@@ -19,6 +20,7 @@ function toBase64(file: File): Promise<string> {
 }
 
 export function ImagesTab() {
+  const t = useTranslations("grow");
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data } = useQuery(trpc.growth.media.list.queryOptions());
@@ -31,10 +33,10 @@ export function ImagesTab() {
 
   return (
     <SectionCard
-      title="Images"
+      title={t("images.title")}
       action={
         <label className="ms-btn ms-btn-primary" style={{ cursor: "pointer" }}>
-          {upload.isPending ? "Uploading…" : "Upload image"}
+          {upload.isPending ? t("images.uploading") : t("images.upload")}
           <input
             type="file"
             accept={TYPES.join(",")}
@@ -45,21 +47,20 @@ export function ImagesTab() {
               event.target.value = "";
               if (!file) return;
               setProblem(null);
-              const type = TYPES.find((t) => t === file.type);
-              if (!type) return setProblem("Use a PNG, JPEG, GIF or WebP image.");
-              if (file.size > MAX_BYTES) return setProblem("Images can be up to 2 MB.");
+              const type = TYPES.find((known) => known === file.type);
+              if (!type) return setProblem(t("images.badType"));
+              if (file.size > MAX_BYTES) return setProblem(t("images.tooBig"));
               upload.mutate({ filename: file.name, contentType: type, data: await toBase64(file) });
             }}
           />
         </label>
       }
     >
-      <p style={muted}>
-        Upload an image, then paste its link into an email or a template. Anyone with the link can
-        see the image.
-      </p>
+      <p style={muted}>{t("images.note")}</p>
       {problem ? <ErrorLine error={{ message: problem }} /> : <ErrorLine error={upload.error} />}
-      {data?.files.length === 0 ? <p style={{ ...muted, marginTop: 16 }}>No images yet.</p> : null}
+      {data?.files.length === 0 ? (
+        <p style={{ ...muted, marginTop: 16 }}>{t("images.empty")}</p>
+      ) : null}
       {data?.files.map((file) => {
         const url = `${data.baseUrl}/media/${file.id}`;
         return (
@@ -83,23 +84,23 @@ export function ImagesTab() {
             <div style={{ flex: "1 1 auto", minWidth: 0 }}>
               <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {file.filename}{" "}
-                <span style={muted}>· {Math.max(1, Math.round(file.size / 1024))} KB</span>
+                <span style={muted}>
+                  · {t("images.size", { kb: Math.max(1, Math.round(file.size / 1024)) })}
+                </span>
               </div>
-              <CopyLine value={url} label="Copy link" />
+              <CopyLine value={url} label={t("copyLink")} />
             </div>
             <button
               type="button"
               className="ms-btn ms-btn-secondary ms-btn-sm"
               disabled={remove.isPending}
               onClick={() => {
-                if (
-                  window.confirm("Delete this image? Emails that use it will show a broken image.")
-                ) {
+                if (window.confirm(t("images.confirmDelete"))) {
                   remove.mutate({ id: file.id });
                 }
               }}
             >
-              Delete
+              {t("delete")}
             </button>
           </div>
         );

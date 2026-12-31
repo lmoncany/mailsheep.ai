@@ -1,0 +1,23 @@
+{
+  "title": "Vue d’ensemble",
+  "subtitle": "{unread, plural, one {# non lu} other {# non lus}} dans {teams, plural, one {# équipe} other {# équipes}}",
+  "subtitleEmpty": "Toutes vos équipes au même endroit",
+  "loading": "Chargement…",
+  "now": "maintenant",
+  "minutes": "{n} min",
+  "hours": "{n} h",
+  "days": "{n} j",
+  "known": "Contact connu",
+  "flagged": "Signalé",
+  "noSubject": "(sans objet)",
+  "unread": "{count, plural, one {# non lu} other {# non lus}}",
+  "allRead": "Tout est lu",
+  "noInboxes": "Aucune boîte de réception pour l’instant.",
+  "agent": "agent",
+  "first": "À lire d’abord ({count})",
+  "firstNote": "Les e-mails non lus écrits par des personnes, du plus récent au plus ancien. Les contacts connus sont ceux à qui une de vos boîtes a déjà écrit, ou qui figurent sur sa liste d’autorisation.",
+  "firstEmpty": "Aucun message d’une personne en attente.",
+  "automated": "Automatiques et envois en masse ({count})",
+  "automatedNote": "Notifications, rapports, reçus et e-mails qui ressemblent à du spam",
+  "more": "Affichage des {shown, number} messages non lus les plus récents sur {total, number}."
+}

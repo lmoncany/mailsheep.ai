@@ -2,6 +2,7 @@ import {
   FLOW_MAX_NODES,
   type FlowNode,
   FORM_LANGUAGES,
+  fillTemplate,
   flowNodes,
   flowProblem,
   loadFlow,
@@ -14,9 +15,20 @@ import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { appBaseUrl } from "@/lib/api-base-url";
+import en from "../../../messages/en/grow.json";
+import fr from "../../../messages/fr/grow.json";
+import { activeLocale } from "../locale";
 import { adminProcedure, router, teamProcedure } from "../trpc";
 
 type Ctx = { db: Db; teamId: string };
+
+/** A refusal in the caller's language; the Grow pages have no Portuguese yet. */
+async function say(
+  key: keyof typeof en.errors,
+  values: Record<string, string> = {},
+): Promise<string> {
+  return fillTemplate(((await activeLocale()) === "fr" ? fr : en).errors[key], values);
+}
 
 /** Uploaded images: the types a mail client shows, and a size that keeps a row small. */
 export const MEDIA_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"] as const;
@@ -28,10 +40,7 @@ async function assertSender(ctx: Ctx, from: string): Promise<void> {
   if (!sender.ok) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message:
-        sender.reason === "invalid_sender"
-          ? "The From address is not a valid email address."
-          : "The From address must be on a domain that is verified in this team.",
+      message: await say(sender.reason === "invalid_sender" ? "invalidSender" : "unverifiedSender"),
     });
   }
 }
@@ -421,13 +430,13 @@ const siteRouter = router({
     .mutation(async ({ ctx, input }) => {
       const slug = slugify(input.slug);
       if (slug.length < 2 || RESERVED_SLUGS.has(slug)) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Choose another address." });
+        throw new TRPCError({ code: "BAD_REQUEST", message: await say("address") });
       }
       if (input.formId) await assertOwned(ctx, schema.signupForms, input.formId);
       if (input.cleanupAfterDays !== null && !input.formId) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "List cleanup sends its email from a signup form's sender: choose a form.",
+          message: await say("cleanupForm"),
         });
       }
       const s = schema.newsletterSites;
@@ -437,7 +446,7 @@ const siteRouter = router({
         .where(sql`lower(${s.slug}) = ${slug}`)
         .limit(1);
       if (taken && taken.teamId !== ctx.teamId) {
-        throw new TRPCError({ code: "CONFLICT", message: "That address is already taken." });
+        throw new TRPCError({ code: "CONFLICT", message: await say("addressTaken") });
       }
       const analytics = Object.fromEntries(
         Object.entries(input.analytics).filter((entry): entry is [string, string] => !!entry[1]),
@@ -499,10 +508,10 @@ const mediaRouter = router({
     .mutation(async ({ ctx, input }) => {
       const bytes = Buffer.from(input.data, "base64");
       if (bytes.length === 0 || bytes.length > MEDIA_MAX_BYTES) {
-        throw new TRPCError({ code: "PAYLOAD_TOO_LARGE", message: "Images can be up to 2 MB." });
+        throw new TRPCError({ code: "PAYLOAD_TOO_LARGE", message: await say("imageTooBig") });
       }
       if (!looksLike(bytes, input.contentType)) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "That file is not a valid image." });
+        throw new TRPCError({ code: "BAD_REQUEST", message: await say("imageInvalid") });
       }
       const m = schema.mediaFiles;
       const [count] = await ctx.db
@@ -512,7 +521,7 @@ const mediaRouter = router({
       if ((count?.n ?? 0) >= MEDIA_MAX_FILES) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: `A team can hold ${MEDIA_MAX_FILES} images. Delete some first.`,
+          message: await say("imageLimit", { max: String(MEDIA_MAX_FILES) }),
         });
       }
       const [row] = await ctx.db

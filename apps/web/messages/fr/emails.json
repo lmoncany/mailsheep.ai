@@ -1,0 +1,451 @@
+{
+  "held": {
+    "label": "Retardé",
+    "body": "La distribution est en pause pour le moment et reprend automatiquement. Vous n’avez rien à faire."
+  },
+  "list": {
+    "title": "E-mails",
+    "suppressionList": "Liste de blocage",
+    "apiDocs": "API E-mails",
+    "searchPlaceholder": "Rechercher…",
+    "allStatuses": "Tous les statuts",
+    "statusCount": "{count} statuts",
+    "allApiKeys": "Toutes les clés API",
+    "range": {
+      "h24": "Dernières 24 heures",
+      "d7": "7 derniers jours",
+      "d15": "15 derniers jours",
+      "d30": "30 derniers jours",
+      "all": "Depuis le début"
+    },
+    "to": "À",
+    "status": "Statut",
+    "subject": "Objet",
+    "loadMore": "Charger plus",
+    "empty": "Aucun e-mail pour l’instant.",
+    "emptyHint": "Envoyez votre premier e-mail par l’API, <code>POST /emails</code>.",
+    "pageOf": "Page 1 – {pages} sur {total} e-mails",
+    "pageSize": "{count} éléments",
+    "noMatch": "Aucun e-mail ne correspond à vos filtres.",
+    "statusFilter": "Statut « {status} »",
+    "clearFilters": "Effacer les filtres",
+    "loadError": "Impossible de charger les e-mails.",
+    "retry": "Réessayer",
+    "capBanner": {
+      "reached": "Limite du jour de {limit} e-mails atteinte.",
+      "reachedPooled": "Limite du jour de {limit} e-mails atteinte. Les équipes Free créées par la même personne se la partagent.",
+      "queued": "{count} e-mails en file d’attente. Ils partiront dans {duration}.",
+      "upgrade": "Changer de forfait pour une limite plus élevée →",
+      "reachedMonth": "Quota mensuel de {limit} e-mails atteint.",
+      "queuedMonth": "{count} e-mails en file d’attente. Ils partiront au renouvellement de la période le {date}, ou dès que le dépassement sera activé.",
+      "queuedMonthPaused": "{count} e-mails en file d’attente. Ils partiront une fois le paiement en échec réglé, ou au renouvellement de la période le {date}."
+    },
+    "allDomains": "Tous les domaines",
+    "when": "Date",
+    "whenWaiting": "En attente",
+    "whenQueued": "En file d’attente",
+    "whenScheduled": "Programmé · {date}",
+    "createdAt": "Créé le {date}",
+    "broadcastChip": "Campagne",
+    "queuedBroadcast": "En file d’attente dans une campagne",
+    "source": {
+      "label": "Source",
+      "transactional": "Transactionnels",
+      "broadcast": "Campagnes",
+      "all": "Tous"
+    },
+    "hiddenBroadcasts": "{count} e-mails de campagne ne sont pas affichés dans cette liste.",
+    "showBroadcasts": "Afficher les campagnes →",
+    "noTransactional": "Aucun e-mail transactionnel trouvé.",
+    "inBroadcasts": "{count} résultats dans les campagnes.",
+    "whenAfter": "après {time}",
+    "whenAfterDay": "après le {date}",
+    "waitingFor": {
+      "domain_limit": "En attente · limite quotidienne",
+      "warmup": "En attente · préchauffage",
+      "plan": "En attente · limite du forfait",
+      "new_account": "En attente · limite de nouveau compte"
+    },
+    "waitingTip": {
+      "spentDomain": "{domain} a envoyé ses {cap} e-mails du jour.",
+      "spentPool": "Vos nouveaux domaines ont envoyé les {cap} e-mails qu’ils se partagent aujourd’hui.",
+      "next": "Celui-ci part après 00:00 UTC, à {time} heure locale.",
+      "later": "Les e-mails plus anciens passent d’abord : celui-ci part le {date}, vers {time} heure locale.",
+      "room": "{domain} a de nouveau de la place aujourd’hui, celui-ci part donc dans quelques minutes.",
+      "warmup": "Le préchauffage du domaine envoie un peu plus chaque jour. Celui-ci part dès que le préchauffage le permet.",
+      "warmupPaused": "Le préchauffage du domaine est en pause. Celui-ci part après sa reprise.",
+      "plan": "La limite de votre forfait est atteinte. Celui-ci part au renouvellement, le {date}.",
+      "newAccount": "Les nouveaux comptes envoient un nombre limité d’e-mails les premiers jours. Celui-ci part dès que la limite le permet."
+    },
+    "limitBanner": {
+      "title": "{count, plural, one {# e-mail attend à cause de la limite quotidienne de {domain}.} other {# e-mails attendent à cause de la limite quotidienne de {domain}.}}",
+      "body": "C’est un nouveau domaine : il envoie jusqu’à {cap} e-mails par jour pour le moment. {count, plural, one {L’e-mail part tout seul} other {Ils partent tout seuls}} {when, select, soon {dans les prochaines minutes} other {après 00:00 UTC, dans {duration}}}. Rien n’est cassé.",
+      "titleShared": "{count, plural, one {# e-mail attend à cause de la limite quotidienne partagée par vos {domains} nouveaux domaines.} other {# e-mails attendent à cause de la limite quotidienne partagée par vos {domains} nouveaux domaines.}}",
+      "bodyShared": "Ensemble, ils envoient jusqu’à {cap} e-mails par jour pour le moment. {count, plural, one {L’e-mail en attente part tout seul} other {Les e-mails en attente partent tout seuls}} {when, select, soon {dans les prochaines minutes} other {après 00:00 UTC, dans {duration}}}. Rien n’est cassé.",
+      "titleMany": "{count, plural, one {# e-mail attend à cause des limites quotidiennes de {domains} nouveaux domaines.} other {# e-mails attendent à cause des limites quotidiennes de {domains} nouveaux domaines.}}",
+      "bodyMany": "Les nouveaux domaines envoient un nombre limité d’e-mails par jour pour le moment. {count, plural, one {L’e-mail part tout seul} other {Ils partent tout seuls}} {when, select, soon {dans les prochaines minutes} other {après 00:00 UTC, dans {duration}}}. Rien n’est cassé.",
+      "seeLimit": "Voir la limite →",
+      "seeLimits": "Voir les limites →"
+    }
+  },
+  "detail": {
+    "breadcrumb": "Détails de l’e-mail",
+    "notFound": "E-mail introuvable.",
+    "statusIn": "{status} en {duration}",
+    "from": "De",
+    "subject": "Objet",
+    "to": "À",
+    "cc": "Cc",
+    "bcc": "Cci",
+    "id": "ID",
+    "replyTo": "Répondre à",
+    "tags": "Tags",
+    "apiKey": "Clé API",
+    "approval": "A attendu une approbation",
+    "approvedBy": "Approuvé par {name}",
+    "events": "Événements de l’e-mail",
+    "noEvents": "0 événement.",
+    "eventsStalled": "Aucun autre événement ne s’affichera : SES ne peut envoyer les événements de distribution qu’à une URL https publique, et cette installation n’en a pas. Relancez la configuration pour créer la file d’événements SQS que le worker consulte ; les nouveaux e-mails auront alors leurs événements en quelques secondes. Les e-mails envoyés avant ne changent pas.",
+    "event": {
+      "rendering_failure": "Échec du rendu",
+      "prefetched": "Préchargé",
+      "unsubscribed": "Désabonné"
+    },
+    "prefetchedHint": "L’image de suivi ou un lien a été chargé par une messagerie ou un scanner de sécurité avant que quelqu’un ouvre le message. Cela ne compte ni comme une ouverture ni comme un clic.",
+    "openFromClick": "déduit d’un clic",
+    "prefetchReason": {
+      "apple_mpp": "confidentialité d’Apple Mail",
+      "gmail_prefetch": "préchargement Gmail",
+      "scanner": "scanner de sécurité",
+      "spoofed_ua": "navigateur falsifié",
+      "before_delivery": "avant la distribution",
+      "timing": "quelques secondes après la distribution",
+      "burst": "deux liens en un quart de seconde"
+    },
+    "suppressedLine": "envois futurs bloqués",
+    "delayType": {
+      "InternalFailure": "erreur interne de SES",
+      "General": "échec SMTP",
+      "MailboxFull": "boîte pleine",
+      "SpamDetected": "spam détecté",
+      "RecipientServerError": "erreur du serveur du destinataire",
+      "IPFailure": "IP d’envoi bloquée ou limitée",
+      "TransientCommunicationFailure": "échec de connexion",
+      "BYOIPHostNameLookupUnavailable": "échec de la recherche du nom d’hôte (BYOIP)",
+      "Undetermined": "cause indéterminée",
+      "SendingDeferral": "différé par SES"
+    },
+    "retriesUntil": "nouvelles tentatives jusqu’à {time}",
+    "bounceBanner": {
+      "hard": "Rebond définitif : cette adresse ne peut pas recevoir d’e-mails.",
+      "suppressed": "Elle a été ajoutée à votre <link>liste de blocage</link>."
+    },
+    "preview": "Aperçu",
+    "plainText": "Texte brut",
+    "html": "HTML",
+    "formatted": "Mis en forme",
+    "insights": "Analyse",
+    "bodyPurged": "Corps supprimé à la fin de la durée de conservation.",
+    "bodyNotStored": "Non envoyé : tous les destinataires « À » sont bloqués, aucun contenu n’a donc été enregistré.",
+    "noHtml": "Pas de corps HTML.",
+    "noText": "Pas de corps en texte brut.",
+    "previewLight": "Clair",
+    "previewDark": "Sombre",
+    "hiddenBySupportView": "Le contenu des e-mails est masqué en vue d’assistance",
+    "broadcast": "Campagne",
+    "pending": {
+      "accepted": "Accepté",
+      "fromApi": "Accepté pour envoi",
+      "fromBroadcast": "Créé par la campagne",
+      "scheduled": "Programmé",
+      "queued": "En file d’attente",
+      "queuedBody": "Part dans un instant.",
+      "plan": "Retenu par la limite du forfait",
+      "planBody": "Part au renouvellement de la limite, le {date}.",
+      "raiseLimit": "Augmenter la limite",
+      "waitingCapacity": "En attente de capacité",
+      "pacedBody": "La campagne part par vagues dans la limite de la capacité quotidienne. Vos e-mails transactionnels passent avant.",
+      "expected": "Envoi prévu",
+      "window": "entre {from} et {to}",
+      "until": "vers {to} au plus tard",
+      "estimate": "estimation",
+      "notSentYet": "Pas encore envoyé. Les événements de distribution s’affichent ici dès que le fournisseur répond.",
+      "waiting": "En attente d’envoi",
+      "waitingBody": "Part dès que de la capacité d’envoi se libère.",
+      "warmup": "En attente du préchauffage du domaine",
+      "warmupBody": "Ce domaine envoie un peu plus chaque jour, en commençant par les contacts les plus actifs. Cet e-mail part dès que le volume du jour le permet.",
+      "warmupPaused": "En attente de la reprise du préchauffage",
+      "warmupPausedBody": "Le préchauffage du domaine est en pause. Cet e-mail part après sa reprise.",
+      "newDomainLimit": "En attente à cause de la limite quotidienne",
+      "newDomainLimitBody": "{domain} est un nouveau domaine. {ahead, plural, =0 {Aucun e-mail ne passe avant celui-ci.} one {# e-mail passe avant celui-ci.} other {# e-mails passent avant celui-ci.}}",
+      "newDomainLimitUsed": "{used} sur {cap} envoyés aujourd’hui",
+      "newDomainLimitPoolUsed": "{used} sur {cap} envoyés aujourd’hui par vos nouveaux domaines",
+      "expectedSoon": "dans quelques minutes",
+      "expectedNext": "après 00:00 UTC",
+      "expectedBody": "Vers {time} heure locale. Les e-mails en attente partent du plus ancien au plus récent.",
+      "expectedSoonBody": "Les e-mails en attente partent du plus ancien au plus récent.",
+      "newAccount": "En attente à cause de la limite de nouveau compte",
+      "newAccountBody": "Les nouveaux comptes envoient un nombre limité d’e-mails les premiers jours. Cet e-mail part dès que la limite le permet.",
+      "newAccountBodyDate": "Les nouveaux comptes envoient un nombre limité d’e-mails les premiers jours. La limite se réinitialise le {date} ; cet e-mail part dès qu’elle le permet."
+    },
+    "headers": "En-têtes",
+    "noHeaders": "Aucun en-tête.",
+    "sendingDomain": "Domaine d’envoi",
+    "perDayForNow": "{cap} par jour pour le moment",
+    "acceptedAgo": "Accepté {ago}",
+    "goesOutSoon": "part dans quelques minutes",
+    "goesOutAfter": "part après {time}",
+    "goesOutOn": "part le {date}",
+    "limitBanner": {
+      "title": "En attente à cause de la limite quotidienne de {domain}.",
+      "spentDomain": "Il a envoyé ses {cap} e-mails du jour.",
+      "spentPool": "Vos nouveaux domaines ont envoyé les {cap} e-mails qu’ils se partagent aujourd’hui.",
+      "soon": "Celui-ci part dans les prochaines minutes.",
+      "next": "Celui-ci part après 00:00 UTC, vers {time} heure locale.",
+      "later": "Celui-ci part le {date}, vers {time} heure locale.",
+      "nothingToDo": "Vous n’avez rien à faire.",
+      "seeLimit": "Voir la limite →"
+    }
+  },
+  "insights": {
+    "outOfTen": "/ 10",
+    "reportFrom": "Rapport du {date}",
+    "empty": "Aucune analyse pour cet e-mail.",
+    "emptyHint": "Il a été envoyé avant l’arrivée des analyses, ou il n’a pas encore été envoyé. Les anciens e-mails ne sont pas analysés après coup.",
+    "groups": {
+      "attention": "À corriger",
+      "improvements": "Améliorations",
+      "great": "Très bien",
+      "notChecked": "Non vérifié"
+    },
+    "notCheckedWhy": "État du DNS indisponible au moment de l’envoi.",
+    "notApplicableToggle": "{count, plural, one {# contrôle non applicable} other {# contrôles non applicables}}",
+    "byDesign": "par conception",
+    "byDesignNote": "Mailsheep l’impose par construction : ce contrôle ne peut pas échouer ici.",
+    "adviceLabel": "À faire",
+    "detailLabel": "Détail",
+    "kb": "{kb} Ko",
+    "check": {
+      "dmarc_record": {
+        "title": "Enregistrement DMARC",
+        "description": "Votre domaine d’envoi publie une politique DMARC. Google, Yahoo et Microsoft en exigent une pour les envois en masse, et p=none suffit déjà.",
+        "advice": "Ajoutez un enregistrement TXT _dmarc à votre domaine. Commencez par p=none, suivez les rapports, puis durcissez."
+      },
+      "auth_alignment": {
+        "title": "Alignement SPF et DKIM",
+        "description": "SPF et DKIM sont valides et alignés avec votre domaine d’expédition, l’exigence de base de toutes les grandes messageries.",
+        "advice": "Rien à faire : Mailsheep vérifie SPF et DKIM sur votre domaine avant chaque envoi."
+      },
+      "list_unsubscribe": {
+        "title": "En-têtes de désabonnement en un clic",
+        "description": "Le message contient les en-têtes List-Unsubscribe et List-Unsubscribe-Post. Gmail et Yahoo exigent le désabonnement en un clic pour les envois en masse.",
+        "advice": "Envoyez vos e-mails marketing avec des campagnes, ou avec un thème à un seul contact par e-mail : Mailsheep ajoute alors les deux en-têtes."
+      },
+      "link_domains_match": {
+        "title": "Des liens vers votre domaine",
+        "description": "Au moins un lien pointe vers votre domaine d’envoi. Un message dont tous les liens mènent à des domaines tiers ressemble à un hameçonnage classique.",
+        "advice": "Ajoutez au moins un lien vers votre propre domaine, ou envoyez depuis le domaine vers lequel pointent vos liens."
+      },
+      "no_shorteners": {
+        "title": "Pas de raccourcisseurs de liens",
+        "description": "Les liens raccourcis (bit.ly, tinyurl et autres) cachent la destination et sont très souvent détournés. Avec le suivi des clics, un lien raccourci devient une double redirection, un schéma d’hameçonnage connu de Gmail. youtu.be est le domaine de partage de YouTube et ne compte que lorsque le suivi des clics le réécrirait.",
+        "advice": "Utilisez des URL complètes : youtube.com/watch plutôt que youtu.be. Le suivi des clics indique déjà ce qui a été cliqué."
+      },
+      "body_size": {
+        "title": "Taille du HTML",
+        "description": "Gmail tronque les messages dont le HTML dépasse 102 Ko : tout ce qui suit, y compris le pied de page de désabonnement, est caché derrière « Afficher l’intégralité du message ».",
+        "advice": "Gardez le HTML sous 102 Ko : moins de styles en ligne, un contenu plus court, rien d’intégré."
+      },
+      "plain_text": {
+        "title": "Version texte brut",
+        "description": "Le message contient une partie text/plain en plus du HTML. Les e-mails en HTML seul sont moins bien notés par les filtres anti-spam et illisibles dans les messageries en mode texte.",
+        "advice": "Fournissez un corps en texte avec chaque envoi HTML."
+      },
+      "visible_unsubscribe": {
+        "title": "Lien de désabonnement visible",
+        "description": "Le corps contient un lien de désabonnement placé avant le point de coupure de Gmail. Les destinataires qui ne le trouvent pas cliquent sur « Signaler comme spam ».",
+        "advice": "Placez un lien de désabonnement en pied de page, dans les premiers 102 Ko du HTML."
+      },
+      "phishing_links": {
+        "title": "Pas de liens suspects",
+        "description": "Aucun texte de lien n’annonce un autre domaine que sa destination, aucun lien vers une adresse IP brute, aucun lien http qui se prétend https : ce sont les schémas que repèrent les filtres anti-hameçonnage.",
+        "advice": "Faites correspondre le texte des liens à leur destination et ne pointez jamais vers une adresse IP seule."
+      },
+      "no_reply_from": {
+        "title": "Adresse d’expédition qui accepte les réponses",
+        "description": "L’adresse d’expédition n’est pas une boîte no-reply. Les réponses sont un signal d’engagement que les messageries comptent en votre faveur.",
+        "advice": "Envoyez depuis une adresse surveillée ; si vous devez utiliser no-reply, définissez un Reply-To."
+      },
+      "svg_images": {
+        "title": "Pas d’images SVG",
+        "description": "Le SVG ne s’affiche pas dans la plupart des messageries : Gmail et Outlook laissent un vide à la place de l’image.",
+        "advice": "Exportez vos images en PNG ou en JPEG."
+      },
+      "attachments_marketing": {
+        "title": "Pas de pièces jointes",
+        "description": "Les e-mails marketing avec pièces jointes font monter les scores de spam et de logiciel malveillant ; les envois en masse n’en contiennent presque jamais.",
+        "advice": "Hébergez le fichier et ajoutez plutôt un lien."
+      },
+      "image_text_ratio": {
+        "title": "Du texte avec les images",
+        "description": "Le message contient du vrai texte visible à côté de ses images. Un e-mail plein d’images avec très peu de texte est une signature classique du spam, et il est illisible quand les images sont bloquées.",
+        "advice": "Écrivez le message en texte ; utilisez les images pour l’appuyer, pas pour le remplacer."
+      },
+      "tracking_unbranded": {
+        "title": "Domaine de suivi à votre nom",
+        "description": "Le suivi des ouvertures et des clics réécrit les liens pour qu’ils passent par un hôte de suivi. Avec un sous-domaine à vous, les liens restent sur votre domaine ; avec un hôte partagé, vos e-mails empruntent la réputation de quelqu’un d’autre.",
+        "advice": "Vérifiez un sous-domaine de suivi pour votre domaine afin que les liens suivis restent les vôtres."
+      },
+      "root_domain_send": {
+        "title": "Marketing sur un sous-domaine",
+        "description": "Les e-mails marketing envoyés depuis votre domaine racine lient sa réputation à tous vos e-mails, transactionnels compris.",
+        "advice": "Envoyez vos e-mails marketing depuis un sous-domaine dédié, comme news.votredomaine.com."
+      },
+      "insecure_links": {
+        "title": "Liens HTTPS",
+        "description": "Tous les liens utilisent https. Les liens http simples sont signalés par les scanners de sécurité et peuvent être altérés en chemin.",
+        "advice": "Servez les pages liées en https et mettez les URL à jour."
+      },
+      "subject_lint": {
+        "title": "Objet",
+        "description": "L’objet évite les majuscules partout et les suites de !!! ou ???, qui déclenchent les filtres de contenu.",
+        "advice": "Écrivez l’objet en minuscules normales et retirez la ponctuation répétée."
+      },
+      "image_alt_text": {
+        "title": "Texte alternatif des images",
+        "description": "Chaque image a un texte alternatif : c’est ce que voient les destinataires tant que les images chargent ou restent bloquées, et ce que lisent les lecteurs d’écran.",
+        "advice": "Donnez un attribut alt à chaque image utile."
+      },
+      "images_offsite": {
+        "title": "Images sur votre domaine",
+        "description": "Les images sont chargées depuis votre domaine d’envoi. Avec un hébergeur tiers, l’affichage du message dépend de serveurs que vous ne contrôlez pas.",
+        "advice": "Hébergez les images sur votre propre domaine."
+      },
+      "reply_to_present": {
+        "title": "Reply-To avec un expéditeur no-reply",
+        "description": "L’envoi se fait depuis une adresse no-reply avec un en-tête Reply-To, les réponses arrivent donc quand même dans une vraie boîte.",
+        "advice": "Gardez un Reply-To sur chaque envoi depuis une adresse no-reply."
+      }
+    },
+    "handoffLabel": "Confiez-le à votre agent",
+    "handoffHint": "Une instruction toute prête avec le contrôle, la raison et la correction.",
+    "copyForAgent": "Copier les instructions",
+    "agentPrompt": "Dans notre intégration Mailsheep, l’e-mail « {subject} » (id {id}) échoue au contrôle de délivrabilité « {title} ».\n\n{description}\n\nÀ faire : {advice}{detail}\n\nTrouve le code ou le modèle qui envoie cet e-mail et applique la correction. Garde le changement minimal et explique ce que tu as modifié."
+  },
+  "bouncedDrawer": {
+    "title": "Détails du rebond",
+    "type": "Type",
+    "subtype": "Sous-type",
+    "code": "Code",
+    "smtpResponse": "Réponse SMTP",
+    "whatToDo": "À faire",
+    "copyReady": "Prêt à copier",
+    "apple": {
+      "title": "Ajouter au portail développeur Apple",
+      "intro": "Dans le <link>portail développeur Apple</link>, ouvrez :",
+      "steps": {
+        "one": "Certificates, Identifiers & Profiles",
+        "two": "Services",
+        "three": "Sign in with Apple for Email Communication",
+        "four": "Email Sources"
+      },
+      "domains": "Domaines et sous-domaines",
+      "addresses": "Adresses e-mail",
+      "hint": "Enregistrez chaque domaine et sous-domaine d’envoi, ainsi que chaque adresse d’expédition, exactement comme vous les utilisez. Les adresses relais n’acceptent que les e-mails d’expéditeurs enregistrés.",
+      "article": "Comment éviter les rebonds vers les destinataires @privaterelay.appleid.com"
+    },
+    "acceptedThenBounced": "Le serveur du destinataire a d’abord accepté ce message (voir l’événement « distribué »), puis l’a renvoyé depuis son propre système : un transfert, une boîte pleine ou une réponse automatique prise pour un rebond. Il n’y aura pas d’autre tentative."
+  },
+  "occurrencesDrawer": {
+    "title": "{label} : {count, plural, one {# événement} other {# événements}}",
+    "subtitle": "Du plus récent au plus ancien · décalage depuis l’envoi"
+  },
+  "suppressedDrawer": {
+    "title": "Détails du blocage",
+    "origin": "Origine",
+    "added": "Ajout",
+    "recipient": "Destinataire",
+    "blocked": "Un rebond, une plainte ou un ajout manuel retire l’adresse de tous les envois ; un désabonnement, uniquement des envois par thème et des campagnes. S’il ne reste aucun destinataire <code>to</code>, l’API refuse l’envoi avec <code>422 all_recipients_suppressed</code>.",
+    "suggestedActions": "Actions suggérées",
+    "step1": "Confirmez que la boîte existe maintenant : un retrait trop rapide produit généralement un nouveau rebond.",
+    "step2": "Retirez ensuite le blocage ; l’adresse quitte aussi la liste de SES peu après. Attendez donc quelques minutes avant de renvoyer.",
+    "remove": "Retirer l’adresse e-mail"
+  },
+  "suppressions": {
+    "title": "Adresses bloquées",
+    "searchPlaceholder": "Rechercher…",
+    "allOrigins": "Toutes les origines",
+    "statsBlocked": "{count} adresses bloquées",
+    "reasonCount": {
+      "hard_bounce": "{count} rebonds",
+      "complaint": "{count} plaintes",
+      "manual": "{count} manuels",
+      "one_click_unsubscribe": "{count} désabonnements"
+    },
+    "email": "E-mail",
+    "origin": "Origine",
+    "added": "Ajout",
+    "add": "Ajouter une adresse e-mail",
+    "addTitle": "Ajouter une adresse e-mail",
+    "addBody": "Les e-mails vers cette adresse ne seront pas envoyés.",
+    "emailLabel": "Adresse e-mail",
+    "emailPlaceholder": "ada@example.com",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
+    "addConfirm": "Ajouter",
+    "remove": "Retirer l’adresse e-mail",
+    "removeTitle": "Retirer l’adresse e-mail",
+    "removeBody": "{email} pourra de nouveau recevoir des e-mails après ce retrait.",
+    "removeConfirm": "Retirer",
+    "empty": "Aucune adresse bloquée pour l’instant.",
+    "emptyHint": "Les rebonds définitifs et les plaintes sont ajoutés automatiquement.",
+    "loadMore": "Charger plus",
+    "noMatch": "Aucune adresse bloquée ne correspond à vos filtres.",
+    "clearFilters": "Effacer les filtres",
+    "loadError": "Impossible de charger les adresses bloquées.",
+    "retry": "Réessayer",
+    "pageOf": "Page 1 – {pages} sur {total} adresses bloquées",
+    "pageSize": "{count} éléments",
+    "reason": {
+      "hard_bounce": "Rebond",
+      "complaint": "Plainte",
+      "manual": "Manuel",
+      "one_click_unsubscribe": "Désabonnement"
+    },
+    "fullMailbox": "Boîte pleine ou inactive",
+    "detail": {
+      "breadcrumb": "Détails du blocage",
+      "notFound": "Adresse bloquée introuvable.",
+      "origin": "Origine",
+      "recipient": "Destinataire",
+      "added": "Ajout",
+      "details": "Détails",
+      "removeNote": "Une adresse en rebond définitif en produira probablement un autre. Ne la retirez qu’une fois la boîte réparée.",
+      "removeNoteFull": "Cette boîte a répondu qu’elle était pleine ou inactive. Retirez-la quand vous savez qu’elle accepte de nouveau les e-mails."
+    },
+    "removeDialog": {
+      "title": "Retirer l’adresse e-mail",
+      "body": "{email} pourra de nouveau recevoir des e-mails. Une adresse en rebond définitif en produit généralement un autre."
+    }
+  },
+  "apiSheet": {
+    "title": "API E-mails",
+    "send": "Envoyer un e-mail",
+    "batch": "Envoyer un lot d’e-mails",
+    "retrieve": "Récupérer un e-mail",
+    "keyHint": "Remplacez ms_xxxxxxxxx par une clé API de la page Clés API. Tous les SDK prennent aussi en compte les variables d’environnement MILLIONSEND_API_KEY et MILLIONSEND_BASE_URL."
+  },
+  "unsubscribedDrawer": {
+    "title": "Détails du désabonnement",
+    "scope": "Portée",
+    "global": "Tous les e-mails",
+    "topic": "Thème",
+    "via": "Par",
+    "source": {
+      "one_click": "En-tête en un clic (List-Unsubscribe)",
+      "hosted_page": "Page de désabonnement hébergée"
+    },
+    "when": "Date",
+    "recipient": "Destinataire",
+    "note": "Le destinataire s’est désabonné avec le lien de cet e-mail. Les messages liés à son compte arrivent toujours ; les campagnes de cette portée s’arrêtent."
+  }
+}

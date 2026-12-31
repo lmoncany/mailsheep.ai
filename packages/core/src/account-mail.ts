@@ -1,11 +1,12 @@
 import { en, enPhrases } from "./account-mail/en.js";
+import { fr, frPhrases } from "./account-mail/fr.js";
 import { ptBR, ptBRPhrases } from "./account-mail/pt-BR.js";
 import { fillMailTemplate } from "./customer-text.js";
 import { accountMailCard, fillTemplate } from "./html.js";
 import { type Plan, planLabel, teamRung } from "./plans.js";
 
-/** The languages account mail is written in; the dashboard's own two. */
-export const MAIL_LOCALES = ["en", "pt-BR"] as const;
+/** The languages account mail is written in; the dashboard's own. */
+export const MAIL_LOCALES = ["en", "pt-BR", "fr"] as const;
 export type MailLocale = (typeof MAIL_LOCALES)[number];
 
 export function isMailLocale(value: unknown): value is MailLocale {
@@ -87,6 +88,7 @@ export interface MailContent {
 const CATALOGS: Record<MailLocale, Record<AccountMailKind, AccountMailEntry>> = {
   en,
   "pt-BR": ptBR,
+  fr,
 };
 
 export type MailPhraseKey = "capUpToDay" | "capUpToMonth" | "capNone";
@@ -94,6 +96,7 @@ export type MailPhraseKey = "capUpToDay" | "capUpToMonth" | "capNone";
 const PHRASES: Record<MailLocale, Record<MailPhraseKey, string>> = {
   en: enPhrases,
   "pt-BR": ptBRPhrases,
+  fr: frPhrases,
 };
 
 /** The free plan's daily cap as the mails print it. */
@@ -246,7 +249,7 @@ export function mailCountList(
         locale,
         kind,
         // Not Intl.PluralRules: it answers "many" for pt-BR millions. With zeros
-        // left out, 1 is the only singular in both languages.
+        // left out, 1 is the only singular in every language here.
         key: `${name}.${n === 1 ? "one" : "other"}`,
         values: { n: n.toLocaleString(locale) },
       }),

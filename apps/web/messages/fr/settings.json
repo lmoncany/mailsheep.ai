@@ -1,0 +1,606 @@
+{
+  "tabs": {
+    "settings": "Paramètres",
+    "usage": "Utilisation",
+    "billing": "Facturation",
+    "ses": "SES",
+    "smtp": "SMTP",
+    "mcp": "MCP",
+    "unsubscribe": "Page de désabonnement",
+    "connectedApps": "Applications connectées",
+    "notifications": "Notifications",
+    "audit": "Journal d’audit"
+  },
+  "smtp": {
+    "title": "SMTP",
+    "intro": "Envoyez des e-mails en SMTP au lieu de l’API REST.",
+    "subtitle": "Dirigez le client SMTP de votre application vers le relais de cette installation.",
+    "host": "Hôte",
+    "port": "Port",
+    "portNote": "Connectez-vous avec STARTTLS, obligatoire avant l’authentification. Le TLS implicite (port 465) n’est pas proposé.",
+    "user": "Utilisateur",
+    "password": "Mot de passe",
+    "passwordNote": "Utilisez n’importe quelle clé API comme mot de passe.",
+    "passwordLink": "Clés API",
+    "passwordTooltip": "Le relais s’authentifie avec n’importe laquelle de vos clés API : collez-en une à la place de YOUR_API_KEY. Les clés ne sont jamais affichées ici.",
+    "tlsWarnTitle": "Le relais SMTP n’est pas en marche",
+    "tlsWarnBody": "Cette installation n’a pas de certificat TLS pour le relais : le service smtp refuse de démarrer et redémarre en boucle. Définissez <code>SMTP_TLS_CERT_PATH</code> et <code>SMTP_TLS_KEY_PATH</code>, ou activez <code>SMTP_ALLOW_INSECURE_AUTH</code> uniquement sur un réseau privé de confiance.",
+    "insecureNote": "TLS n’est pas configuré et <code>SMTP_ALLOW_INSECURE_AUTH</code> est activé : les clients s’authentifient sans chiffrement. Définissez <code>SMTP_TLS_CERT_PATH</code> et <code>SMTP_TLS_KEY_PATH</code> pour exiger STARTTLS.",
+    "docs": "Documentation SMTP"
+  },
+  "unsubscribe": {
+    "title": "Page de désabonnement",
+    "subtitle": "Personnalisez la page hébergée que voient les destinataires qui se désabonnent.",
+    "brandName": "Nom de la marque",
+    "brandNamePlaceholder": "Votre organisation",
+    "message": "Message personnalisé",
+    "messagePlaceholder": "Affiché au-dessus de la confirmation de désabonnement.",
+    "successMessage": "Message de réussite",
+    "successMessagePlaceholder": "Affiché après un désabonnement ou l’enregistrement des préférences.",
+    "showLogo": "Afficher votre logo",
+    "showLogoNote": "Le logo de votre équipe remplace celui de Mailsheep en haut de la page.",
+    "showLogoMissing": "Importez un logo d’équipe dans l’onglet Paramètres pour activer cette option.",
+    "logoRadius": "Arrondi des coins du logo",
+    "logoRadiusOptions": {
+      "square": "Carré",
+      "gentle": "Léger",
+      "rounded": "Arrondi",
+      "circle": "Cercle"
+    },
+    "colors": "Couleurs",
+    "colorBackground": "Arrière-plan",
+    "colorText": "Texte",
+    "colorAccent": "Accent",
+    "colorDefault": "Par défaut",
+    "colorInvalid": "Saisissez une couleur hexadécimale à 6 chiffres, comme #46a3f9.",
+    "preview": "Aperçu",
+    "previewPreferences": "Préférences",
+    "previewSuccess": "Réussite",
+    "previewLanguage": "Langue de l’aperçu",
+    "poweredBy": "Propulsé par Mailsheep",
+    "poweredByNote": "Une petite ligne en bas de la page, avec un lien vers Mailsheep.",
+    "poweredByLocked": "Toujours affiché avec le forfait Free ; les forfaits payants peuvent le désactiver.",
+    "redirectUrl": "URL de redirection",
+    "redirectUrlNote": "Où envoyer les destinataires après leur désabonnement. Laissez vide pour les garder sur la page de confirmation.",
+    "redirectUrlInvalid": "Saisissez une URL http(s).",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "error": "Enregistrement impossible."
+  },
+  "ses": {
+    "title": "Connectez votre AWS SES",
+    "subtitle": "Votre instance envoie avec votre propre compte SES.",
+    "setup": {
+      "stepTitle": "Créer les ressources AWS",
+      "connected": "Ressources AWS connectées.",
+      "viewInstructions": "Voir les instructions",
+      "recommended": "Recommandé",
+      "cliTitle": "Lancer l’outil de configuration",
+      "cliNote": "Lancez-le là où se trouvent Node 18+ et VOS identifiants administrateur AWS, sur votre ordinateur ou le serveur. Il crée tout et affiche les lignes <code>.env</code> à coller si Mailsheep tourne ailleurs.",
+      "cfnButton": "Créer la pile dans CloudFormation",
+      "scriptTitle": "Autre solution : collez ce script",
+      "scriptNote": "Collez-le dans un terminal où l’AWS CLI a des identifiants administrateur. Il crée l’utilisateur IAM, la politique, le sujet SNS, la file d’événements SQS et le jeu de configuration, puis affiche vos lignes <code>.env</code>.",
+      "eventsSkipped": "<code>APP_BASE_URL</code> n’est pas une URL https publique : le script passe l’envoi en https, et les événements arrivent quand même par la file SQS. Définissez-la et rechargez pour ajouter l’envoi.",
+      "cfnNote": "En un clic : ouvre la page de vérification CloudFormation avec le modèle hébergé, la même pile que <code>infra/millionsend-ses.cfn.yaml</code>. Ou depuis un terminal :",
+      "manualTitle": "Manuel : étapes dans la console",
+      "step1": "Créez une politique : console IAM → Policies → Create policy → JSON, et collez ce document.",
+      "step1Link": "Ouvrir l’éditeur de politiques",
+      "step2": "Créez un utilisateur nommé <code>millionsend</code> et attachez-lui la politique.",
+      "step2Link": "Ouvrir la création d’utilisateur",
+      "step3": "Créez une clé d’accès pour l’utilisateur et collez-la dans <code>.env</code>.",
+      "step4": "Événements (facultatif) : sujet SNS + jeu de configuration. Le script ci-dessus automatise cette partie ; voir <code>SELF_HOSTING.md</code>."
+    },
+    "credentials": {
+      "title": "Identifiants",
+      "set": "défini",
+      "notSet": "non défini",
+      "keysConfigured": "configurés",
+      "keysChain": "non définis : la chaîne de fournisseurs par défaut sera essayée",
+      "snsNote": "non défini : la réception des événements est désactivée",
+      "configSetNote": "non défini : SES ne publie aucun événement",
+      "authEmailNote": "non défini : la récupération du mot de passe est masquée"
+    },
+    "test": {
+      "title": "Tester la connexion",
+      "button": "Tester la connexion",
+      "note": "exécute <code>GetAccount</code> depuis l’instance, en lecture seule : rien n’est envoyé",
+      "sendingEnabled": "Envoi activé",
+      "sendingDisabled": "Envoi désactivé",
+      "production": "Accès en production",
+      "sandbox": "Sandbox",
+      "quotaMax": "Maximum par 24 h",
+      "quotaSent": "Envoyés ces dernières 24 h",
+      "quotaRate": "Débit d’envoi maximal",
+      "ratePerSecond": "msg/s",
+      "sandboxTitle": "Votre compte SES est en mode sandbox.",
+      "sandboxBody": "Les destinataires doivent être vérifiés tant qu’AWS n’a pas accordé l’accès en production.",
+      "sandboxLink": "Demander l’accès en production",
+      "requestTemplate": "Use case: transactional email (account notifications, receipts, password resets) sent through Mailsheep, a self-hosted sending platform we operate on our own infrastructure.\n\nRecipients: our own users. List subscriptions follow double-opt-in guidance before any sending.\n\nBounce and complaint handling: SES delivery events are ingested via SNS; hard bounces and complaints are suppressed automatically and are never mailed again.\n\nExpected volume: [VOLUME] emails/day, ramping up gradually.",
+      "requestTemplateNote": "Remplacez <code>[VOLUME]</code>, puis collez ce texte (en anglais, pour AWS) dans le formulaire de demande d’accès en production.",
+      "rateHint": "SES_MAX_SEND_RATE={envRate} dans .env · maximum du compte dans cette région : {accountRate}/s. Le worker envoie au plus bas des deux.",
+      "errors": {
+        "credentials": "AWS a rejeté les identifiants. Vérifiez <code>AWS_ACCESS_KEY_ID</code> et <code>AWS_SECRET_ACCESS_KEY</code> dans <code>.env</code>.",
+        "unreachable": "SES n’a pas répondu. Vérifiez <code>AWS_REGION</code> / <code>AWS_REGIONS</code> et le chemin réseau."
+      },
+      "disabledHint": "Définissez d’abord vos identifiants AWS.",
+      "committedPerDay": "Engagé par jour"
+    },
+    "next": {
+      "title": "Étapes suivantes",
+      "addDomain": "Ajouter un domaine d’envoi",
+      "selfHosting": "La réception des événements et la liste complète des étapes se trouvent dans <code>SELF_HOSTING.md</code>."
+    },
+    "events": {
+      "title": "Événements",
+      "connected": "Événements connectés.",
+      "unhealthy": "Les événements de distribution n’arrivent pas : {sent, plural, one {# e-mail a été envoyé} other {# e-mails ont été envoyés}} ces 2 dernières heures et SES n’a rien signalé en retour. Vérifiez l’abonnement SNS (absent ou en attente de confirmation) ou le réglage de la file SQS.",
+      "bannerAction": "Ouvrir les paramètres SES",
+      "lastEvent": "Dernier événement reçu",
+      "never": "jamais"
+    }
+  },
+  "team": {
+    "title": "Équipe",
+    "name": "Nom de l’équipe",
+    "id": "ID",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "plan": "Forfait",
+    "error": "Enregistrement impossible.",
+    "logo": {
+      "label": "Logo",
+      "upload": "Importer un logo",
+      "replace": "Remplacer le logo",
+      "remove": "Retirer",
+      "hint": "PNG, JPEG ou WebP, jusqu’à 2 Mo. Affiché partout où votre équipe apparaît.",
+      "error": "Impossible de mettre à jour le logo.",
+      "removeTitle": "Retirer le logo",
+      "removeBody": "L’équipe retrouve son initiale. Vous pourrez importer un logo à tout moment."
+    }
+  },
+  "plans": {
+    "free": "Free",
+    "starter": "Starter",
+    "pro": "Pro",
+    "scale": "Scale",
+    "system": "Système"
+  },
+  "members": {
+    "title": "Membres",
+    "name": "Nom",
+    "email": "E-mail",
+    "role": "Rôle",
+    "pageOf": "Page 1 – {pages} sur {total} membres",
+    "roles": {
+      "owner": "Propriétaire",
+      "admin": "Administrateur",
+      "member": "Membre"
+    },
+    "actions": "Actions",
+    "remove": "Retirer",
+    "removeTitle": "Retirer le membre",
+    "removeBody": "{email} perd immédiatement l’accès à cette équipe, y compris les applications connectées autorisées pour elle.",
+    "leave": "Quitter l’équipe",
+    "leaveTitle": "Quitter l’équipe",
+    "leaveBody": "Vous perdez immédiatement l’accès à cette équipe. Un propriétaire pourra vous réinviter.",
+    "error": "Impossible de modifier les membres : {reason}"
+  },
+  "invitations": {
+    "invite": {
+      "trigger": "Inviter un membre",
+      "title": "Inviter un membre",
+      "email": "E-mail",
+      "emailPlaceholder": "nom@entreprise.com",
+      "role": "Rôle",
+      "submit": "Créer l’invitation",
+      "error": "Impossible de créer l’invitation."
+    },
+    "refused": {
+      "daily": "Cette équipe a atteint sa limite de {limit} invitations par jour. Réessayez demain.",
+      "dailyMember": "Vous avez atteint votre limite de {limit} invitations par jour. Réessayez demain.",
+      "hourly": "Trop d’invitations cette heure-ci. Réessayez plus tard.",
+      "duplicate": "Cette adresse a déjà une invitation en attente. Renvoyez-la ou révoquez-la depuis la liste.",
+      "cooldown": "Cette invitation vient d’être envoyée. Attendez quelques minutes avant de la renvoyer.",
+      "maxSends": "Cette invitation a déjà été envoyée {max} fois. Révoquez-la et invitez à nouveau.",
+      "noSender": "Aucun expéditeur e-mail n’est configuré ; partagez plutôt le lien d’invitation.",
+      "sendFailed": "L’e-mail d’invitation n’a pas pu être envoyé. Réessayez dans un instant.",
+      "disposable": "Invitez une adresse e-mail permanente. Les boîtes temporaires ne peuvent pas rejoindre une équipe."
+    },
+    "created": {
+      "title": "Lien d’invitation",
+      "sentTitle": "Invitation envoyée",
+      "emailedBody": "Nous avons écrit à {email}. Vous pouvez aussi partager ce lien : il fonctionne une fois et expire dans 3 jours.",
+      "bodyTtl": "Partagez ce lien avec {email}. Il fonctionne une fois et expire dans 3 jours.",
+      "noSender": "Cette instance n’a pas d’expéditeur e-mail configuré : ce lien est le seul moyen d’entrer.",
+      "done": "Terminé",
+      "sendFailed": "L’e-mail d’invitation n’a pas pu être envoyé. Partagez plutôt le lien."
+    },
+    "pending": {
+      "title": "Invitations en attente",
+      "email": "E-mail",
+      "expires": "Expiration",
+      "expired": "Expirée",
+      "resend": "Renvoyer",
+      "revoke": "Révoquer",
+      "actions": "Actions",
+      "resendError": "Renvoi impossible : {reason}",
+      "pageOf": "Page 1 – {pages} sur {total} invitations",
+      "revokeTitle": "Révoquer l’invitation",
+      "revokeBody": "Le lien envoyé à {email} cesse de fonctionner. Vous pourrez réinviter cette personne à tout moment."
+    },
+    "accept": {
+      "title": "Rejoindre l’équipe",
+      "loading": "Vérification de votre session…",
+      "signInPrompt": "Connectez-vous ou créez un compte pour accepter cette invitation.",
+      "signIn": "Se connecter",
+      "signUp": "Créer un compte",
+      "body": "Accepter cette invitation en tant que {email} ?",
+      "submit": "Accepter l’invitation",
+      "invalid": "Cette invitation n’est plus valide.",
+      "emailMismatch": "Cette invitation a été envoyée à une autre adresse e-mail. Connectez-vous avec le compte invité pour l’accepter.",
+      "invitedBy": "{inviter} vous invite à rejoindre {team} en tant que {role}.",
+      "invitedByUnknown": "Vous êtes invité à rejoindre {team} en tant que {role}.",
+      "forEmail": "Cette invitation est destinée à {email}.",
+      "expired": "Cette invitation a expiré. Demandez à un propriétaire de l’équipe de vous en envoyer une nouvelle.",
+      "accepted": "Cette invitation a déjà été utilisée."
+    }
+  },
+  "instance": {
+    "title": "Instance",
+    "subtitle": "S’applique à toute cette installation, à toutes les équipes.",
+    "rateLabel": "Débit d’envoi SES (messages/seconde)",
+    "retentionLabel": "Conservation du corps des e-mails envoyés (jours)",
+    "retentionNote": "Les e-mails envoyés depuis une boîte de réception suivent plutôt la durée des e-mails reçus (RECEIVED_RETENTION_DAYS) : une conversation garde ainsi ses réponses aussi longtemps que ses messages entrants.",
+    "reserveLabel": "Réserve transactionnelle (% du quota d’envoi)",
+    "reserveNote": "La réserve transactionnelle se règle dans <link>Console → Régions</link>.",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "error": "Enregistrement impossible.",
+    "updates": "Nouveautés de MillionSend : <link>abonnez-vous sur app.millionsend.com/updates</link>. Cette instance ne contacte jamais millionsend.com d’elle-même."
+  },
+  "language": {
+    "title": "Langue",
+    "label": "Langue de l’interface",
+    "en": "English",
+    "pt-BR": "Português (Brasil)",
+    "fr": "Français"
+  },
+  "usage": {
+    "sentToday": "E-mails envoyés aujourd’hui",
+    "resetsMidnightUtc": "Réinitialisation à minuit UTC",
+    "pooledToday": "Les équipes Free créées par la même personne partagent cette limite et un même historique de rebonds et de plaintes. Réinitialisation à minuit UTC.",
+    "unlimited": "Illimité",
+    "history": "Historique quotidien",
+    "empty": "0 jour enregistré.",
+    "day": "Jour (UTC)",
+    "sent": "Envoyés",
+    "delivered": "Distribués",
+    "bounced": "Rebonds",
+    "complained": "Plaintes",
+    "sentThisPeriod": "E-mails envoyés sur cette période",
+    "renewsOn": "Renouvellement le {date}",
+    "receivedToday": "E-mails reçus aujourd’hui",
+    "receivedThisPeriod": "E-mails reçus sur cette période",
+    "sentAndReceivedToday": "E-mails envoyés et reçus aujourd’hui",
+    "receivedShared": "Compte dans la même limite quotidienne que l’envoi. Réinitialisation à minuit UTC.",
+    "receivedDay": "Gratuit jusqu’à {allowance} par jour ; au-delà, les expéditeurs réessaient plus tard. Réinitialisation à minuit UTC.",
+    "receivedMonth": "Gratuit jusqu’à {allowance} sur cette période ; au-delà, {per} e-mails reçus comptent pour 1.",
+    "received": "Reçus"
+  },
+  "billing": {
+    "plan": "Forfait",
+    "status": {
+      "none": "Aucun abonnement",
+      "active": "Actif",
+      "trialing": "Essai",
+      "past_due": "En retard",
+      "unpaid": "Impayé",
+      "canceled": "Annulé",
+      "incomplete": "Incomplet"
+    },
+    "cap": "Quota d’envoi",
+    "capPerDay": "{n} e-mails / jour",
+    "capPerMonth": "{n} e-mails / mois",
+    "renewsOn": "Renouvellement le",
+    "manage": "Gérer la facturation",
+    "manageHint": "Le forfait se change ici. Les factures, le moyen de paiement, le numéro fiscal et la résiliation se trouvent dans le portail de facturation.",
+    "readOnly": "Seuls les propriétaires et les administrateurs peuvent modifier la facturation.",
+    "systemNotice": "C’est l’équipe propre à l’instance : elle envoie les e-mails de compte et les nouveautés, n’est jamais facturée et n’a pas de limite d’envoi. Son forfait est défini par l’opérateur.",
+    "pastDue": "Le paiement a échoué. Mettez votre carte à jour pour garder votre forfait.",
+    "pastDueMonthly": "Le paiement a échoué. Mettez votre carte à jour pour garder votre forfait. Tant que le paiement n’est pas passé, le dépassement est en pause et les envois s’arrêtent au volume inclus.",
+    "overagePaused": "En pause jusqu’au règlement du paiement en échec.",
+    "updateCard": "Mettre à jour le moyen de paiement",
+    "usageTitle": "Utilisation",
+    "overage": "Dépassement",
+    "overageCopy": "{price} pour 1 000 e-mails au-delà du quota.",
+    "overSoFar": "{n, plural, one {# e-mail} other {# e-mails}} au-delà du quota jusqu’ici, soit environ {amount}.",
+    "plansTitle": "Forfaits",
+    "comparePlans": "Comparer les forfaits",
+    "fromPrice": "à partir de {price}",
+    "volume": "E-mails par mois",
+    "sliderHint": "Déplacez le curseur pour comparer les forfaits",
+    "emailsADay": "e-mails par jour",
+    "emailsAMonth": "e-mails par mois",
+    "current": "Actuel",
+    "perMonth": "/ mois",
+    "overagePer1k": "{price} pour 1 000 au-delà du quota",
+    "choose": "Choisir",
+    "switch": "Changer",
+    "freeHint": "Pour revenir au forfait Free, résiliez dans le portail de facturation ; le forfait court jusqu’à la fin de la période.",
+    "pendingChange": "Passe à {plan} le {date}.",
+    "switchedNow": "Vous êtes maintenant en {plan}.",
+    "stayOn": "Vous restez en {plan}.",
+    "keepPlan": "Garder {plan}",
+    "switchAtPeriodEnd": "Changer à la fin de la période",
+    "changeHint": "Passer à un forfait supérieur facture tout de suite la différence au prorata et le dépassement éventuel, et s’applique dès le paiement ; cela annule aussi un passage programmé à un forfait inférieur. Passer à un forfait inférieur s’applique au renouvellement de la période.",
+    "paymentRequired": "Le paiement de {plan} n’est pas passé, votre forfait n’a donc pas changé. Mettez votre carte à jour dans le portail de facturation et réessayez.",
+    "overageCounting": "Stripe compte encore votre dernier dépassement. Réessayez dans une minute, ou une fois un gros envoi terminé.",
+    "upgradesHeld": "Les changements vers un forfait supérieur sont indisponibles pour cette équipe pour le moment. Contactez l’assistance si vous avez besoin d’aide.",
+    "upgradesHeldLive": "Les changements vers un forfait supérieur sont indisponibles pour cette équipe pour le moment. Vous pouvez toujours résilier ou passer à un forfait inférieur. Contactez l’assistance si vous avez besoin d’aide.",
+    "features": {
+      "domains": "{n, plural, one {# domaine d’envoi} other {# domaines d’envoi}}",
+      "domainsUnlimited": "Domaines d’envoi illimités",
+      "contacts": "Contacts, segments et thèmes illimités",
+      "contactsLimit": "Jusqu’à {n, number} contacts",
+      "broadcasts": "Campagnes : newsletters et envois marketing, personnalisés pour chaque contact",
+      "integrations": "Webhooks et clés API",
+      "agents": "Serveur MCP, CLI et neuf SDK"
+    },
+    "checkoutSuccess": "Merci ! Votre forfait change dès que Stripe confirme le paiement, généralement en quelques secondes.",
+    "checkoutCancel": "Paiement annulé. Votre forfait n’a pas changé.",
+    "error": "Un problème est survenu avec Stripe. Réessayez."
+  },
+  "mcp": {
+    "title": "Serveur MCP",
+    "intro": "Laissez des agents IA envoyer des e-mails et gérer votre audience avec le Model Context Protocol.",
+    "subtitle": "Chaque appel d’outil suit les mêmes règles que l’API REST : domaines vérifiés, adresses bloquées, quotas et périmètre de l’équipe.",
+    "serverUrl": "URL du serveur",
+    "serverUrlNote": "Endpoint HTTP avec streaming. Les clients se connectent avec votre compte Mailsheep par OAuth : pas de clé API, aucun secret à coller.",
+    "connectTitle": "Connecter un client",
+    "notes": {
+      "claudeCode": "Lancez ensuite <code>/mcp</code> dans Claude Code et choisissez millionsend pour vous connecter.",
+      "claudeDesktop": "Ajoutez-le à <code>claude_desktop_config.json</code>, ou sans fichier : Settings → Connectors → Add custom connector, puis collez l’URL du serveur.",
+      "cursor": "Enregistrez dans <code>.cursor/mcp.json</code> pour ce projet, ou <code>~/.cursor/mcp.json</code> pour tous les projets.",
+      "vscode": "Enregistrez dans <code>.vscode/mcp.json</code> dans l’espace de travail, puis démarrez le serveur depuis la vue MCP de l’éditeur."
+    },
+    "authNote": "À la première connexion, le navigateur ouvre un écran d’autorisation où vous choisissez l’équipe et les autorisations du client. L’accès apparaît dans <link>Applications connectées</link>, où tout membre peut le révoquer.",
+    "toolsTitle": "Outils",
+    "toolsIntro": "Un client ne voit que les outils couverts par ses autorisations.",
+    "table": {
+      "tool": "Outil",
+      "permission": "Autorisation"
+    },
+    "readOnly": "lecture seule",
+    "docs": "Documentation MCP"
+  },
+  "connectedApps": {
+    "title": "Applications connectées",
+    "intro": "Applications et clients MCP autorisés par OAuth à agir pour cette équipe.",
+    "empty": "Aucune application connectée pour l’instant. Autorisez un client MCP et son accès apparaîtra ici.",
+    "table": {
+      "app": "Application",
+      "user": "Autorisée par",
+      "scopes": "Autorisations",
+      "granted": "Accordée",
+      "expires": "Expiration",
+      "menu": "Actions sur l’accès"
+    },
+    "you": "vous",
+    "allTeams": "Toutes les équipes",
+    "untilDisconnected": "Jusqu’à ce que vous la déconnectiez",
+    "scopesCount": "{count, plural, one {# autorisation} other {# autorisations}}",
+    "revoke": "Révoquer l’accès",
+    "revokeAllTeamsForbidden": "Cet accès couvre aussi des équipes que vous n’administrez pas. Seule la personne qui l’a accordé peut le révoquer.",
+    "revokeConfirm": {
+      "title": "Révoquer l’accès",
+      "body": "{name} perd l’accès à cette équipe au prochain renouvellement de son jeton, dans l’heure.",
+      "confirm": "Révoquer l’accès"
+    }
+  },
+  "danger": {
+    "title": "Zone de danger",
+    "deleteTeam": "Supprimer l’équipe",
+    "deleteTeamBody": "Supprimer définitivement {name} avec tous ses contacts, e-mails, domaines, clés API, modèles, campagnes et membres. Cette action est irréversible.",
+    "deleteTeamBodyBilled": "Supprimer définitivement {name} avec tous ses contacts, e-mails, domaines, clés API, modèles, campagnes et membres. Un forfait payant s’arrête maintenant, avec une dernière facture pour le dépassement de cette période ; le temps non utilisé n’est pas remboursé. Cette action est irréversible.",
+    "deleteAccount": "Supprimer mon compte",
+    "deleteAccountBody": "Supprimer définitivement votre compte et vous déconnecter partout. Les équipes dont vous êtes l’unique propriétaire doivent d’abord être supprimées ou transmises. Cette action est irréversible.",
+    "deleteAccountError": "Impossible de supprimer le compte. Supprimez ou transmettez les équipes que vous possédez, reconnectez-vous et réessayez.",
+    "hint": "Les suppressions sont immédiates et irréversibles."
+  },
+  "audit": {
+    "title": "Journal d’audit",
+    "subtitle": "Qui a changé quoi dans cette équipe. Les entrées sont permanentes.",
+    "when": "Date",
+    "who": "Auteur",
+    "action": "Action",
+    "target": "Cible",
+    "actors": {
+      "api_key": "Clé API",
+      "oauth": "Application connectée",
+      "stripe": "Stripe",
+      "system": "Système",
+      "operator": "MillionSend",
+      "deletedUser": "Utilisateur supprimé"
+    },
+    "actions": {
+      "api_key_created": "Clé API créée",
+      "api_key_revoked": "Clé API révoquée",
+      "api_key_renamed": "Clé API renommée",
+      "domain_created": "Domaine ajouté",
+      "domain_verified": "Domaine vérifié",
+      "domain_deleted": "Domaine supprimé",
+      "domain_receiving_enabled": "Réception activée",
+      "domain_receiving_disabled": "Réception désactivée",
+      "domain_catch_all_enabled": "Catch-all activé",
+      "domain_catch_all_disabled": "Catch-all désactivé",
+      "domain_subdomains_enabled": "Sous-domaines activés",
+      "domain_subdomains_disabled": "Sous-domaines désactivés",
+      "domain_limit_requested": "Limite quotidienne plus élevée demandée",
+      "inbox_created": "Boîte de réception créée",
+      "inbox_deleted": "Boîte de réception supprimée",
+      "inbox_safety_updated": "Règles de sécurité de la boîte modifiées",
+      "inbox_email_released": "E-mail libéré de la quarantaine",
+      "inbox_draft_approved": "Brouillon approuvé et envoyé",
+      "received_email_deleted": "E-mail reçu supprimé",
+      "webhook_created": "Webhook créé",
+      "webhook_updated": "Webhook modifié",
+      "webhook_secret_rotated": "Secret de signature du webhook renouvelé",
+      "webhook_deleted": "Webhook supprimé",
+      "member_invited": "Membre invité",
+      "member_joined": "A rejoint l’équipe",
+      "member_removed": "Membre retiré",
+      "member_role_changed": "Rôle du membre modifié",
+      "member_left": "A quitté l’équipe",
+      "invitation_revoked": "Invitation révoquée",
+      "invitation_resent": "Invitation renvoyée",
+      "team_created": "Équipe créée",
+      "team_deleted": "Équipe supprimée",
+      "instance_settings_updated": "Paramètres de l’instance modifiés",
+      "billing_checkout_started": "Paiement commencé",
+      "billing_portal_opened": "Portail de facturation ouvert",
+      "billing_subscription_updated": "Abonnement modifié",
+      "billing_plan_changed": "Forfait changé",
+      "billing_overage_toggled": "Facturation du dépassement modifiée",
+      "team_type_changed": "Type d’équipe modifié",
+      "team_limits_updated": "Limites de l’équipe ajustées",
+      "team_broadcasts_paused": "Campagnes mises en pause",
+      "team_broadcasts_resumed": "Campagnes reprises",
+      "team_suspended": "Équipe suspendue",
+      "team_reinstated": "Équipe rétablie",
+      "team_sending_pause_lifted": "Pause d’envoi levée",
+      "team_held_for_review": "Envoi en pause dans l’attente d’un examen",
+      "team_ses_tenant_updated": "Statut du tenant SES modifié",
+      "team_ses_tenant_update_failed": "Échec de la modification du statut du tenant SES",
+      "team_fraud_refunded": "Abonnement annulé et remboursé pour fraude",
+      "team_fraud_refund_failed": "Échec de l’annulation et du remboursement Stripe",
+      "console_flag_opened": "Équipe signalée",
+      "console_flag_cleared": "Signalement levé",
+      "console_flag_reopened": "Signalement rouvert",
+      "region_breaker_opened": "Campagnes mises en pause dans la région",
+      "region_breaker_closed": "Campagnes reprises dans la région",
+      "region_quota_requested": "Augmentation du quota SES demandée",
+      "free_fuse_released": "Fusible Free libéré",
+      "instance_monitor_settings_updated": "Paramètres de surveillance modifiés",
+      "instance_reserve_updated": "Réserve transactionnelle modifiée",
+      "monitor_override_set": "Échantillonnage forcé activé",
+      "monitor_override_cleared": "Échantillonnage forcé retiré",
+      "monitor_vouched": "Équipe cautionnée",
+      "monitor_vouch_revoked": "Caution retirée",
+      "monitor_limit_bypassed": "Limite de nouveau compte contournée",
+      "monitor_limit_bypass_revoked": "Contournement de limite retiré",
+      "monitor_bounce_pause_rate_set": "Seuil de pause sur rebonds modifié",
+      "monitor_broadcasts_paused": "Campagnes mises en pause par la surveillance du contenu",
+      "monitor_broadcasts_resumed": "Campagnes reprises après une pause de la surveillance",
+      "warmup_trust_granted": "Préchauffage de nouveau domaine levé",
+      "warmup_trust_revoked": "Préchauffage de nouveau domaine rétabli",
+      "warmup_request_declined": "Limite quotidienne plus élevée refusée",
+      "screening_released": "E-mails en attente d’examen libérés",
+      "screening_canceled": "E-mails en attente d’examen annulés",
+      "content_revealed": "Contenu de message lu",
+      "content_accessed": "Un opérateur a lu le contenu d’un message",
+      "support_view_started": "Vue d’assistance commencée",
+      "support_view_ended": "Vue d’assistance terminée"
+    },
+    "empty": "Rien d’enregistré pour l’instant.",
+    "loadMore": "Charger plus",
+    "loadError": "Impossible de charger le journal d’audit.",
+    "retry": "Réessayer",
+    "forbidden": "Seuls les propriétaires et les administrateurs peuvent lire le journal d’audit."
+  },
+  "notifications": {
+    "title": "Notifications par e-mail",
+    "intro": "Ce que Mailsheep vous envoie en tant que propriétaire de vos équipes. Chaque réglage s’applique à toutes les équipes que vous possédez.",
+    "always": "Toujours envoyés : les e-mails sur votre propre compte (réinitialisation du mot de passe, vérification, bienvenue, changement de mot de passe, accès accordé à une application) et les avis de sécurité pour les clés API et les secrets de webhook.",
+    "groups": {
+      "domains": "Domaines",
+      "team": "Équipe",
+      "broadcasts": "Campagnes",
+      "sending": "Santé des envois",
+      "webhooks": "Webhooks",
+      "inboxes": "Boîtes de réception",
+      "billing": "Facturation"
+    },
+    "items": {
+      "domain_verified": {
+        "label": "Domaine vérifié",
+        "note": "Les enregistrements DNS d’un domaine d’envoi sont corrects."
+      },
+      "domain_lost": {
+        "label": "Domaine dont la vérification est perdue",
+        "note": "Un enregistrement a disparu, ou SES a renoncé au domaine."
+      },
+      "domain_waiting": {
+        "label": "E-mails d’un nouveau domaine en attente",
+        "note": "Un nouveau domaine a atteint sa limite quotidienne et des e-mails attendent le lendemain, au plus une fois par jour."
+      },
+      "member_joined": {
+        "label": "Nouveau membre",
+        "note": "Quelqu’un a accepté une invitation dans une équipe que vous possédez."
+      },
+      "broadcast_sent": {
+        "label": "Campagne envoyée",
+        "note": "Le nombre de destinataires une fois la campagne partie."
+      },
+      "broadcast_held_quota": {
+        "label": "Campagne en attente du quota",
+        "note": "Une partie d’une campagne attend à cause du quota."
+      },
+      "broadcast_held": {
+        "label": "Campagne retardée",
+        "note": "Une campagne attend de partir et reprend toute seule."
+      },
+      "advice_use_broadcasts": {
+        "label": "Newsletter envoyée par l’API",
+        "note": "Une seule fois, quand une équipe envoie par l’API des e-mails qui ressemblent à une campagne."
+      },
+      "quota": {
+        "label": "Quota d’envoi",
+        "note": "Quand vous approchez, atteignez ou dépassez la limite de votre forfait."
+      },
+      "deliverability": {
+        "label": "Délivrabilité",
+        "note": "Taux de rebonds ou de plaintes à risque, envoi en pause, préchauffage d’un domaine en pause ou terminé."
+      },
+      "webhook_failing": {
+        "label": "Endpoint de webhook en échec",
+        "note": "Tous les envois récents vers un endpoint ont échoué."
+      },
+      "webhook_auto_disabled": {
+        "label": "Endpoint de webhook désactivé",
+        "note": "Un endpoint a été désactivé après des échecs prolongés."
+      },
+      "webhook_backlog": {
+        "label": "Retard de webhooks",
+        "note": "Les envois vers un endpoint s’accumulent."
+      },
+      "inbox_attention": {
+        "label": "Alertes des boîtes de réception",
+        "note": "Quarantaine, brouillons à approuver et envois refusés, au plus une fois par jour."
+      },
+      "billing_payment_failed": {
+        "label": "Paiement en échec",
+        "note": "Un paiement du forfait a été refusé."
+      },
+      "billing_plan_activated": {
+        "label": "Forfait activé",
+        "note": "Un forfait payant a commencé."
+      },
+      "billing_plan_changed": {
+        "label": "Forfait changé",
+        "note": "L’équipe est passée d’un forfait payant à un autre."
+      },
+      "billing_cancel_scheduled": {
+        "label": "Résiliation programmée",
+        "note": "Le forfait s’arrêtera à la fin de la période."
+      },
+      "billing_cancel_reminder": {
+        "label": "Rappel de résiliation",
+        "note": "Trois jours avant une fin programmée."
+      },
+      "billing_downgraded": {
+        "label": "Retour au forfait Free",
+        "note": "Le forfait payant est terminé."
+      }
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "title": "Aide de Mailsheep",
+    "description": "Configurer des domaines et des boîtes de réception, importer des contacts, envoyer des campagnes, créer des automatisations et connecter un assistant IA à Mailsheep."
+  },
+  "pill": "🛟 Aide",
+  "title": "Comment pouvons-nous vous aider ?",
+  "intro": "Des réponses courtes pour configurer Mailsheep, envoyer et le connecter.",
+  "search": "Rechercher dans l’aide",
+  "searchPlaceholder": "Rechercher dans l’aide…",
+  "noMatch": "Rien ne correspond à « {query} ».",
+  "more": "Toujours bloqué ? Écrivez à <mail></mail>, ou ouvrez un ticket sur <issues>GitHub</issues>.",
+  "groups": {
+    "start": "Commencer",
+    "domains": "Domaines et boîtes de réception",
+    "contacts": "Contacts",
+    "sending": "Écrire et envoyer",
+    "developers": "Développeurs et IA"
+  },
+  "articles": {
+    "getting-started": {
+      "title": "Premiers pas",
+      "p1": "Trois étapes pour commencer à envoyer : ajoutez votre domaine, créez une boîte de réception et importez vos contacts.",
+      "p2": "Ouvrez Domaines, ajoutez votre domaine d’envoi et copiez les enregistrements DNS affichés chez votre fournisseur DNS. Mailsheep les contrôle et marque le domaine comme vérifié.",
+      "p3": "Créez ensuite vos boîtes de réception (hello@, support@), importez une liste ou mettez un formulaire d’inscription sur votre site, et écrivez votre première campagne."
+    },
+    "teams": {
+      "title": "Équipes et projets",
+      "p1": "Une équipe contient un projet : ses domaines, ses boîtes de réception, ses contacts et ses e-mails. Utilisez le sélecteur en haut de la barre latérale pour changer d’équipe ou en créer une.",
+      "p2": "La page Vue d’ensemble affiche les e-mails non lus de toutes vos équipes, les plus urgents d’abord.",
+      "p3": "Invitez des personnes depuis Paramètres. Chacune se connecte avec son propre compte."
+    },
+    "domains": {
+      "title": "Ajouter un domaine d’envoi",
+      "p1": "Un domaine a besoin de quelques enregistrements DNS avant de pouvoir envoyer : une clé DKIM qui signe vos e-mails, un enregistrement SPF et une adresse de retour pour les rebonds. La page Domaines liste chaque enregistrement avec son nom et sa valeur exacts.",
+      "p2": "Les changements DNS prennent d’une minute à quelques heures. Cliquez sur Vérifier pour contrôler à nouveau."
+    },
+    "receiving": {
+      "title": "Recevoir des e-mails sur votre domaine",
+      "p1": "Activez la réception d’un domaine et faites pointer son enregistrement MX vers l’hôte affiché sur la page. Dès lors, les e-mails envoyés à ce domaine arrivent dans Mailsheep.",
+      "p2": "Changer l’enregistrement MX déplace tous les e-mails entrants de ce domaine. Si le domaine a déjà des boîtes ailleurs, déplacez-les d’abord ou utilisez un sous-domaine comme inbox.votredomaine.com."
+    },
+    "inboxes": {
+      "title": "Boîtes de réception : lire et répondre",
+      "p1": "Une boîte de réception est une adresse que lit votre équipe, comme support@votredomaine.com. Créez-en une dans Boîtes de réception. Vos réponses partent de cette adresse et restent dans la même conversation.",
+      "p2": "Chaque expéditeur reçoit un niveau de confiance (par exemple un contact connu, ou une personne à qui vous avez déjà écrit), et les e-mails qui échouent aux contrôles anti-spam sont mis de côté pour vérification au lieu d’être mélangés aux autres.",
+      "p3": "Il existe deux types de boîtes : une pour les personnes, et une pour un agent IA, dont vous pouvez limiter les destinataires."
+    },
+    "contacts": {
+      "title": "Contacts, segments et thèmes",
+      "p1": "Audience contient vos contacts. Un segment est un groupe enregistré auquel vous envoyez. Un thème est un sujet dont chacun peut se désabonner séparément, sans quitter toute votre liste.",
+      "p2": "Vous pouvez ajouter vos propres propriétés (forfait, ville, date d’inscription) et les utiliser dans les e-mails comme champs de fusion."
+    },
+    "import": {
+      "title": "Importer une liste",
+      "p1": "Importez un fichier CSV depuis Audience. Mailsheep retire les doublons, corrige les fautes courantes dans les adresses et écarte les lignes qui ne sont pas des adresses e-mail, puis vous dit ce qui a changé.",
+      "p2": "N’importez que des personnes qui ont accepté de recevoir vos e-mails. Les listes achetées, louées ou aspirées sont interdites et entraînent la mise en pause du compte."
+    },
+    "cleanup": {
+      "title": "Nettoyage de liste",
+      "p1": "Les lecteurs qui n’ont rien ouvert depuis longtemps reçoivent un e-mail qui leur demande s’ils veulent rester. Ceux qui ne répondent pas cessent de recevoir votre newsletter.",
+      "p2": "Les adresses en rebond ou qui se plaignent sont bloquées automatiquement : elles sont ignorées dans tous les envois suivants."
+    },
+    "broadcasts": {
+      "title": "Envoyer une campagne",
+      "p1": "Une campagne est un e-mail envoyé à un segment. Choisissez le segment, remplissez De et Objet, écrivez l’e-mail, puis envoyez-le maintenant ou programmez-le.",
+      "p2": "Le bouton Envoyer reste désactivé tant que De, Objet et le contenu ne sont pas remplis ; la page indique ce qui manque. Chaque campagne contient un lien de désabonnement."
+    },
+    "forms": {
+      "title": "Formulaires d’inscription",
+      "p1": "Dans Croissance, créez un formulaire. Vous obtenez une page hébergée à partager, un extrait de code à intégrer à votre site et une adresse à laquelle votre propre formulaire peut envoyer ses données.",
+      "p2": "Chaque personne reçoit un e-mail de confirmation et n’entre dans la liste qu’après avoir cliqué. Les adresses mal saisies ou non consentantes restent ainsi dehors."
+    },
+    "automations": {
+      "title": "Automatisations",
+      "p1": "Une automatisation est une série qui démarre quand quelqu’un s’inscrit par un formulaire. Construisez-la sur le canevas avec quatre blocs : E-mail, Attente, Condition (par exemple : a ouvert le dernier e-mail ?) et Action (abonner à un thème, définir une propriété).",
+      "p2": "Une série s’arrête toute seule pour les personnes qui se désabonnent."
+    },
+    "website": {
+      "title": "Le site public de votre newsletter",
+      "p1": "Dans Croissance, activez le site et choisissez son adresse. Les numéros que vous publiez y apparaissent, avec un flux RSS, un sitemap et une image de partage pour chaque numéro.",
+      "p2": "Vous pouvez ajouter votre identifiant Google Analytics, Plausible ou DataFast pour mesurer les visites."
+    },
+    "api": {
+      "title": "L’API",
+      "p1": "L’API e-mail accepte les mêmes requêtes que Resend. Si votre application utilise déjà Resend, remplacez l’adresse de base par l’API de cette instance et utilisez une clé API Mailsheep.",
+      "p2": "Créez des clés dans Clés API. Les webhooks préviennent votre application quand un e-mail est distribué ou en rebond, ou quand un e-mail arrive dans une boîte de réception."
+    },
+    "mcp": {
+      "title": "Connecter un assistant IA",
+      "p1": "Mailsheep a un serveur MCP intégré, à /mcp sur l’adresse de l’API. Ajoutez-le comme connecteur dans Claude, ChatGPT ou un autre client MCP, puis connectez-vous.",
+      "p2": "À la connexion, vous choisissez les équipes auxquelles l’assistant a accès. Il peut lire les boîtes de réception, préparer des réponses, gérer les contacts et préparer des campagnes dans la limite de ces autorisations."
+    },
+    "self-hosting": {
+      "title": "L’héberger vous-même",
+      "p1": "Mailsheep est open source sous licence AGPL-3.0. Le dépôt contient un guide pour Coolify et pour Docker. Il vous faut un serveur, une base de données Postgres (incluse dans le fichier compose) et un compte Amazon SES."
+    }
+  }
+}

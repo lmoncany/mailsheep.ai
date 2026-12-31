@@ -1,9 +1,10 @@
 import { MAIL_LOCALES, type MailLocale } from "@millionsend/core";
 import { accountMailCard } from "@millionsend/core/html";
 import en from "../../messages/en/onboarding-email.json";
+import fr from "../../messages/fr/onboarding-email.json";
 import ptBR from "../../messages/pt-BR/onboarding-email.json";
 
-const MESSAGES = { en, "pt-BR": ptBR } as const;
+const MESSAGES = { en, "pt-BR": ptBR, fr } as const;
 
 export { MAIL_LOCALES, type MailLocale };
 

@@ -1,6 +1,7 @@
 import { env, signupOpen } from "@millionsend/config";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Landing } from "@/components/landing/landing";
 import { accessRequestRecipient } from "@/server/access-request";
 import { hasSession } from "@/server/auth";
@@ -23,9 +24,11 @@ export default async function RootPage() {
   );
 }
 
-export const metadata: Metadata = {
-  title: "Mailsheep: inboxes, newsletters and product email in one place",
-  description:
-    "Real inboxes, newsletters, automations and a Resend-compatible API for every project you run. Priced by emails sent, not contacts stored. Open source.",
-  robots: { index: true, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("landing.meta");
+  return {
+    title: t("title"),
+    description: t("description"),
+    robots: { index: true, follow: true },
+  };
+}

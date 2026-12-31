@@ -73,6 +73,7 @@ import { isUniqueViolation } from "@/lib/db-errors";
 import { isHexColor } from "@/lib/hex-color";
 import { isHttpUrl } from "@/lib/http-url";
 import enSettings from "../../../messages/en/settings.json";
+import frSettings from "../../../messages/fr/settings.json";
 import ptBRSettings from "../../../messages/pt-BR/settings.json";
 import { recordAudit } from "../audit";
 import { resolveBaseUrl } from "../auth";
@@ -216,6 +217,7 @@ const inviteEmailsLimited = createFixedWindowLimiter(INVITE_EMAILS_PER_HOUR, 3_6
 const INVITE_REFUSALS = {
   en: enSettings.invitations.refused,
   "pt-BR": ptBRSettings.invitations.refused,
+  fr: frSettings.invitations.refused,
 } as const;
 
 /** An invitation refused in the dashboard's language; the dialogs show the message as is. */

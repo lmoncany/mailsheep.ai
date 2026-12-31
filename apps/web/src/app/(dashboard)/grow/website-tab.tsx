@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { SectionCard } from "@/components/section-card";
 import { useTRPC } from "@/lib/trpc";
@@ -20,6 +21,8 @@ interface Draft {
 }
 
 export function WebsiteTab() {
+  const t = useTranslations("grow");
+  const locale = useLocale();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data } = useQuery(trpc.growth.site.get.queryOptions());
@@ -52,11 +55,8 @@ export function WebsiteTab() {
 
   return (
     <div style={{ display: "grid", gap: 24 }}>
-      <SectionCard title="Public website">
-        <p style={muted}>
-          A public page for your newsletter: a signup box and the issues you choose to publish, with
-          an RSS feed and a sitemap for search engines.
-        </p>
+      <SectionCard title={t("website.title")}>
+        <p style={muted}>{t("website.note")}</p>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -75,7 +75,7 @@ export function WebsiteTab() {
             });
           }}
         >
-          <Field label="Title">
+          <Field label={t("website.siteTitle")}>
             <input
               className="ms-input"
               style={{ width: "100%" }}
@@ -83,7 +83,7 @@ export function WebsiteTab() {
               onChange={(e) => set({ title: e.target.value })}
             />
           </Field>
-          <Field label="Description (optional)">
+          <Field label={t("website.description")}>
             <textarea
               className="ms-input"
               style={{ width: "100%" }}
@@ -92,7 +92,7 @@ export function WebsiteTab() {
               onChange={(e) => set({ description: e.target.value })}
             />
           </Field>
-          <Field label="Address" hint={`${data.baseUrl}/n/${draft.slug || "…"}`}>
+          <Field label={t("website.address")} hint={`${data.baseUrl}/n/${draft.slug || "…"}`}>
             <input
               className="ms-input"
               style={{ width: "100%" }}
@@ -100,14 +100,14 @@ export function WebsiteTab() {
               onChange={(e) => set({ slug: e.target.value })}
             />
           </Field>
-          <Field label="Signup form shown on the website">
+          <Field label={t("website.form")}>
             <select
               className="ms-input"
               style={{ width: "100%" }}
               value={draft.formId}
               onChange={(e) => set({ formId: e.target.value })}
             >
-              <option value="">None</option>
+              <option value="">{t("none")}</option>
               {forms?.forms.map((form) => (
                 <option key={form.id} value={form.id}>
                   {form.name}
@@ -116,17 +116,16 @@ export function WebsiteTab() {
             </select>
           </Field>
           <Check
-            label="Website is public"
+            label={t("website.public")}
             checked={draft.enabled}
             onChange={(enabled) => set({ enabled })}
           />
 
-          <div style={{ marginTop: 24, fontWeight: 600, fontSize: 14 }}>Analytics</div>
-          <p style={muted}>
-            Optional. Each id you fill in adds that tool's script to the website's pages. A share
-            image is generated for the website and for every issue.
-          </p>
-          <Field label="Google Analytics measurement id">
+          <div style={{ marginTop: 24, fontWeight: 600, fontSize: 14 }}>
+            {t("website.analytics")}
+          </div>
+          <p style={muted}>{t("website.analyticsNote")}</p>
+          <Field label={t("website.ga")}>
             <input
               className="ms-input"
               style={{ width: "100%" }}
@@ -135,7 +134,7 @@ export function WebsiteTab() {
               onChange={(e) => set({ ga: e.target.value })}
             />
           </Field>
-          <Field label="Plausible domain">
+          <Field label={t("website.plausible")}>
             <input
               className="ms-input"
               style={{ width: "100%" }}
@@ -144,7 +143,7 @@ export function WebsiteTab() {
               onChange={(e) => set({ plausible: e.target.value })}
             />
           </Field>
-          <Field label="DataFast website id">
+          <Field label={t("website.datafast")}>
             <input
               className="ms-input"
               style={{ width: "100%" }}
@@ -153,23 +152,17 @@ export function WebsiteTab() {
             />
           </Field>
 
-          <div style={{ marginTop: 24, fontWeight: 600, fontSize: 14 }}>List cleanup</div>
-          <p style={muted}>
-            Subscribers who opened or clicked nothing for a while get one email asking whether they
-            still want the newsletter. Those who don't click within 14 days are unsubscribed. It
-            relies on open or click tracking: turn tracking on for your sending domain first, or
-            everyone will look inactive.
-          </p>
+          <div style={{ marginTop: 24, fontWeight: 600, fontSize: 14 }}>
+            {t("website.cleanupTitle")}
+          </div>
+          <p style={muted}>{t("website.cleanupNote")}</p>
           <Check
-            label="Clean up inactive subscribers"
+            label={t("website.cleanup")}
             checked={draft.cleanup}
             onChange={(cleanup) => set({ cleanup })}
           />
           {draft.cleanup ? (
-            <Field
-              label="Inactive after (days)"
-              hint="The email is sent from the signup form chosen above."
-            >
+            <Field label={t("website.cleanupAfter")} hint={t("website.cleanupHint")}>
               <input
                 className="ms-input"
                 style={{ width: 120 }}
@@ -188,24 +181,21 @@ export function WebsiteTab() {
             style={{ marginTop: 18 }}
             disabled={save.isPending}
           >
-            Save
+            {t("save")}
           </button>
         </form>
         {data.site?.enabled ? (
           <>
-            <CopyLine value={url} label="Copy link" />
-            <CopyLine value={`${url}/rss.xml`} label="Copy RSS" />
+            <CopyLine value={url} label={t("copyLink")} />
+            <CopyLine value={`${url}/rss.xml`} label={t("website.copyRss")} />
           </>
         ) : null}
       </SectionCard>
 
-      <SectionCard title="Issues">
-        <p style={muted}>
-          Sent broadcasts. Publish the ones that should appear on the website. Readers' names and
-          other merge fields are left out of the public version.
-        </p>
+      <SectionCard title={t("website.issues")}>
+        <p style={muted}>{t("website.issuesNote")}</p>
         {data.issues.length === 0 ? (
-          <p style={{ ...muted, marginTop: 16 }}>No broadcast has been sent yet.</p>
+          <p style={{ ...muted, marginTop: 16 }}>{t("website.issuesEmpty")}</p>
         ) : null}
         {data.issues.map((issue) => (
           <div
@@ -225,8 +215,8 @@ export function WebsiteTab() {
                 {issue.subject}
               </div>
               <div style={muted}>
-                {issue.sentAt ? new Date(issue.sentAt).toLocaleDateString() : ""}
-                {issue.publishedAt ? " · on the website" : ""}
+                {issue.sentAt ? new Date(issue.sentAt).toLocaleDateString(locale) : ""}
+                {issue.publishedAt ? ` · ${t("website.onSite")}` : ""}
               </div>
             </div>
             <button
@@ -237,7 +227,7 @@ export function WebsiteTab() {
                 publish.mutate({ broadcastId: issue.id, published: !issue.publishedAt })
               }
             >
-              {issue.publishedAt ? "Unpublish" : "Publish"}
+              {issue.publishedAt ? t("website.unpublish") : t("website.publish")}
             </button>
           </div>
         ))}

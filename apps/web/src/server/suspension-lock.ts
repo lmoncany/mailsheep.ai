@@ -3,10 +3,15 @@ import { type Db, schema } from "@millionsend/db";
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNotNull } from "drizzle-orm";
 import en from "../../messages/en/common.json";
+import fr from "../../messages/fr/common.json";
 import ptBR from "../../messages/pt-BR/common.json";
 import { activeLocale } from "./locale";
 
-const MESSAGES = { en: en.suspensionLock, "pt-BR": ptBR.suspensionLock } as const;
+const MESSAGES = {
+  en: en.suspensionLock,
+  "pt-BR": ptBR.suspensionLock,
+  fr: fr.suspensionLock,
+} as const;
 
 export type SuspensionLock = keyof typeof en.suspensionLock;
 

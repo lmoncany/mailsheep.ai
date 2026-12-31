@@ -1,0 +1,24 @@
+{
+  "banner": {
+    "warning": {
+      "bounce": "Votre taux de rebonds définitifs ({rate}) sur les {days} derniers jours approche de la limite. Les nouvelles campagnes sont envoyées à un rythme réduit jusqu’à ce qu’il redescende.",
+      "complaint": "Votre taux de plaintes ({rate}) sur les e-mails envoyés ces {days} derniers jours approche de la limite. Les nouvelles campagnes sont envoyées à un rythme réduit jusqu’à ce qu’il redescende."
+    },
+    "paused": {
+      "bounce": "L’envoi est en pause : votre taux de rebonds définitifs ({rate}) sur les {days} derniers jours dépasse la limite de {limit}.",
+      "complaint": "L’envoi est en pause : votre taux de plaintes ({rate}) sur les e-mails envoyés ces {days} derniers jours dépasse la limite de {limit}."
+    },
+    "action": "Ouvrir les statistiques"
+  },
+  "sendGuard": {
+    "bounce": "Les campagnes sont en pause : votre taux de rebonds définitifs est de {rate} sur les {days} derniers jours, au-dessus de la limite de {limit}. Faites-le redescendre avant d’envoyer.",
+    "complaint": "Les campagnes sont en pause : votre taux de plaintes est de {rate} sur les e-mails envoyés ces {days} derniers jours, au-dessus de la limite de {limit}. Faites-le redescendre avant d’envoyer.",
+    "suspended": "Cette équipe est suspendue par l’opérateur de l’instance. L’envoi est désactivé jusqu’à son rétablissement.",
+    "pendingReview": "L’envoi est en pause dans l’attente d’un examen. Les campagnes ne peuvent pas partir avant la fin de l’examen.",
+    "operatorPaused": "L’opérateur de l’instance a mis en pause les campagnes de cette équipe. Les e-mails transactionnels ne sont pas concernés.",
+    "regionHeld": "Les campagnes ne peuvent pas partir pour le moment. L’envoi reprend automatiquement ; réessayez plus tard. Les e-mails transactionnels ne sont pas concernés.",
+    "tooLarge": "Cette audience demande plus de {days} jours de capacité d’envoi. Divisez-la en segments plus petits ou contactez l’assistance.",
+    "tooLargeSelfHost": "Cette audience demande plus de {days} jours de capacité d’envoi. Divisez-la en segments plus petits ou demandez plus de capacité à l’opérateur de votre instance.",
+    "warmupTooLong": "Au rythme actuel du préchauffage, cette campagne demande plus de {days} jours. Augmentez l’objectif quotidien ou envoyez à un segment plus petit."
+  }
+}

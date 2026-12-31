@@ -28,6 +28,11 @@ import enInvite from "../../messages/en/invite-email.json";
 import en from "../../messages/en/reset-email.json";
 import enUpdates from "../../messages/en/updates.json";
 import enVerify from "../../messages/en/verify-email.json";
+import frConsoleCode from "../../messages/fr/console-code-email.json";
+import frInvite from "../../messages/fr/invite-email.json";
+import fr from "../../messages/fr/reset-email.json";
+import frUpdates from "../../messages/fr/updates.json";
+import frVerify from "../../messages/fr/verify-email.json";
 import ptBRConsoleCode from "../../messages/pt-BR/console-code-email.json";
 import ptBRInvite from "../../messages/pt-BR/invite-email.json";
 import ptBR from "../../messages/pt-BR/reset-email.json";
@@ -43,11 +48,19 @@ export const VERIFY_TOKEN_TTL_MINUTES = 60;
 /** Repeat reset requests for the same account inside this window send nothing. */
 export const RESET_EMAIL_THROTTLE_MS = 2 * 60 * 1000;
 
-const MESSAGES = { en, "pt-BR": ptBR } as const;
-const INVITE_MESSAGES = { en: enInvite, "pt-BR": ptBRInvite } as const;
-const VERIFY_MESSAGES = { en: enVerify, "pt-BR": ptBRVerify } as const;
-const UPDATES_MESSAGES = { en: enUpdates.email, "pt-BR": ptBRUpdates.email } as const;
-const CONSOLE_CODE_MESSAGES = { en: enConsoleCode, "pt-BR": ptBRConsoleCode } as const;
+const MESSAGES = { en, "pt-BR": ptBR, fr } as const;
+const INVITE_MESSAGES = { en: enInvite, "pt-BR": ptBRInvite, fr: frInvite } as const;
+const VERIFY_MESSAGES = { en: enVerify, "pt-BR": ptBRVerify, fr: frVerify } as const;
+const UPDATES_MESSAGES = {
+  en: enUpdates.email,
+  "pt-BR": ptBRUpdates.email,
+  fr: frUpdates.email,
+} as const;
+const CONSOLE_CODE_MESSAGES = {
+  en: enConsoleCode,
+  "pt-BR": ptBRConsoleCode,
+  fr: frConsoleCode,
+} as const;
 
 export type { MailLocale };
 

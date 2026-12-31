@@ -262,7 +262,8 @@
     "title": "Idioma",
     "label": "Idioma da interface",
     "en": "English",
-    "pt-BR": "Português (Brasil)"
+    "pt-BR": "Português (Brasil)",
+    "fr": "Français"
   },
   "usage": {
     "sentToday": "E-mails enviados hoje",

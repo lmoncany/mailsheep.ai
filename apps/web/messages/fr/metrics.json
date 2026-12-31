@@ -1,0 +1,99 @@
+{
+  "title": "Statistiques",
+  "range": {
+    "7": "7 derniers jours",
+    "15": "15 derniers jours",
+    "30": "30 derniers jours"
+  },
+  "kpi": {
+    "emails": "E-mails",
+    "deliverability": "Taux de distribution",
+    "allTimeDelivered": "E-mails distribués depuis le début"
+  },
+  "bounce": {
+    "title": "Taux de rebonds définitifs",
+    "bounced": "Rebonds définitifs",
+    "noSends": "{count, plural, =0 {Aucun envoi} one {# rebond définitif · aucun envoi} other {# rebonds définitifs · aucun envoi}}",
+    "lifted": "Écartés après examen",
+    "notCounted": "non comptés",
+    "liftedHint": "Nous avons examiné ces rebonds définitifs avec vous et les avons retirés de votre taux, ainsi que les envois des mêmes jours jusqu’à l’examen. Ils restent visibles dans le graphique et dans vos journaux d’e-mails. Tous les rebonds suivants comptent normalement."
+  },
+  "complaint": {
+    "title": "Taux de plaintes",
+    "complained": "Plaintes",
+    "window": "{days} derniers jours UTC, par date d’envoi",
+    "collecting": "des plaintes arrivent encore",
+    "ofReportable": "{count} sur {sent} vers des messageries qui signalent les spams",
+    "noReportable": "{count, plural, =0 {Aucun envoi vers des messageries qui signalent les spams} one {# plainte · aucun envoi vers des messageries qui signalent les spams} other {# plaintes · aucun envoi vers des messageries qui signalent les spams}}",
+    "noReports": "Vers des messageries qui ne signalent pas les spams",
+    "notCounted": "non comptés",
+    "noReportsHint": "Gmail, iCloud et t-online n’informent jamais les expéditeurs quand quelqu’un marque un e-mail comme spam. Les e-mails qui leur sont destinés restent donc hors du taux."
+  },
+  "engagement": {
+    "denominator": "des distribués"
+  },
+  "chart": {
+    "soFar": "à ce stade",
+    "ofSent": "{count} sur {sent} envoyés",
+    "risk": "Risque {rate}",
+    "byArrival": "par date d’arrivée"
+  },
+  "score": {
+    "title": "Score du compte",
+    "window": "30 derniers jours",
+    "outOfTen": "/ 10",
+    "content": "Contenu",
+    "contentLine": "Score d’analyse des e-mails envoyés, pondéré par destinataire",
+    "outcome": "Résultat",
+    "outcomeLine": "Plaintes et rebonds définitifs par rapport aux envois",
+    "insufficient": "Pas assez d’envois sur les 30 derniers jours.",
+    "capped": "Plafonné par le garde-fou d’envoi.",
+    "complaintRate": "Taux de plaintes",
+    "hardBounceRate": "Taux de rebonds définitifs",
+    "details": {
+      "open": "Voir ce qui compose le score",
+      "title": "Détail du score",
+      "window": "{days} jours · {sent} envois",
+      "composition": "Composition",
+      "contentOnly": "Seul le sous-score de contenu compte tant que la période n’a pas assez d’envois.",
+      "governor": "Plafond lié au résultat",
+      "governorLine": "résultat + 1,5 = {value}",
+      "applied": "appliqué",
+      "notApplied": "non appliqué",
+      "guardrail": "Garde-fou d’envoi",
+      "guardrailOk": "ok · sans plafond",
+      "guardrailCapped": "plafonné à {value}",
+      "compositionNote": "Le résultat prime. Un contenu parfait ne dépasse jamais le résultat de plus de 1,5 point, et une alerte ou une pause du garde-fou plafonne le score à 6,9 ou 4,9, par construction.",
+      "contentSection": "Contenu · ce qui pèse, pondéré par destinataires",
+      "factorMeta": "{emails, plural, one {# e-mail} other {# e-mails}} · {recipients} destinataires",
+      "noFactors": "Tous les contrôles sont réussis sur tous les e-mails notés.",
+      "passing": "{count, plural, one {# contrôle réussi} other {# contrôles réussis}} sur l’ensemble du volume",
+      "outcomeSection": "Résultat · les taux par rapport aux seuils",
+      "complaintBasis": "sur {sent} envois vers des messageries qui signalent les spams",
+      "bounceBasis": "sur {sent} envois",
+      "complaintsTooFew": "Pas encore assez d’e-mails vers des messageries qui signalent les spams pour juger les plaintes.",
+      "bouncesTooFew": "Il ne reste pas assez d’envois dans le taux après l’examen pour juger les rebonds définitifs.",
+      "outcomeNote": "Les seuils suivent Google Postmaster : gardez les plaintes sous 0,10 % et n’atteignez jamais 0,30 %.",
+      "lift": "Comment l’améliorer",
+      "liftLine": "{title} · score du compte à {score}",
+      "liftNone": "Il n’y a plus rien à gagner côté contenu. Le reste dépend des taux de résultat.",
+      "agentPrompt": "Dans notre compte Mailsheep, le score est de {score}/10 sur les 30 derniers jours. Le contrôle de délivrabilité « {title} » échoue sur {emails} e-mails ({recipients} destinataires) et coûte {points} points du sous-score de contenu.\n\n{description}\n\nÀ faire : {advice}\n\nTrouve les modèles ou le code qui envoient ces e-mails et applique la correction. Garde le changement minimal et explique ce que tu as modifié."
+    }
+  },
+  "open": {
+    "title": "Taux d’ouverture",
+    "opened": "Ouverts",
+    "prefetched": "Préchargés",
+    "notCounted": "non comptés",
+    "prefetchedHint": "Chargements de l’image de suivi faits par une messagerie ou un scanner de sécurité avant toute ouverture. Ils ne comptent jamais dans le taux d’ouverture."
+  },
+  "click": {
+    "title": "Taux de clics",
+    "clicked": "Cliqués"
+  },
+  "empty": "Aucune statistique pour l’instant.",
+  "emptyHint": "Les statistiques apparaissent après votre premier envoi, <code>POST /emails</code>.",
+  "guardrail": {
+    "window": "{days} derniers jours"
+  }
+}

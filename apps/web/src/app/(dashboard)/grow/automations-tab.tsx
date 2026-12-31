@@ -3,6 +3,7 @@
 import type { FlowNode } from "@millionsend/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { SectionCard } from "@/components/section-card";
 import { useTRPC } from "@/lib/trpc";
@@ -16,6 +17,7 @@ interface Editing {
 }
 
 export function AutomationsTab() {
+  const t = useTranslations("grow");
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: automations } = useQuery(trpc.growth.automations.list.queryOptions());
@@ -75,7 +77,7 @@ export function AutomationsTab() {
 
   return (
     <SectionCard
-      title="Automations"
+      title={t("automations.title")}
       action={
         <button
           type="button"
@@ -85,7 +87,7 @@ export function AutomationsTab() {
             open({
               id: null,
               settings: {
-                name: "Welcome series",
+                name: t("automations.defaultName"),
                 from: form?.from ?? "",
                 topicId: form?.topicId ?? "",
                 formId: form?.id ?? "",
@@ -96,18 +98,17 @@ export function AutomationsTab() {
             });
           }}
         >
-          New automation
+          {t("automations.new")}
         </button>
       }
     >
       <p style={muted}>
-        An automation sends a series of emails to each new subscriber, built on a canvas: emails,
-        waits, conditions that split the path (opened the last email? has a property?) and actions
-        (subscribe to a topic, set a property). Emails are <Link href="/templates">templates</Link>.
-        Each carries the topic's unsubscribe link, and the series stops for anyone who unsubscribes.
+        {t.rich("automations.note", {
+          link: (chunks) => <Link href="/templates">{chunks}</Link>,
+        })}
       </p>
       {automations?.length === 0 ? (
-        <p style={{ ...muted, marginTop: 16 }}>No automations yet.</p>
+        <p style={{ ...muted, marginTop: 16 }}>{t("automations.empty")}</p>
       ) : null}
       {automations?.map((automation) => (
         <div
@@ -122,16 +123,23 @@ export function AutomationsTab() {
               <span style={muted}>
                 ·{" "}
                 {automation.status === "active"
-                  ? "Live"
+                  ? t("automations.active")
                   : automation.status === "paused"
-                    ? "Paused"
-                    : "Draft"}
+                    ? t("automations.paused")
+                    : t("automations.draft")}
               </span>
               <div style={muted}>
-                Starts on {automation.formName ? `form "${automation.formName}"` : "any form"} ·{" "}
-                {automation.steps} {automation.steps === 1 ? "step" : "steps"} · {automation.active}{" "}
-                in progress · {automation.done} finished · {automation.stopped} stopped ·{" "}
-                {automation.emailsSent} emails sent
+                {automation.formName
+                  ? t("automations.startsForm", { form: automation.formName })
+                  : t("automations.startsAny")}{" "}
+                ·{" "}
+                {t("automations.stats", {
+                  steps: automation.steps,
+                  active: automation.active,
+                  done: automation.done,
+                  stopped: automation.stopped,
+                  sent: automation.emailsSent,
+                })}
               </div>
             </div>
             <div style={{ display: "flex", gap: 8, flex: "none", alignItems: "flex-start" }}>
@@ -146,7 +154,7 @@ export function AutomationsTab() {
                   })
                 }
               >
-                {automation.status === "active" ? "Pause" : "Turn on"}
+                {automation.status === "active" ? t("automations.pause") : t("automations.turnOn")}
               </button>
               <button
                 type="button"
@@ -164,19 +172,19 @@ export function AutomationsTab() {
                   })
                 }
               >
-                Open builder
+                {t("automations.open")}
               </button>
               <button
                 type="button"
                 className="ms-btn ms-btn-secondary ms-btn-sm"
                 disabled={remove.isPending}
                 onClick={() => {
-                  if (window.confirm(`Delete "${automation.name}"? Series in progress stop.`)) {
+                  if (window.confirm(t("automations.confirmDelete", { name: automation.name }))) {
                     remove.mutate({ id: automation.id });
                   }
                 }}
               >
-                Delete
+                {t("delete")}
               </button>
             </div>
           </div>

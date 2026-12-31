@@ -1,6 +1,8 @@
 import { env, signupOpen } from "@millionsend/config";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import {
   CHROME_CSS,
   CONTACT_EMAIL,
@@ -13,12 +15,14 @@ import { HelpView } from "./help-view";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Mailsheep help",
-  description:
-    "How to set up domains and inboxes, import contacts, send broadcasts, build automations and connect an AI assistant to Mailsheep.",
-  robots: { index: true, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("help.meta");
+  return {
+    title: t("title"),
+    description: t("description"),
+    robots: { index: true, follow: true },
+  };
+}
 
 const CSS = `
 .lh-hero{padding:64px 0 8px;text-align:center}
@@ -37,6 +41,8 @@ const CSS = `
 `;
 
 export default function HelpPage() {
+  const t = useTranslations("help");
+  const tStart = useTranslations("landing.start");
   if (!env.LANDING_PAGE) notFound();
   const open = signupOpen();
   return (
@@ -45,22 +51,24 @@ export default function HelpPage() {
       <style dangerouslySetInnerHTML={{ __html: LANDING_CSS + CHROME_CSS + CSS }} />
       <SiteHeader
         startHref={open ? "/signup" : REPO}
-        startLabel={open ? "Start sending" : "Get the code"}
+        startLabel={tStart(open ? "signup" : "code")}
         home="/"
       />
       <section className="lh-hero">
         <div className="lp-wrap">
-          <span className="lp-pill">🛟 Help</span>
-          <h1>How can we help?</h1>
-          <p>Short answers on setting up, sending and connecting Mailsheep.</p>
+          <span className="lp-pill">{t("pill")}</span>
+          <h1>{t("title")}</h1>
+          <p>{t("intro")}</p>
         </div>
       </section>
       <div className="lh-body">
         <HelpView />
         <div className="lh-more">
           <p>
-            Still stuck? Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or open
-            an issue on <a href={`${REPO}/issues`}>GitHub</a>.
+            {t.rich("more", {
+              mail: () => <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>,
+              issues: (chunks) => <a href={`${REPO}/issues`}>{chunks}</a>,
+            })}
           </p>
         </div>
       </div>

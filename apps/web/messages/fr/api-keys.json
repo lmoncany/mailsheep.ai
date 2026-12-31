@@ -1,0 +1,58 @@
+{
+  "createKey": "Créer une clé API",
+  "empty": {
+    "headline": "Aucune clé API pour l’instant.",
+    "body": "Créez une clé pour authentifier vos requêtes à l’API."
+  },
+  "table": {
+    "name": "Nom",
+    "token": "Jeton",
+    "lastUsed": "Dernière utilisation",
+    "created": "Création",
+    "menu": "Actions sur la clé"
+  },
+  "neverUsed": "Jamais",
+  "pageOf": "Page 1 – {pages} sur {total} clés API",
+  "rename": "Renommer",
+  "revoke": "Révoquer",
+  "scope": {
+    "full": "Accès complet",
+    "sending": "Envoi uniquement"
+  },
+  "create": {
+    "title": "Créer une clé API",
+    "name": "Nom",
+    "namePlaceholder": "Production",
+    "permission": "Autorisation",
+    "permFull": "Accès complet",
+    "permSending": "Envoi uniquement",
+    "domain": "Domaine",
+    "domainAny": "Tous les domaines",
+    "submit": "Créer la clé",
+    "permissionTooltip": "L’accès complet permet de tout gérer par l’API : domaines, contacts, campagnes, clés.\n\nL’accès en envoi permet uniquement d’envoyer des e-mails.",
+    "restrictInbox": "Limiter à une boîte de réception",
+    "restrictInboxHint": "La clé lit et envoie uniquement depuis cette boîte.",
+    "inboxAny": "Sans limite"
+  },
+  "reveal": {
+    "title": "Clé API créée",
+    "warning": "Ce jeton n’est affiché qu’une fois. Conservez-le maintenant.",
+    "done": "Terminé"
+  },
+  "revokeConfirm": {
+    "title": "Révoquer la clé API",
+    "body": "Les requêtes qui utilisent {name} échouent immédiatement.",
+    "confirm": "Révoquer la clé"
+  },
+  "apiSheet": {
+    "title": "API Clés API",
+    "list": "Lister les clés API",
+    "create": "Créer une clé API",
+    "revoke": "Révoquer une clé API"
+  },
+  "renameDialog": {
+    "title": "Renommer la clé API",
+    "name": "Nom",
+    "submit": "Enregistrer"
+  }
+}

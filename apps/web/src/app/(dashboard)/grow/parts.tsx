@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 /** A labelled field of the Grow forms. */
@@ -45,6 +46,7 @@ export function Check({
 
 /** A value to copy, with its button. */
 export function CopyLine({ value, label }: { value: string; label: string }) {
+  const t = useTranslations("grow");
   const [copied, setCopied] = useState(false);
   return (
     <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
@@ -73,7 +75,7 @@ export function CopyLine({ value, label }: { value: string; label: string }) {
           setTimeout(() => setCopied(false), 1500);
         }}
       >
-        {copied ? "Copied" : label}
+        {copied ? t("copied") : label}
       </button>
     </div>
   );
